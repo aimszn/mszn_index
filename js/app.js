@@ -506,6 +506,10 @@ const Handlers = {
             window.scrollTo({ top: elementPosition - navHeight, behavior: 'smooth' });
         }
     },
+    scrollToTop: function () {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    },
     switchView: function (id) {
         document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
         document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
@@ -1295,6 +1299,7 @@ document.addEventListener('click', function (e) {
     const action = target.getAttribute('data-action');
     if (action === 'switch-view') { e.preventDefault(); Handlers.switchView(target.getAttribute('data-view-target')); }
     else if (action === 'scroll-contact') { e.preventDefault(); Handlers.scrollToContact(); }
+    else if (action === 'back-to-top') { e.preventDefault(); Handlers.scrollToTop(); }
     else if (action === 'open-diagnosis') { e.preventDefault(); Handlers.openDiagnosis(target.getAttribute('data-type') || '申请提效诊断'); }
     else if (action === 'close-diagnosis') { e.preventDefault(); Handlers.closeDiagnosisInputModal(); }
     else if (action === 'close-diagnosis-result') { e.preventDefault(); Handlers.closeDiagnosisResult(); }
@@ -1493,6 +1498,14 @@ async function bootstrap() {
             entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('is-visible'); });
         }, { threshold: 0.1 });
         document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+
+        // 回到顶部按钮：滚动超过 600px 后显示
+        const backToTopBtn = document.getElementById('back-to-top');
+        if (backToTopBtn) {
+            const toggleBackToTop = () => backToTopBtn.classList.toggle('is-visible', window.scrollY > 600);
+            window.addEventListener('scroll', toggleBackToTop, { passive: true });
+            toggleBackToTop();
+        }
 
         setTimeout(() => {
             const aiBox = document.getElementById('ai-response-box');
