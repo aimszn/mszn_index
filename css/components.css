@@ -521,7 +521,7 @@ details > summary::-webkit-details-marker {
     margin-bottom: 1.75rem;
     line-height: 1.85;
     color: #94a3b8;
-    font-size: 1rem;
+    font-size: var(--blog-font-size, 1rem);
     font-weight: 400;
 }
 
@@ -545,6 +545,7 @@ details > summary::-webkit-details-marker {
     line-height: 1.7;
     position: relative;
     padding-left: 1.75rem;
+    font-size: var(--blog-font-size, 1em);
 }
 
 .article-content li::before {
@@ -565,7 +566,7 @@ details > summary::-webkit-details-marker {
     padding: 1.5rem;
     border-radius: 0 0.75rem 0.75rem 0;
     margin-bottom: 2.5rem;
-    font-size: 1.05rem;
+    font-size: calc(var(--blog-font-size, 1rem) * 1.05);
 }
 
 .article-content code {
