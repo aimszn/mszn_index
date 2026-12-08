@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>一人公司：麻升智能工作室 | 自动化与数字人文</title>
 
     <meta name="description" content="麻升智能工作室：提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风）。">
@@ -116,10 +116,10 @@
     <script>
         window.addEventListener('error', function(e) {
             if (e.message && e.message.includes('ResizeObserver')) return;
-            alert("JS Error: " + e.message + " at " + e.filename + ":" + e.lineno);
+            console.error("JS Error: " + e.message + " at " + e.filename + ":" + e.lineno);
         });
         window.addEventListener('unhandledrejection', function(e) {
-            alert("Promise Error: " + (e.reason ? e.reason.message || e.reason : 'Unknown'));
+            console.error("Promise Error: " + (e.reason ? e.reason.message || e.reason : 'Unknown'));
         });
     </script>
 
