@@ -727,6 +727,43 @@ const Handlers = {
         const m = document.getElementById('qrcode-modal');
         if (m) { m.style.opacity = '0'; setTimeout(() => { m.style.display = 'none'; document.body.style.overflow = ''; }, 300); }
     },
+    // 判断一个弹窗/抽屉是否处于打开状态。站内两种显隐方式并存：
+    // ① 行内 style.display（blog/gallery/policy 等：打开设 'flex'、关闭设 'none'）；
+    // ② Tailwind hidden/flex 类切换（case-modal、sandbox-modal、cs-panel）。
+    // 只看计算样式会在 Tailwind 未加载时把所有带 hidden 类的弹窗误判为可见，
+    // 因此优先看行内样式，无行内样式时再看 hidden 类。
+    isOverlayOpen: function (el) {
+        if (!el) return false;
+        if (el.style.display) return el.style.display !== 'none';
+        return !el.classList.contains('hidden');
+    },
+    // Esc 关闭最上层弹窗/抽屉/工作台：按 z-index 从高到低依次判断可见性，
+    // 一次只关一个；各弹窗平时互斥，效果等同于关闭当前打开的那一个。
+    // closeCaseModal / closeSandbox 在 cases.js 中定义为全局函数，需做存在性守卫。
+    closeTopmostOverlay: function () {
+        const overlays = [
+            { id: 'view-workspace', close: function () { if (window.WorkspaceUI) window.WorkspaceUI.close(); } },
+            { id: 'case-modal', close: function () { if (typeof closeCaseModal === 'function') closeCaseModal(); } },
+            { id: 'sandbox-modal', close: function () { if (typeof window.closeSandbox === 'function') window.closeSandbox(); } },
+            { id: 'agent-modal', close: function () { Handlers.closeAgent(); } },
+            { id: 'cs-panel', close: function () { Handlers.toggleCs(false); } },
+            { id: 'qrcode-modal', close: function () { Handlers.closeQRCode(); } },
+            { id: 'blog-modal', close: function () { Handlers.closeBlog(); } },
+            { id: 'gallery-modal', close: function () { Handlers.closeGallery(); } },
+            { id: 'policy-modal', close: function () { Handlers.closePolicy(); } },
+            { id: 'diagnosis-modal', close: function () { Handlers.closeDiagnosisResult(); } },
+            { id: 'diagnosis-input-modal', close: function () { Handlers.closeDiagnosisInputModal(); } },
+            { id: 'musicModal', close: function () { Handlers.closeMusic(); } }
+        ];
+        for (const o of overlays) {
+            const el = document.getElementById(o.id);
+            if (Handlers.isOverlayOpen(el)) { o.close(); return true; }
+        }
+        // 移动端侧边栏用 -translate-x-full 控制显隐，无 display 切换，单独判断
+        const drawer = document.getElementById('mobile-drawer');
+        if (drawer && !drawer.classList.contains('-translate-x-full')) { Handlers.toggleMobileMenu(false); return true; }
+        return false;
+    },
     toggleSandboxTag: function (btnEl) {
         const container = btnEl.parentElement;
         container.querySelectorAll('.sb-tag').forEach(b => {
@@ -1519,6 +1556,13 @@ async function bootstrap() {
                         if (btn) btn.click();
                     }
                 }
+            }
+        });
+
+        // Esc 关闭最上层弹窗/抽屉/工作台（一次一个；无弹窗打开时不做任何事）
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                Handlers.closeTopmostOverlay();
             }
         });
     } catch (e) {
