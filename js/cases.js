@@ -1609,6 +1609,10 @@ function openCaseModal(cardElement) {
         const logsContainer = document.getElementById('cm-console-logs');
         if (logsContainer) logsContainer.innerText = '';
 
+        // 案例可分享链接：把当前案例标题写进地址栏 hash，复制即可分享
+        currentCaseTitle = title;
+        setCaseHash(title);
+
         // Reset to first tab
         switchCaseTab('topology');
 
@@ -1644,6 +1648,10 @@ function closeCaseModal() {
     const modal = document.getElementById('case-modal');
     const content = document.getElementById('case-modal-content');
 
+    // 关闭弹窗时清除案例分享链接 hash
+    currentCaseTitle = '';
+    clearCaseHash();
+
     modal.classList.remove('opacity-100');
     modal.classList.add('opacity-0');
     content.classList.remove('translate-x-0');
@@ -1655,6 +1663,94 @@ function closeCaseModal() {
         document.body.style.overflow = '';
     }, 300);
 }
+
+// ---- 案例可分享链接：地址栏 #case=<案例标题> ----
+// 打开案例抽屉时写 hash，关闭时清除；带 hash 打开本站会直接定位到对应案例。
+let currentCaseTitle = '';
+
+function setCaseHash(title) {
+    try {
+        if (title) history.replaceState(null, '', '#case=' + encodeURIComponent(title));
+    } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+}
+
+function clearCaseHash() {
+    try {
+        if (location.hash.indexOf('#case=') === 0) {
+            history.replaceState(null, '', location.pathname + location.search);
+        }
+    } catch (e) { /* ignore */ }
+}
+
+function getCaseTitleFromHash() {
+    if (location.hash.indexOf('#case=') !== 0) return '';
+    try { return decodeURIComponent(location.hash.slice(6)); } catch (e) { return ''; }
+}
+
+function findCaseCardByTitle(title) {
+    const cards = document.querySelectorAll('.case-card');
+    for (let i = 0; i < cards.length; i++) {
+        const h = cards[i].querySelector('h3');
+        if (h && h.innerText.trim() === title) return cards[i];
+    }
+    return null;
+}
+
+function openCaseFromHash() {
+    const title = getCaseTitleFromHash();
+    if (!title || title === currentCaseTitle) return;
+    // 案例卡片由 partials 异步注入，轮询等待其出现（最多约 6 秒）
+    let attempts = 0;
+    const timer = setInterval(() => {
+        attempts++;
+        const card = findCaseCardByTitle(title);
+        if (card) {
+            clearInterval(timer);
+            if (typeof Handlers !== 'undefined' && Handlers.switchView) Handlers.switchView('cases');
+            openCaseModal(card);
+        } else if (attempts >= 24) {
+            clearInterval(timer); // 无效链接：静默放弃，不报错
+        }
+    }, 250);
+}
+
+// 复制当前案例的分享链接（地址栏 URL 已含 #case= 标题）
+function copyCaseLink(btn) {
+    const url = location.href;
+    const labelEl = btn ? btn.querySelector('[data-copy-label]') : null;
+    const showFeedback = (msg) => {
+        if (!labelEl) return;
+        const original = labelEl.innerText;
+        labelEl.innerText = msg;
+        btn.disabled = true;
+        setTimeout(() => { labelEl.innerText = original; btn.disabled = false; }, 2000);
+    };
+    const done = () => showFeedback('已复制 ✓');
+    const failed = () => showFeedback('复制失败');
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url).then(done, () => {
+            copyTextFallback(url) ? done() : failed();
+        });
+    } else {
+        copyTextFallback(url) ? done() : failed();
+    }
+}
+
+function copyTextFallback(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
+    document.body.removeChild(textarea);
+    return ok;
+}
+
+document.addEventListener('DOMContentLoaded', openCaseFromHash);
+window.addEventListener('hashchange', openCaseFromHash);
 
 function submitCaseLead(e) {
     e.preventDefault();
