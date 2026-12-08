@@ -305,10 +305,14 @@
 
             <div class="space-y-6">
                 <div>
-                    <h4
-                        class="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-2 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span> Generation Prompt
-                    </h4>
+                    <div class="mb-2 flex items-center justify-between gap-2">
+                        <h4
+                            class="text-[10px] text-slate-500 uppercase tracking-widest font-bold flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span> Generation Prompt
+                        </h4>
+                        <button type="button" data-action="copy-gallery-prompt"
+                            class="shrink-0 text-[10px] font-bold tracking-widest text-cyan-400 hover:text-cyan-300 border border-cyan-500/30 hover:border-cyan-400/60 bg-cyan-950/40 hover:bg-cyan-900/40 px-2.5 py-1 rounded-full transition-colors focus:outline-none">复制提示词</button>
+                    </div>
                     <div
                         class="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs sm:text-sm text-cyan-200/80 leading-relaxed shadow-inner">
                         <span id="gallery-modal-prompt"></span>
