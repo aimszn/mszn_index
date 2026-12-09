@@ -638,6 +638,52 @@ const Handlers = {
         if (el) { el.style.opacity = '0'; setTimeout(() => { el.style.display = 'none'; document.body.style.overflow = ''; }, 300); }
     },
     closeDiagnosisResult: function () { const el = document.getElementById('diagnosis-modal'); if (el) { el.style.display = 'none'; document.body.style.overflow = ''; } },
+    // 复制诊断报告：把弹窗内的标题、痛点分析与工作流步骤拼成纯文本，
+    // 优先用 Clipboard API，不可用时回退 textarea + execCommand。
+    copyDiagnosisReport: async function (btn) {
+        const textOf = (id) => { const el = document.getElementById(id); return el ? el.innerText.trim() : ''; };
+        const lines = [textOf('diag-result-title') || '自动化诊断分析报告', ''];
+        const analysis = textOf('diag-analysis');
+        if (analysis) { lines.push('【' + textOf('diag-result-section1') + '】'); lines.push(analysis); lines.push(''); }
+        const workflow = document.getElementById('diag-workflow');
+        if (workflow && workflow.children.length) {
+            lines.push('【' + textOf('diag-result-section2') + '】');
+            Array.from(workflow.children).forEach((step, i) => {
+                // 步骤卡片自带序号 span，拼文本时去掉它再统一编号，避免出现「1. 1 规划…」
+                const text = step.innerText.trim().replace(/^\d+[\s.]*/, '');
+                lines.push((i + 1) + '. ' + text);
+            });
+            lines.push('');
+        }
+        const footer = textOf('diag-result-footer');
+        if (footer) lines.push(footer);
+        lines.push('—— 麻升智能 msznsi.com 自动化诊断报告');
+        const ok = await Handlers.copyTextToClipboard(lines.join('\n'));
+        if (btn) {
+            const original = btn.innerText;
+            btn.innerText = ok ? '✓ 已复制到剪贴板' : '复制失败，请手动选择复制';
+            setTimeout(() => { btn.innerText = original; }, 2000);
+        }
+    },
+    copyTextToClipboard: async function (text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* 回退到兼容方案 */ }
+        }
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return ok;
+        } catch (e) {
+            return false;
+        }
+    },
     openAgent: function (t, uKey) {
         if (!SITE_CONFIG_DATA.agents) return;
         Handlers.toggleMobileMenu(false); // Fix: close mobile menu when opening an agent
@@ -1298,6 +1344,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'open-diagnosis') { e.preventDefault(); Handlers.openDiagnosis(target.getAttribute('data-type') || '申请提效诊断'); }
     else if (action === 'close-diagnosis') { e.preventDefault(); Handlers.closeDiagnosisInputModal(); }
     else if (action === 'close-diagnosis-result') { e.preventDefault(); Handlers.closeDiagnosisResult(); }
+    else if (action === 'copy-diagnosis-report') { e.preventDefault(); Handlers.copyDiagnosisReport(target); }
     else if (action === 'open-agent') {
         e.preventDefault();
         let initialInput = '';
