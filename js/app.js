@@ -190,6 +190,34 @@ const Renderers = {
             `).join('');
         }
     },
+    renderDemands: (filterType) => {
+        const type = filterType || 'all';
+        const list = document.getElementById('demand-list');
+        if (!list || !SITE_CONFIG_DATA.demands) return;
+        const filtered = type === 'all' ? SITE_CONFIG_DATA.demands : SITE_CONFIG_DATA.demands.filter(d => d.type === type);
+        list.innerHTML = filtered.length ? filtered.map(d => `
+            <div data-action="show-solution" data-id="${d.id}" class="p-5 rounded-2xl cursor-pointer hover:bg-slate-800 transition-all border-l-2 ${d.type === 'b' ? 'border-l-cyan-500' : 'border-l-pink-500'} bg-slate-900/50 border border-slate-800 hover:-translate-y-1 shadow-md">
+                <div class="flex justify-between mb-2">
+                    <span class="text-[10px] font-mono uppercase text-slate-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ${d.type === 'b' ? 'bg-cyan-500' : 'bg-pink-500'}"></span>${d.label}</span>
+                    <span class="text-[10px] text-slate-500 font-mono bg-slate-950 px-2 py-0.5 rounded">${d.time}</span>
+                </div>
+                <h5 class="text-sm font-bold text-white line-clamp-1">${d.title}</h5>
+            </div>
+        `).join('') : '<p class="text-sm text-slate-500 text-center py-8">该客群暂无需求动态</p>';
+        const filterContainer = document.getElementById('demand-filters');
+        if (filterContainer) {
+            const groups = [
+                { type: 'all', label: '全部', count: SITE_CONFIG_DATA.demands.length },
+                { type: 'b', label: '企业级', count: SITE_CONFIG_DATA.demands.filter(d => d.type === 'b').length },
+                { type: 'c', label: '个人', count: SITE_CONFIG_DATA.demands.filter(d => d.type === 'c').length }
+            ];
+            filterContainer.innerHTML = groups.map(g => `
+                <button data-action="filter-demand" data-type="${g.type}" class="filter-btn px-4 py-1.5 rounded-full border text-xs font-bold transition-all duration-300 focus:outline-none ${g.type === type ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white'}">
+                    ${g.label} ${g.count}
+                </button>
+            `).join('');
+        }
+    },
     renderFounderAndSecurity: () => {
         const f = SITE_CONFIG_DATA.founder;
         if (!f) return;
@@ -1341,6 +1369,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
+    else if (action === 'filter-demand') { e.preventDefault(); Renderers.renderDemands(target.getAttribute('data-type')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
@@ -1476,18 +1505,7 @@ async function bootstrap() {
             audioMain.addEventListener('ended', () => { isAudioPlaying = true; Handlers.toggleAudio(); });
         }
 
-        const demandList = document.getElementById('demand-list');
-        if (demandList && SITE_CONFIG_DATA.demands) {
-            demandList.innerHTML = SITE_CONFIG_DATA.demands.map(d => `
-                <div data-action="show-solution" data-id="${d.id}" class="p-5 rounded-2xl cursor-pointer hover:bg-slate-800 transition-all border-l-2 ${d.type === 'b' ? 'border-l-cyan-500' : 'border-l-pink-500'} bg-slate-900/50 border border-slate-800 hover:-translate-y-1 shadow-md">
-                    <div class="flex justify-between mb-2">
-                        <span class="text-[10px] font-mono uppercase text-slate-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ${d.type === 'b' ? 'bg-cyan-500' : 'bg-pink-500'}"></span>${d.label}</span>
-                        <span class="text-[10px] text-slate-500 font-mono bg-slate-950 px-2 py-0.5 rounded">${d.time}</span>
-                    </div>
-                    <h5 class="text-sm font-bold text-white line-clamp-1">${d.title}</h5>
-                </div>
-            `).join('');
-        }
+        Renderers.renderDemands('all');
 
         const observer = new IntersectionObserver(entries => {
             entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('is-visible'); });
