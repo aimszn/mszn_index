@@ -569,7 +569,7 @@
                                             <div class="w-2 h-2 rounded-full bg-green-500/70"></div>
                                         </div>
                                         <span id="cm-code-title" class="text-[9px] font-mono text-slate-400 uppercase tracking-widest">Engine Source</span>
-                                        <div class="w-8"></div>
+                                        <button data-action="copy-case-code" class="text-[9px] font-mono text-cyan-300/90 hover:text-cyan-200 border border-slate-700 hover:border-cyan-500/50 rounded-md px-2 py-0.5 transition-colors focus:outline-none shrink-0">复制代码</button>
                                     </div>
                                     <div class="p-4 overflow-y-auto no-scrollbar flex-1">
                                         <pre class="m-0"><code id="cm-code-content" class="text-[11px] font-mono text-cyan-300/95 leading-relaxed whitespace-pre-wrap break-all"></code></pre>
