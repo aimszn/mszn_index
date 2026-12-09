@@ -50,7 +50,19 @@
         </div>
 
         <div class="max-w-7xl mx-auto px-4">
-            <div id="blog-filters" class="flex flex-wrap justify-center gap-3 mb-16"></div>
+            <div id="blog-filters" class="flex flex-wrap justify-center gap-3 mb-6"></div>
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-12">
+                <label for="blog-sort" class="text-xs text-slate-500 font-bold uppercase tracking-widest">排序</label>
+                <select id="blog-sort"
+                    class="bg-slate-900 border border-slate-700 text-slate-300 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full outline-none focus:border-cyan-500/50 cursor-pointer">
+                    <option value="default">默认排序</option>
+                    <option value="date-desc">最新发布</option>
+                    <option value="date-asc">最早发布</option>
+                    <option value="time-asc">阅读时长最短</option>
+                    <option value="time-desc">阅读时长最长</option>
+                </select>
+                <span id="blog-count" class="text-xs text-slate-500 font-mono"></span>
+            </div>
             <div id="blog-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"></div>
 
             <!-- 🌟 留资诱饵池：高价值资源库 (Lead Magnets) -->
