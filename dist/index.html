@@ -4553,6 +4553,13 @@ details > summary::-webkit-details-marker {
                 </div>
             </div>
 
+            <div class="flex flex-wrap justify-end items-center gap-3 mb-6">
+                <span class="text-xs text-slate-500">导出当前视角的全部图表数据，可用 Excel / Numbers 打开</span>
+                <button type="button" data-action="export-dashboard-csv" id="dash-export-csv-btn"
+                    class="px-4 py-2 rounded-lg border border-slate-700 text-slate-300 hover:text-cyan-300 hover:border-cyan-500/50 bg-slate-900/50 text-xs font-bold transition-all focus:outline-none">⬇
+                    导出数据 (CSV)</button>
+            </div>
+
             <div class="grid lg:grid-cols-2 gap-8 mb-16">
                 <div
                     class="glass-card p-10 rounded-[40px] h-[450px] flex flex-col border-slate-700 shadow-xl reveal-on-scroll relative overflow-hidden">
@@ -6966,6 +6973,50 @@ const Handlers = {
             Renderers.initCharts();
         }
     },
+    exportDashboardCsv: function () {
+        if (typeof DASHBOARD_DATA === 'undefined') return;
+        const data = DASHBOARD_DATA[currentDashboardCat] || DASHBOARD_DATA.all;
+        if (!data || !data.rev || !data.alloc || !data.stats) return;
+        const catNames = { all: '全域视角', local: '门店/私域', creator: '自媒体/IP', workedu: '职场/学习', enterprise: '企业架构' };
+        const esc = function (v) {
+            const s = String(v == null ? '' : v);
+            return (/[",\n]/.test(s)) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        };
+        const lines = [];
+        lines.push(esc('麻升智能运营大盘') + ',' + esc(catNames[currentDashboardCat] || currentDashboardCat));
+        lines.push(esc('累计处理业务并发') + ',' + esc(data.stats.concur));
+        lines.push(esc('多模态算力峰值') + ',' + esc(data.stats.peak));
+        lines.push('');
+        lines.push(esc('各圈层客户累计节省工时 (h)'));
+        lines.push([esc('月份')].concat(data.rev.datasets.map(function (d) { return esc(d.label); })).join(','));
+        data.rev.labels.forEach(function (label, i) {
+            lines.push([esc(label)].concat(data.rev.datasets.map(function (d) { return esc(d.data[i]); })).join(','));
+        });
+        lines.push('');
+        lines.push(esc('底层引擎业务调用场景分布'));
+        lines.push(esc('场景') + ',' + esc('占比 (%)'));
+        data.alloc.labels.forEach(function (label, i) {
+            lines.push(esc(label) + ',' + esc(data.alloc.data[i]));
+        });
+        const csv = '\uFEFF' + lines.join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const now = new Date();
+        const dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        a.href = url;
+        a.download = 'mszn-dashboard-' + currentDashboardCat + '-' + dateStr + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        const btn = document.getElementById('dash-export-csv-btn');
+        if (btn) {
+            const oldHtml = btn.innerHTML;
+            btn.innerHTML = '✓ 已导出 CSV';
+            setTimeout(function () { btn.innerHTML = oldHtml; }, 2000);
+        }
+    },
     toggleMobileMenu: function (show) { const drawer = document.getElementById('mobile-drawer'); if (drawer) drawer.classList.toggle('-translate-x-full', !show); },
     openDiagnosis: function (type = "申请提效诊断") {
         const el = document.getElementById('diagnosis-input-modal');
@@ -7720,6 +7771,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
+    else if (action === 'export-dashboard-csv') { e.preventDefault(); Handlers.exportDashboardCsv(); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'open-qrcode') { e.preventDefault(); Handlers.openQRCode(target.getAttribute('data-platform')); }
