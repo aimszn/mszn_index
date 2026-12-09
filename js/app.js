@@ -20,6 +20,7 @@ let SITE_CONFIG_DATA = null;
 let chartRevInstance = null;
 let chartAllocInstance = null;
 let currentDashboardCat = 'all';
+let currentSolutionId = null;
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -821,6 +822,7 @@ const Handlers = {
     showSolution: function (id) {
         if (!SITE_CONFIG_DATA.demands) return;
         const d = SITE_CONFIG_DATA.demands.find(x => x.id === id);
+        currentSolutionId = id;
         const content = document.getElementById('dash-sol-content'); const placeholder = document.getElementById('dash-sol-placeholder'); const terminal = document.getElementById('dash-sol-terminal');
         if (!content || !placeholder || !terminal || !d) return;
 
@@ -863,6 +865,49 @@ const Handlers = {
             logTimeouts.push(timeout);
             delay += Math.random() * 600 + 400;
         });
+    },
+    copySolutionBrief: function () {
+        if (!SITE_CONFIG_DATA.demands || currentSolutionId === null) return;
+        const d = SITE_CONFIG_DATA.demands.find(x => x.id === currentSolutionId);
+        if (!d) return;
+        const lines = [
+            '【麻升智能 · 需求方案简报】',
+            `方案：${d.title}`,
+            `客群：${d.label}${d.client ? ' · ' + d.client : ''}`,
+            `时间：${d.time}`,
+            `需求："${d.req}"`,
+        ];
+        if (d.tags && d.tags.length) lines.push(`标签：${d.tags.join('、')}`);
+        if (d.roi) lines.push(`转化价值：${d.roi}`);
+        if (d.workflow && d.workflow.length) {
+            lines.push('', '多智能体执行步骤：');
+            d.workflow.forEach((step, i) => lines.push(`${i + 1}. ${step}`));
+        }
+        lines.push('', '—— 麻升智能工作室 msznsi.com');
+        const text = lines.join('\n');
+        const btn = document.querySelector('[data-action="copy-solution-brief"]');
+        const done = () => {
+            if (!btn) return;
+            const orig = btn.innerText;
+            btn.innerText = '已复制 ✓';
+            setTimeout(() => { btn.innerText = orig; }, 2000);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done).catch(() => { this.fallbackCopyText(text); done(); });
+        } else {
+            this.fallbackCopyText(text);
+            done();
+        }
+    },
+    fallbackCopyText: function (text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try { document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
+        document.body.removeChild(textarea);
     },
     calculateROI: function () {
         const empInput = document.getElementById('roi-emp');
@@ -1345,6 +1390,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
+    else if (action === 'copy-solution-brief') { e.preventDefault(); Handlers.copySolutionBrief(); }
     else if (action === 'open-qrcode') { e.preventDefault(); Handlers.openQRCode(target.getAttribute('data-platform')); }
     else if (action === 'close-qrcode') { e.preventDefault(); Handlers.closeQRCode(); }
     else if (action === 'print') { e.preventDefault(); window.print(); }
