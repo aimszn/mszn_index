@@ -99,6 +99,36 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         });
     });
+    // 交付案例排序逻辑：按卡片标注的交付周期（"周期: N周"）排序，与行业筛选联动
+    // （筛选只切换显隐，排序只调整 DOM 顺序，两者互不干扰）
+    const sortBtns = document.querySelectorAll('#case-sort .sort-btn');
+    const caseGrid = document.getElementById('case-grid');
+    const parseWeeks = (card) => {
+        const m = (card.textContent || '').match(/周期:\s*(\d+)\s*周/);
+        return m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
+    };
+    if (sortBtns.length && caseGrid) {
+        // 记录初始 DOM 顺序，供"默认顺序"恢复
+        caseCards.forEach((card, i) => { card.dataset.origIndex = i; });
+        sortBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // 样式切换（与筛选按钮同款紫色激活态）
+                sortBtns.forEach(b => {
+                    b.classList.remove('border-purple-500/50', 'bg-purple-500/20', 'text-white');
+                    b.classList.add('border-slate-700', 'bg-slate-800', 'text-slate-400');
+                });
+                btn.classList.remove('border-slate-700', 'bg-slate-800', 'text-slate-400');
+                btn.classList.add('border-purple-500/50', 'bg-purple-500/20', 'text-white');
+
+                const sort = btn.getAttribute('data-sort');
+                const sorted = Array.from(caseCards);
+                if (sort === 'asc') sorted.sort((a, b) => parseWeeks(a) - parseWeeks(b) || a.dataset.origIndex - b.dataset.origIndex);
+                else if (sort === 'desc') sorted.sort((a, b) => parseWeeks(b) - parseWeeks(a) || a.dataset.origIndex - b.dataset.origIndex);
+                else sorted.sort((a, b) => a.dataset.origIndex - b.dataset.origIndex);
+                sorted.forEach(card => caseGrid.appendChild(card));
+            });
+        });
+    }
     // 行业方案逻辑
     const generateNode = (text, color, icon = '') => `
         <div class="relative group z-10">

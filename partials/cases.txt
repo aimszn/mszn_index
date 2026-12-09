@@ -37,6 +37,20 @@
                     data-filter="education">教师学生</button>
             </div>
 
+            <!-- Sort Controls: 按交付周期排序，与行业筛选联动 -->
+            <div class="flex flex-wrap items-center justify-center gap-2 md:gap-3 -mt-10 mb-16" id="case-sort">
+                <span class="text-xs font-bold text-slate-500 tracking-widest mr-1">排序</span>
+                <button
+                    class="sort-btn px-5 py-2 rounded-full text-xs font-bold border border-purple-500/50 bg-purple-500/20 text-white transition-all hover:scale-105"
+                    data-sort="default">默认顺序</button>
+                <button
+                    class="sort-btn px-5 py-2 rounded-full text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 hover:text-white hover:border-purple-400/50 transition-all hover:scale-105"
+                    data-sort="asc">周期最短优先</button>
+                <button
+                    class="sort-btn px-5 py-2 rounded-full text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 hover:text-white hover:border-purple-400/50 transition-all hover:scale-105"
+                    data-sort="desc">周期最长优先</button>
+            </div>
+
             <!-- Case Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="case-grid">
 
