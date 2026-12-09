@@ -493,7 +493,10 @@
                 <div id="guarantees-grid" class="grid sm:grid-cols-2 gap-6"></div>
             </div>
             <div>
-                <h2 class="text-4xl font-black mb-12 text-white reveal-on-scroll tracking-tight">常见问题解答</h2>
+                <div class="flex items-end justify-between gap-4 mb-12 reveal-on-scroll">
+                    <h2 class="text-4xl font-black text-white tracking-tight">常见问题解答</h2>
+                    <button id="faq-toggle-all" data-action="toggle-all-faq" class="px-4 py-2 rounded-full border border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white text-xs sm:text-sm font-bold transition-all duration-300 tracking-widest whitespace-nowrap flex-shrink-0">全部展开</button>
+                </div>
                 <div id="faq-list" class="space-y-4"></div>
             </div>
         </div>
