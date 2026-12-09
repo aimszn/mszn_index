@@ -36,6 +36,17 @@
                             class="db-filter-btn px-4 py-2 rounded-lg border border-slate-700 text-slate-400 hover:text-blue-400 hover:border-blue-500/50 bg-slate-900/50 text-xs font-bold transition-all focus:outline-none">🏢
                             企业架构</button>
                     </div>
+                    <!-- 🌟 新增：图表 / 表格视图切换（与行业视角联动，表格呈现同一份数据） -->
+                    <div class="mt-4 flex flex-wrap items-center gap-2 sm:gap-3" id="dashboard-view-toggle">
+                        <span
+                            class="text-xs text-slate-500 font-bold uppercase tracking-widest mr-2 hidden sm:block">视图切换:</span>
+                        <button type="button" data-action="toggle-dashboard-view" data-mode="chart"
+                            class="db-view-btn active px-4 py-2 rounded-lg border border-cyan-500/50 text-cyan-300 bg-cyan-950/50 text-xs font-bold transition-all shadow-[0_0_15px_rgba(6,182,212,0.3)] focus:outline-none">📊
+                            图表视图</button>
+                        <button type="button" data-action="toggle-dashboard-view" data-mode="table"
+                            class="db-view-btn px-4 py-2 rounded-lg border border-slate-700 text-slate-400 hover:text-cyan-400 hover:border-cyan-500/50 bg-slate-900/50 text-xs font-bold transition-all focus:outline-none">📋
+                            表格视图</button>
+                    </div>
                 </div>
                 <div
                     class="glass-card px-10 py-6 rounded-2xl flex items-center gap-8 border-slate-700 reveal-on-scroll shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
@@ -60,8 +71,9 @@
                         各圈层客户累计节省工时 (h)<span
                             class="text-[10px] text-slate-500 font-mono bg-slate-900 px-3 py-1 rounded-full border border-slate-800">Rolling
                             6 Months</span></h4>
-                    <div class="flex-1 relative w-full h-full min-h-[200px] z-10"><canvas id="chart-rev"></canvas>
+                    <div id="chart-rev-wrap" class="flex-1 relative w-full h-full min-h-[200px] z-10"><canvas id="chart-rev"></canvas>
                     </div>
+                    <div id="chart-rev-table-wrap" class="flex-1 relative w-full h-full min-h-[200px] z-10 overflow-y-auto no-scrollbar" style="display:none"></div>
                 </div>
                 <div
                     class="glass-card p-10 rounded-[40px] h-[450px] flex flex-col border-slate-700 shadow-xl reveal-on-scroll relative overflow-hidden">
@@ -69,8 +81,9 @@
                         class="absolute -top-20 -right-20 w-40 h-40 bg-pink-500/10 blur-[60px] pointer-events-none">
                     </div>
                     <h4 class="text-xl font-bold mb-8 text-white relative z-10">底层引擎业务调用场景分布</h4>
-                    <div class="flex-1 relative w-full h-full min-h-[200px] z-10"><canvas id="chart-alloc"></canvas>
+                    <div id="chart-alloc-wrap" class="flex-1 relative w-full h-full min-h-[200px] z-10"><canvas id="chart-alloc"></canvas>
                     </div>
+                    <div id="chart-alloc-table-wrap" class="flex-1 relative w-full h-full min-h-[200px] z-10 overflow-y-auto no-scrollbar" style="display:none"></div>
                 </div>
             </div>
 
