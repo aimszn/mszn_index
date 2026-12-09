@@ -2712,6 +2712,19 @@ details > summary::-webkit-details-marker {
                 <p class="text-xl text-slate-400">实打实的商业落地，看得见的降本增效。</p>
             </div>
 
+            <!-- Case Search -->
+            <div class="relative max-w-xl mx-auto mb-6">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </span>
+                <input id="case-search" type="text" placeholder="搜索案例标题或关键词，例如：n8n、客服、排产"
+                    aria-label="搜索交付案例"
+                    class="w-full bg-slate-900/80 border border-slate-700 rounded-full pl-12 pr-12 py-3.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-purple-500/60 focus:shadow-[0_0_20px_rgba(168,85,247,0.15)] transition-all">
+                <button id="case-search-clear" type="button" aria-label="清除搜索"
+                    class="hidden absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs leading-none transition-colors focus:outline-none">✕</button>
+            </div>
+            <p id="case-search-meta" class="hidden text-center text-xs text-slate-500 mb-8 font-mono"></p>
+
             <!-- Filter Tabs -->
             <div class="flex flex-wrap justify-center gap-3 md:gap-4 mb-16" id="case-filters">
                 <button
@@ -3897,6 +3910,14 @@ details > summary::-webkit-details-marker {
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Case Search Empty State -->
+            <div id="case-empty" class="hidden text-center py-16">
+                <p class="text-lg font-bold text-white mb-2">没有找到相关案例</p>
+                <p id="case-empty-hint" class="text-sm text-slate-400 mb-8 font-light"></p>
+                <button type="button" id="case-empty-clear"
+                    class="px-6 py-3 rounded-full border border-purple-500/50 text-purple-300 bg-purple-950/50 text-sm font-bold hover:bg-purple-900/50 transition-colors focus:outline-none">清除搜索，查看全部案例</button>
             </div>
 
             <!-- Testimonial Slider -->
@@ -12462,9 +12483,55 @@ document.addEventListener('DOMContentLoaded', async () => {
         initRadarListeners();
     }
 
-    // 交付案例过滤逻辑
+    // 交付案例过滤 + 关键词搜索逻辑
     const filterBtns = document.querySelectorAll('#case-filters .filter-btn');
     const caseCards = document.querySelectorAll('#case-grid .case-card');
+    const caseSearchInput = document.getElementById('case-search');
+    const caseSearchClear = document.getElementById('case-search-clear');
+    const caseSearchMeta = document.getElementById('case-search-meta');
+    const caseEmpty = document.getElementById('case-empty');
+    const caseEmptyHint = document.getElementById('case-empty-hint');
+    const caseEmptyClear = document.getElementById('case-empty-clear');
+    let currentCaseFilter = 'all';
+    let currentCaseFilterLabel = '全域案例';
+    let currentCaseQuery = '';
+
+    function applyCaseFilter() {
+        const q = currentCaseQuery.trim().toLowerCase();
+        let visibleCount = 0;
+        caseCards.forEach(card => {
+            if (card.filterTimeout) clearTimeout(card.filterTimeout);
+            const matchCategory = currentCaseFilter === 'all' || card.getAttribute('data-category') === currentCaseFilter;
+            const matchQuery = !q || card.textContent.toLowerCase().includes(q);
+            if (matchCategory && matchQuery) {
+                visibleCount++;
+                card.style.display = 'block';
+                void card.offsetWidth; // Force reflow
+                card.style.opacity = '1';
+            } else {
+                card.style.opacity = '0';
+                card.filterTimeout = setTimeout(() => card.style.display = 'none', 300);
+            }
+        });
+        if (caseSearchMeta) {
+            if (q || currentCaseFilter !== 'all') {
+                caseSearchMeta.classList.remove('hidden');
+                caseSearchMeta.innerText = `找到 ${visibleCount} 个案例` + (q ? ` · 关键词「${currentCaseQuery.trim()}」` : '') + (currentCaseFilter !== 'all' ? ` · 分类「${currentCaseFilterLabel}」` : '');
+            } else {
+                caseSearchMeta.classList.add('hidden');
+            }
+        }
+        if (caseEmpty) caseEmpty.classList.toggle('hidden', visibleCount > 0);
+        if (caseEmptyHint) caseEmptyHint.innerText = q ? `换个关键词试试，或清除搜索查看全部 ${caseCards.length} 个案例。` : `「${currentCaseFilterLabel}」分类下暂无案例。`;
+        if (caseSearchClear) caseSearchClear.classList.toggle('hidden', !q);
+    }
+
+    function clearCaseSearch() {
+        currentCaseQuery = '';
+        if (caseSearchInput) caseSearchInput.value = '';
+        applyCaseFilter();
+        if (caseSearchInput) caseSearchInput.focus();
+    }
 
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -12476,21 +12543,21 @@ document.addEventListener('DOMContentLoaded', async () => {
             btn.classList.remove('border-slate-700', 'bg-slate-800', 'text-slate-400');
             btn.classList.add('border-purple-500/50', 'bg-purple-500/20', 'text-white');
 
-            // 过滤卡片
-            const filter = btn.getAttribute('data-filter');
-            caseCards.forEach(card => {
-                if(card.filterTimeout) clearTimeout(card.filterTimeout);
-                if(filter === 'all' || card.getAttribute('data-category') === filter) {
-                    card.style.display = 'block';
-                    void card.offsetWidth; // Force reflow
-                    card.style.opacity = '1';
-                } else {
-                    card.style.opacity = '0';
-                    card.filterTimeout = setTimeout(() => card.style.display = 'none', 300);
-                }
-            });
+            // 过滤卡片（与关键词搜索联动）
+            currentCaseFilter = btn.getAttribute('data-filter');
+            currentCaseFilterLabel = btn.innerText.trim();
+            applyCaseFilter();
         });
     });
+
+    if (caseSearchInput) {
+        caseSearchInput.addEventListener('input', () => {
+            currentCaseQuery = caseSearchInput.value;
+            applyCaseFilter();
+        });
+    }
+    if (caseSearchClear) caseSearchClear.addEventListener('click', clearCaseSearch);
+    if (caseEmptyClear) caseEmptyClear.addEventListener('click', clearCaseSearch);
     // 行业方案逻辑
     const generateNode = (text, color, icon = '') => `
         <div class="relative group z-10">
