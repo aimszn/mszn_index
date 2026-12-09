@@ -81,7 +81,30 @@
                     <h4 class="font-bold mb-8 text-white flex justify-between items-center text-lg">全域生态实时执行流<span
                             class="text-[9px] text-cyan-400 font-mono font-black border border-cyan-500/30 px-3 py-1 rounded-full bg-cyan-950/50 shadow-[0_0_10px_rgba(6,182,212,0.2)] animate-pulse">LIVE
                             QUEUE</span></h4>
+                    <!-- 需求动态关键词搜索：标题 / 需求 / 客户 / 标签即时过滤 -->
+                    <div class="relative mb-4">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </span>
+                        <input id="demand-search" type="text" placeholder="搜索需求标题、客户或关键词，例如：小红书、咖啡、ERP"
+                            aria-label="搜索实时需求动态"
+                            class="w-full bg-slate-900/80 border border-slate-700 rounded-full pl-11 pr-10 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-500/60 focus:shadow-[0_0_20px_rgba(6,182,212,0.15)] transition-all">
+                        <button id="demand-search-clear" type="button" data-action="clear-demand-search"
+                            aria-label="清除搜索"
+                            class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs leading-none transition-colors focus:outline-none">✕</button>
+                    </div>
+                    <p id="demand-search-meta" class="hidden text-xs text-slate-500 mb-4 font-mono"></p>
                     <div id="demand-list" class="flex-1 overflow-y-auto no-scrollbar space-y-4 pr-2"></div>
+                    <div id="demand-empty" class="hidden flex-1 text-center py-16">
+                        <p class="text-3xl mb-4">🔍</p>
+                        <p class="text-base font-bold text-white mb-2">没有找到相关需求</p>
+                        <p id="demand-empty-hint" class="text-sm text-slate-400 mb-6 font-light"></p>
+                        <button type="button" data-action="clear-demand-search"
+                            class="px-5 py-2.5 rounded-full border border-cyan-500/50 text-cyan-300 bg-cyan-950/50 text-xs font-bold hover:bg-cyan-900/50 transition-colors focus:outline-none">清除搜索，查看全部需求</button>
+                    </div>
                 </div>
 
                 <!-- 终端模拟器 -->
