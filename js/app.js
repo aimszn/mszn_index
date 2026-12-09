@@ -20,6 +20,7 @@ let SITE_CONFIG_DATA = null;
 let chartRevInstance = null;
 let chartAllocInstance = null;
 let currentDashboardCat = 'all';
+let diagnosisDraftTimer = null;
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -954,6 +955,71 @@ const Handlers = {
             if (loader) loader.classList.add('hidden');
         }
     },
+    // 诊断表单草稿自动保存（localStorage，刷新不丢失，提交成功后清除）
+    saveDiagnosisDraft: function () {
+        try {
+            const name = document.getElementById('diag-name');
+            const contact = document.getElementById('diag-contact');
+            const industry = document.getElementById('diag-industry');
+            const time = document.getElementById('diag-time');
+            const budget = document.getElementById('diag-budget');
+            const req = document.getElementById('diag-req');
+            if (!name || !contact || !req) return;
+            const draft = {
+                name: name.value, contact: contact.value,
+                industry: industry ? industry.value : '',
+                time: time ? time.value : '', budget: budget ? budget.value : '',
+                req: req.value
+            };
+            if (!draft.name && !draft.contact && !draft.req) {
+                localStorage.removeItem('mszn_diagnosis_draft');
+            } else {
+                localStorage.setItem('mszn_diagnosis_draft', JSON.stringify(draft));
+            }
+        } catch (e) { /* 草稿保存失败不影响表单使用 */ }
+    },
+    restoreDiagnosisDraft: function () {
+        try {
+            const raw = localStorage.getItem('mszn_diagnosis_draft');
+            if (!raw) return false;
+            const draft = JSON.parse(raw);
+            if (!draft || typeof draft !== 'object') return false;
+            let restored = false;
+            const setVal = (id, v) => {
+                const el = document.getElementById(id);
+                if (el && typeof v === 'string' && v) { el.value = v; restored = true; }
+            };
+            setVal('diag-name', draft.name);
+            setVal('diag-contact', draft.contact);
+            setVal('diag-industry', draft.industry);
+            setVal('diag-time', draft.time);
+            setVal('diag-budget', draft.budget);
+            setVal('diag-req', draft.req);
+            // 预约时间由 flatpickr 接管显示，恢复后同步其内部选中日期
+            const timeEl = document.getElementById('diag-time');
+            if (timeEl && timeEl._flatpickr && typeof draft.time === 'string' && draft.time) {
+                timeEl._flatpickr.setDate(draft.time, false);
+            }
+            if (restored) {
+                const hint = document.getElementById('diagnosis-draft-hint');
+                if (hint) hint.classList.remove('hidden');
+            }
+            return restored;
+        } catch (e) { return false; }
+    },
+    clearDiagnosisDraft: function () {
+        try { localStorage.removeItem('mszn_diagnosis_draft'); } catch (e) { /* ignore */ }
+        ['diag-name', 'diag-contact', 'diag-time', 'diag-budget', 'diag-req'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        const timeEl = document.getElementById('diag-time');
+        if (timeEl && timeEl._flatpickr) timeEl._flatpickr.clear();
+        const industryEl = document.getElementById('diag-industry');
+        if (industryEl) industryEl.selectedIndex = 0;
+        const hint = document.getElementById('diagnosis-draft-hint');
+        if (hint) hint.classList.add('hidden');
+    },
     submitToN8n: async function (e) {
         e.preventDefault();
 
@@ -1146,6 +1212,9 @@ const Handlers = {
             Handlers.closeDiagnosisInputModal();
             Renderers.renderDiagnosisModal(resultData, consultType);
             form.reset();
+            try { localStorage.removeItem('mszn_diagnosis_draft'); } catch (err) { /* ignore */ }
+            const draftHint = document.getElementById('diagnosis-draft-hint');
+            if (draftHint) draftHint.classList.add('hidden');
         } catch (error) {
             if (window.diagProgressInterval) {
                 clearInterval(window.diagProgressInterval);
@@ -1347,6 +1416,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'open-qrcode') { e.preventDefault(); Handlers.openQRCode(target.getAttribute('data-platform')); }
     else if (action === 'close-qrcode') { e.preventDefault(); Handlers.closeQRCode(); }
+    else if (action === 'clear-diagnosis-draft') { e.preventDefault(); Handlers.clearDiagnosisDraft(); }
     else if (action === 'print') { e.preventDefault(); window.print(); }
 });
 
@@ -1371,6 +1441,16 @@ if (contactForm) contactForm.addEventListener('submit', Handlers.handleGeneralCo
 
 const diagForm = document.getElementById('diagnosis-form');
 if (diagForm) diagForm.addEventListener('submit', Handlers.submitToN8n);
+if (diagForm) {
+    // 诊断表单草稿自动保存：输入/切换后 300ms 防抖写入，加载时恢复上次草稿
+    const scheduleDiagDraftSave = () => {
+        if (diagnosisDraftTimer) clearTimeout(diagnosisDraftTimer);
+        diagnosisDraftTimer = setTimeout(() => Handlers.saveDiagnosisDraft(), 300);
+    };
+    diagForm.addEventListener('input', scheduleDiagDraftSave);
+    diagForm.addEventListener('change', scheduleDiagDraftSave);
+    Handlers.restoreDiagnosisDraft();
+}
 
 const nlForm = document.getElementById('newsletter-form');
 if (nlForm) nlForm.addEventListener('submit', Handlers.subscribeNewsletter);
