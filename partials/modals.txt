@@ -212,8 +212,14 @@
                 <span class="text-xl sm:text-2xl">📖</span>
                 <span class="font-bold text-white uppercase tracking-widest text-xs sm:text-sm">AI 洞察 · 专家级解析</span>
             </div>
-            <button type="button" data-action="close-blog" aria-label="关闭文章"
-                class="w-10 h-10 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors focus:outline-none">✕</button>
+            <div class="flex items-center gap-2">
+                <button type="button" id="blog-bookmark-btn" data-action="toggle-blog-bookmark" aria-pressed="false"
+                    aria-label="收藏这篇文章"
+                    class="h-10 px-4 rounded-full bg-slate-800 border border-slate-700 text-slate-300 hover:text-amber-400 hover:border-amber-500/50 flex items-center justify-center gap-1.5 transition-colors focus:outline-none text-xs sm:text-sm font-bold"><span
+                        class="bm-icon text-base leading-none">☆</span><span class="bm-label">收藏</span></button>
+                <button type="button" data-action="close-blog" aria-label="关闭文章"
+                    class="w-10 h-10 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors focus:outline-none">✕</button>
+            </div>
         </div>
 
         <!-- 文章主体内容滚动区 -->
