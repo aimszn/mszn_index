@@ -20,6 +20,8 @@ let SITE_CONFIG_DATA = null;
 let chartRevInstance = null;
 let chartAllocInstance = null;
 let currentDashboardCat = 'all';
+let currentGalleryId = null;
+let currentGalleryCat = '全部';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -162,6 +164,7 @@ const Renderers = {
     },
     renderGallery: (filterCategory) => {
         const cat = filterCategory || '全部';
+        currentGalleryCat = cat;
         const grid = document.getElementById('gallery-grid');
         if (!grid || !SITE_CONFIG_DATA.gallery) return;
         const filteredItems = cat === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(item => item.category === cat);
@@ -701,13 +704,37 @@ const Handlers = {
         if (!SITE_CONFIG_DATA.gallery) return;
         const item = SITE_CONFIG_DATA.gallery.find(i => i.id === id);
         if (!item) return;
+        currentGalleryId = id;
         const imgEl = document.getElementById('gallery-modal-img'); if (imgEl) imgEl.src = item.image;
         const catEl = document.getElementById('gallery-modal-category'); if (catEl) catEl.innerText = item.category;
         const engEl = document.getElementById('gallery-modal-engine'); if (engEl) engEl.innerText = item.engine;
         const titleEl = document.getElementById('gallery-modal-title'); if (titleEl) titleEl.innerText = item.title;
         const promptEl = document.getElementById('gallery-modal-prompt'); if (promptEl) promptEl.innerText = item.prompt;
         const paramsEl = document.getElementById('gallery-modal-params'); if (paramsEl) paramsEl.innerText = item.params;
+        Handlers.updateGalleryNav();
         const modalEl = document.getElementById('gallery-modal'); if (modalEl) { modalEl.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+    },
+    updateGalleryNav: function () {
+        if (!SITE_CONFIG_DATA.gallery) return;
+        const list = currentGalleryCat === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(i => i.category === currentGalleryCat);
+        const idx = list.findIndex(i => i.id === currentGalleryId);
+        const prev = idx > 0 ? list[idx - 1] : null;
+        const next = (idx >= 0 && idx < list.length - 1) ? list[idx + 1] : null;
+        const prevBtn = document.getElementById('gallery-prev-btn');
+        const nextBtn = document.getElementById('gallery-next-btn');
+        const prevTitle = document.getElementById('gallery-prev-title');
+        const nextTitle = document.getElementById('gallery-next-title');
+        if (prevBtn) { prevBtn.disabled = !prev; prevBtn.classList.toggle('opacity-40', !prev); prevBtn.classList.toggle('pointer-events-none', !prev); }
+        if (nextBtn) { nextBtn.disabled = !next; nextBtn.classList.toggle('opacity-40', !next); nextBtn.classList.toggle('pointer-events-none', !next); }
+        if (prevTitle) prevTitle.innerText = prev ? prev.title : '已经是第一幅';
+        if (nextTitle) nextTitle.innerText = next ? next.title : '已经是最后一幅';
+    },
+    navGallery: function (dir) {
+        if (!SITE_CONFIG_DATA.gallery || currentGalleryId === null) return;
+        const list = currentGalleryCat === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(i => i.category === currentGalleryCat);
+        const idx = list.findIndex(i => i.id === currentGalleryId);
+        const target = list[idx + dir];
+        if (target) Handlers.openGallery(target.id);
     },
     closeGallery: function () { const m = document.getElementById('gallery-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } },
     openQRCode: function (platform) {
@@ -1339,6 +1366,8 @@ document.addEventListener('click', function (e) {
     else if (action === 'open-policy') { e.preventDefault(); Handlers.openPolicy(target.getAttribute('data-policy')); }
     else if (action === 'close-policy') { e.preventDefault(); Handlers.closePolicy(); }
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }
+    else if (action === 'gallery-prev') { e.preventDefault(); Handlers.navGallery(-1); }
+    else if (action === 'gallery-next') { e.preventDefault(); Handlers.navGallery(1); }
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
