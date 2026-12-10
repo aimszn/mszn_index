@@ -4432,6 +4432,17 @@ details > summary::-webkit-details-marker {
                         class="text-[10px] text-slate-500 font-mono uppercase tracking-widest whitespace-nowrap hidden sm:block">Unlock
                         High-Value Assets</span>
                 </div>
+                <!-- Resources Search -->
+                <div class="max-w-xl mx-auto mb-6 relative">
+                    <div class="relative">
+                        <span class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none">🔍</span>
+                        <input id="resources-search" type="text" placeholder="搜索资源名称、类型或描述，如：工作流、Prompt、私域…" autocomplete="off"
+                            class="w-full bg-slate-900/60 border border-slate-700/80 rounded-full pl-12 pr-12 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/50 transition-colors shadow-inner" />
+                        <button id="resources-search-clear" type="button" aria-label="清空搜索"
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors hidden">✕</button>
+                    </div>
+                    <p id="resources-search-count" class="text-center text-xs text-slate-500 mt-3 font-mono"></p>
+                </div>
                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="resources-grid"></div>
             </div>
 
@@ -6397,6 +6408,17 @@ let SITE_CONFIG_DATA = null;
 let chartRevInstance = null;
 let chartAllocInstance = null;
 let currentDashboardCat = 'all';
+let currentResourcesKeyword = '';
+
+function clearResourcesSearch() {
+    currentResourcesKeyword = '';
+    const input = document.getElementById('resources-search');
+    const clearBtn = document.getElementById('resources-search-clear');
+    if (input) input.value = '';
+    if (clearBtn) clearBtn.classList.add('hidden');
+    Renderers.renderResources();
+    if (input) input.focus();
+}
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -6493,7 +6515,28 @@ const Renderers = {
     renderResources: () => {
         const grid = document.getElementById('resources-grid');
         if (!grid || !SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.resources) return;
-        grid.innerHTML = SITE_CONFIG_DATA.content.resources.map((res, idx) => `
+        const allResources = SITE_CONFIG_DATA.content.resources;
+        const keyword = currentResourcesKeyword.trim().toLowerCase();
+        const filtered = allResources.filter(res => {
+            if (!keyword) return true;
+            return `${res.title} ${res.desc} ${res.type}`.toLowerCase().includes(keyword);
+        });
+        const countEl = document.getElementById('resources-search-count');
+        if (countEl) {
+            countEl.textContent = keyword
+                ? `找到 ${filtered.length} 份资源（共 ${allResources.length} 份）`
+                : `共 ${allResources.length} 份资源`;
+        }
+        if (filtered.length === 0) {
+            grid.innerHTML = `
+            <div class="col-span-full text-center py-16">
+                <div class="text-5xl mb-4">🔍</div>
+                <p class="text-lg font-bold text-white mb-2">未找到匹配的资源</p>
+                <p class="text-sm text-slate-400">换个关键词试试，或<button type="button" data-action="resources-clear-search" class="text-amber-400 hover:text-amber-300 font-bold underline underline-offset-2">清空搜索</button>查看全部资源。</p>
+            </div>`;
+            return;
+        }
+        grid.innerHTML = filtered.map((res, idx) => `
             <div class="bg-slate-900/40 border border-slate-700/80 p-6 sm:p-8 rounded-3xl hover:border-${res.color}-500/50 hover:bg-slate-900/80 transition-all duration-300 group shadow-lg flex flex-col justify-between hover:-translate-y-1">
                 <div>
                     <div class="flex justify-between items-start mb-5">
@@ -7719,6 +7762,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
+    else if (action === 'resources-clear-search') { e.preventDefault(); clearResourcesSearch(); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
@@ -7789,6 +7833,19 @@ async function bootstrap() {
         Renderers.renderCBlueprints();
         Renderers.renderDailyAgents();
         Renderers.renderResources();
+        // Resources keyword search: filter by title / desc / type on input
+        const resourcesSearchInput = document.getElementById('resources-search');
+        const resourcesSearchClear = document.getElementById('resources-search-clear');
+        if (resourcesSearchInput) {
+            resourcesSearchInput.addEventListener('input', () => {
+                currentResourcesKeyword = resourcesSearchInput.value;
+                if (resourcesSearchClear) resourcesSearchClear.classList.toggle('hidden', !resourcesSearchInput.value);
+                Renderers.renderResources();
+            });
+        }
+        if (resourcesSearchClear) {
+            resourcesSearchClear.addEventListener('click', () => { clearResourcesSearch(); });
+        }
         Renderers.renderDigitalEmployees();
         Renderers.renderHomeContent();
         Renderers.renderBlogFilters();
