@@ -57,6 +57,81 @@ function generateDynamicFallback(title, fallbackDesc) {
 }
 
 // ============================================
+// 交付案例收藏：localStorage 持久化，键为案例标题（与 CASE_DETAILS_DATA 同键）
+// ============================================
+const CASE_BOOKMARKS_KEY = 'mszn_case_bookmarks';
+let caseBookmarksMemory = [];
+function loadCaseBookmarks() {
+    try {
+        const raw = localStorage.getItem(CASE_BOOKMARKS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter(t => typeof t === 'string') : [];
+    } catch (e) {
+        return caseBookmarksMemory;
+    }
+}
+function saveCaseBookmarks(list) {
+    caseBookmarksMemory = list;
+    try { localStorage.setItem(CASE_BOOKMARKS_KEY, JSON.stringify(list)); } catch (e) { /* 隐私模式等不可用时仅内存保存 */ }
+}
+let caseBookmarks = loadCaseBookmarks();
+let currentCaseFilter = 'all';
+function getCaseTitle(card) {
+    const h = card.querySelector('h3');
+    return h ? h.innerText.trim() : '';
+}
+function isCaseBookmarked(title) {
+    return !!title && caseBookmarks.includes(title);
+}
+const CASE_BOOKMARK_BTN_BASE = 'case-bookmark-btn absolute top-4 right-4 z-20 w-9 h-9 rounded-full flex items-center justify-center text-lg border backdrop-blur-sm transition-all hover:scale-110 ';
+function syncCaseBookmarkUI() {
+    document.querySelectorAll('#case-grid .case-card').forEach(card => {
+        const btn = card.querySelector('.case-bookmark-btn');
+        if (!btn) return;
+        const marked = isCaseBookmarked(getCaseTitle(card));
+        btn.textContent = marked ? '★' : '☆';
+        btn.setAttribute('aria-pressed', String(marked));
+        btn.setAttribute('aria-label', marked ? '取消收藏该案例' : '收藏该案例');
+        btn.className = CASE_BOOKMARK_BTN_BASE + (marked
+            ? 'text-amber-400 border-amber-400/50 bg-amber-500/20 shadow-[0_0_15px_rgba(245,158,11,0.3)]'
+            : 'text-white/70 border-white/20 bg-slate-900/50');
+    });
+    syncCaseModalBookmarkBtn();
+}
+function syncCaseModalBookmarkBtn() {
+    const btn = document.getElementById('cm-bookmark-btn');
+    if (!btn) return;
+    const titleEl = document.getElementById('cm-title');
+    const title = titleEl ? titleEl.innerText.trim() : '';
+    const marked = isCaseBookmarked(title);
+    btn.textContent = marked ? '★ 已收藏' : '☆ 收藏';
+    btn.setAttribute('aria-pressed', String(marked));
+    btn.className = 'px-3 py-2 rounded-full text-sm font-bold border transition-colors ' + (marked
+        ? 'border-amber-400/50 bg-amber-500/20 text-amber-400'
+        : 'border-slate-700 bg-slate-800/50 text-slate-400 hover:text-white hover:border-amber-400/50');
+}
+function toggleCaseBookmark(title) {
+    if (!title) return false;
+    const i = caseBookmarks.indexOf(title);
+    const added = i === -1;
+    if (added) caseBookmarks.push(title); else caseBookmarks.splice(i, 1);
+    saveCaseBookmarks(caseBookmarks);
+    syncCaseBookmarkUI();
+    return added;
+}
+function toggleCurrentCaseBookmark() {
+    const titleEl = document.getElementById('cm-title');
+    if (!titleEl) return;
+    toggleCaseBookmark(titleEl.innerText.trim());
+}
+function updateCaseBookmarksEmpty() {
+    const empty = document.getElementById('case-bookmarks-empty');
+    if (!empty) return;
+    empty.classList.toggle('hidden', !(currentCaseFilter === 'bookmarks' && caseBookmarks.length === 0));
+}
+
+// ============================================
 // 麻升智能工作室 - 案例与解决方案
 // 案例过滤、方案切换、仪表盘图表、详情数据
 // ============================================
@@ -74,6 +149,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     const filterBtns = document.querySelectorAll('#case-filters .filter-btn');
     const caseCards = document.querySelectorAll('#case-grid .case-card');
 
+    function setCaseCardVisible(card, visible) {
+        if (card.filterTimeout) clearTimeout(card.filterTimeout);
+        if (visible) {
+            card.style.display = 'block';
+            void card.offsetWidth; // Force reflow
+            card.style.opacity = '1';
+        } else {
+            card.style.opacity = '0';
+            card.filterTimeout = setTimeout(() => card.style.display = 'none', 300);
+        }
+    }
+
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             // 样式切换
@@ -86,19 +173,38 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             // 过滤卡片
             const filter = btn.getAttribute('data-filter');
+            currentCaseFilter = filter;
             caseCards.forEach(card => {
-                if(card.filterTimeout) clearTimeout(card.filterTimeout);
-                if(filter === 'all' || card.getAttribute('data-category') === filter) {
-                    card.style.display = 'block';
-                    void card.offsetWidth; // Force reflow
-                    card.style.opacity = '1';
-                } else {
-                    card.style.opacity = '0';
-                    card.filterTimeout = setTimeout(() => card.style.display = 'none', 300);
-                }
+                const visible = filter === 'bookmarks'
+                    ? isCaseBookmarked(getCaseTitle(card))
+                    : (filter === 'all' || card.getAttribute('data-category') === filter);
+                setCaseCardVisible(card, visible);
             });
+            updateCaseBookmarksEmpty();
         });
     });
+
+    // 交付案例收藏按钮：每张卡片右上角一个，运行时生成，避免 36 处重复 HTML
+    // 注意：创建时就要带上 case-bookmark-btn 类，syncCaseBookmarkUI 靠这个类找到按钮
+    caseCards.forEach(card => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = CASE_BOOKMARK_BTN_BASE + 'text-white/70 border-white/20 bg-slate-900/50';
+        btn.textContent = '☆';
+        btn.setAttribute('aria-pressed', 'false');
+        btn.setAttribute('aria-label', '收藏该案例');
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation(); // 不触发卡片的 openCaseModal
+            const added = toggleCaseBookmark(getCaseTitle(card));
+            // 收藏视图下取消收藏：卡片淡出移出列表
+            if (!added && currentCaseFilter === 'bookmarks') {
+                setCaseCardVisible(card, false);
+                updateCaseBookmarksEmpty();
+            }
+        });
+        card.appendChild(btn);
+    });
+    syncCaseBookmarkUI();
     // 行业方案逻辑
     const generateNode = (text, color, icon = '') => `
         <div class="relative group z-10">
@@ -1558,6 +1664,7 @@ function openCaseModal(cardElement) {
         const cmCodeContent = document.getElementById('cm-code-content');
 
         if(cmTitle) cmTitle.innerText = title;
+        syncCaseModalBookmarkBtn();
         if(cmBefore) cmBefore.innerText = details.before;
         if(cmAfter) cmAfter.innerText = details.after;
         if(cmRoi) cmRoi.innerText = roi;

@@ -18,6 +18,9 @@
                     class="filter-btn active px-6 py-2.5 rounded-full text-sm font-bold border border-purple-500/50 bg-purple-500/20 text-white transition-all shadow-[0_0_15px_rgba(168,85,247,0.3)] hover:scale-105"
                     data-filter="all">全域案例</button>
                 <button
+                    class="filter-btn px-6 py-2.5 rounded-full text-sm font-bold border border-slate-700 bg-slate-800 text-slate-400 hover:text-white hover:border-amber-400/50 transition-all hover:scale-105"
+                    data-filter="bookmarks">★ 我的收藏</button>
+                <button
                     class="filter-btn px-6 py-2.5 rounded-full text-sm font-bold border border-slate-700 bg-slate-800 text-slate-400 hover:text-white hover:border-purple-400/50 transition-all hover:scale-105"
                     data-filter="ecommerce">跨境电商</button>
                 <button
@@ -1197,6 +1200,15 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Bookmarks Empty State -->
+            <div id="case-bookmarks-empty" class="hidden text-center py-16">
+                <div class="text-5xl mb-4">☆</div>
+                <p class="text-lg text-slate-300 font-bold mb-2">还没有收藏的案例</p>
+                <p class="text-sm text-slate-500 mb-6">点击案例卡片右上角的 ☆ 即可收藏，方便下次回来细看。</p>
+                <button onclick="document.querySelector('#case-filters .filter-btn[data-filter=all]').click()"
+                    class="px-6 py-2.5 rounded-full text-sm font-bold border border-purple-500/50 bg-purple-500/20 text-white transition-all hover:scale-105">查看全部案例</button>
             </div>
 
             <!-- Testimonial Slider -->
