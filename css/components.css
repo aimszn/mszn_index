@@ -866,3 +866,10 @@ details > summary::-webkit-details-marker {
 
 
 
+
+/* 客户证言轮播切换淡入 */
+@keyframes testimonialFade {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.testimonial-fade { animation: testimonialFade .5s ease both; }

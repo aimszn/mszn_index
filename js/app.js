@@ -20,6 +20,9 @@ let SITE_CONFIG_DATA = null;
 let chartRevInstance = null;
 let chartAllocInstance = null;
 let currentDashboardCat = 'all';
+let currentTestimonialIdx = 0;
+let testimonialAutoplayTimer = null;
+let isTestimonialPaused = false;
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -259,21 +262,7 @@ const Renderers = {
         if (c.manifesto && manifestoTitle && manifestoContent && manifestoSig) {
             manifestoTitle.innerHTML = c.manifesto.title; manifestoContent.innerHTML = c.manifesto.content; manifestoSig.innerHTML = c.manifesto.signature;
         }
-        const testGrid = document.getElementById('testimonials-grid');
-        if (testGrid && c.testimonials) {
-            testGrid.innerHTML = c.testimonials.map((t, idx) => `
-                <div class="glass-card p-8 sm:p-10 rounded-[40px] relative text-left shadow-2xl reveal-on-scroll hover:border-cyan-500/30 transition-all duration-500 hover:-translate-y-2" style="transition-delay: ${idx * 0.1}s">
-                    <p class="text-slate-300 text-sm sm:text-base italic mb-10 leading-loose font-light">"${t.content}"</p>
-                    <div class="flex items-center gap-5 pt-6 border-t border-slate-800">
-                        <div class="w-12 h-12 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-lg shadow-inner">${t.color === 'cyan' ? '👩‍💼' : (t.color === 'pink' ? '🎬' : '👨‍⚕️')}</div>
-                        <div>
-                            <div class="text-white font-black text-base tracking-tight mb-0.5">${t.author}</div>
-                            <div class="text-[10px] text-slate-500 font-mono uppercase tracking-widest">${t.title}</div>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
+        Renderers.renderTestimonials();
         const pb = document.getElementById('pricing-b-grid'); const cp = c.pricing;
         if (pb && cp) {
             const b_basic_features_html = cp.b_basic.features.map(f => `<p class="text-sm text-slate-400 flex items-center justify-center gap-2"><span class="text-cyan-600">✓</span> ${f}</p>`).join('');
@@ -328,6 +317,55 @@ const Renderers = {
                 </details>
             `).join('');
         }
+    },
+    // 客户证言轮播：一次展示一条，自动 6 秒切换，悬停/聚焦时暂停
+    renderTestimonials: () => {
+        const carousel = document.getElementById('testimonials-carousel');
+        const list = SITE_CONFIG_DATA.content && SITE_CONFIG_DATA.content.testimonials;
+        if (!carousel || !list || !list.length) return;
+        Renderers.showTestimonial(0);
+        if (!carousel.dataset.hoverBound) {
+            carousel.dataset.hoverBound = 'true';
+            carousel.addEventListener('mouseenter', () => { isTestimonialPaused = true; Renderers.stopTestimonialAutoplay(); });
+            carousel.addEventListener('mouseleave', () => { isTestimonialPaused = false; Renderers.startTestimonialAutoplay(); });
+            carousel.addEventListener('focusin', () => { isTestimonialPaused = true; Renderers.stopTestimonialAutoplay(); });
+            carousel.addEventListener('focusout', () => { isTestimonialPaused = false; Renderers.startTestimonialAutoplay(); });
+        }
+        Renderers.startTestimonialAutoplay();
+    },
+    showTestimonial: (idx, restart) => {
+        const list = SITE_CONFIG_DATA.content && SITE_CONFIG_DATA.content.testimonials;
+        const viewport = document.getElementById('testimonials-viewport');
+        const dotsWrap = document.getElementById('testimonials-dots');
+        if (!list || !list.length || !viewport || !dotsWrap) return;
+        currentTestimonialIdx = ((idx % list.length) + list.length) % list.length;
+        const t = list[currentTestimonialIdx];
+        viewport.innerHTML = `
+            <div class="testimonial-fade glass-card p-8 sm:p-10 rounded-[40px] relative text-left shadow-2xl hover:border-cyan-500/30 transition-all duration-500">
+                <p class="text-slate-300 text-sm sm:text-base italic mb-10 leading-loose font-light">"${t.content}"</p>
+                <div class="flex items-center gap-5 pt-6 border-t border-slate-800">
+                    <div class="w-12 h-12 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-lg shadow-inner">${t.color === 'cyan' ? '👩‍💼' : (t.color === 'pink' ? '🎬' : '👨‍⚕️')}</div>
+                    <div>
+                        <div class="text-white font-black text-base tracking-tight mb-0.5">${t.author}</div>
+                        <div class="text-[10px] text-slate-500 font-mono uppercase tracking-widest">${t.title}</div>
+                    </div>
+                </div>
+            </div>`;
+        dotsWrap.innerHTML = list.map((_, i) => `
+            <button data-action="testimonial-dot" data-idx="${i}" role="tab" aria-label="查看第 ${i + 1} 条证言" aria-current="${i === currentTestimonialIdx ? 'true' : 'false'}" class="h-2.5 rounded-full transition-all duration-300 focus:outline-none ${i === currentTestimonialIdx ? 'w-7 bg-cyan-400' : 'w-2.5 bg-slate-600 hover:bg-slate-400'}"></button>
+        `).join('');
+        if (restart) Renderers.startTestimonialAutoplay();
+    },
+    startTestimonialAutoplay: () => {
+        Renderers.stopTestimonialAutoplay();
+        if (isTestimonialPaused) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const list = SITE_CONFIG_DATA.content && SITE_CONFIG_DATA.content.testimonials;
+        if (!list || list.length < 2) return;
+        testimonialAutoplayTimer = setInterval(() => Renderers.showTestimonial(currentTestimonialIdx + 1), 6000);
+    },
+    stopTestimonialAutoplay: () => {
+        if (testimonialAutoplayTimer) { clearInterval(testimonialAutoplayTimer); testimonialAutoplayTimer = null; }
     },
     renderGuarantees: function () {
         const grid = document.getElementById('guarantees-grid');
@@ -1341,6 +1379,9 @@ document.addEventListener('click', function (e) {
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
+    else if (action === 'testimonial-prev') { e.preventDefault(); Renderers.showTestimonial(currentTestimonialIdx - 1, true); }
+    else if (action === 'testimonial-next') { e.preventDefault(); Renderers.showTestimonial(currentTestimonialIdx + 1, true); }
+    else if (action === 'testimonial-dot') { e.preventDefault(); Renderers.showTestimonial(parseInt(target.getAttribute('data-idx')), true); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
