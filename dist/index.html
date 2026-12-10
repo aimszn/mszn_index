@@ -4432,6 +4432,7 @@ details > summary::-webkit-details-marker {
                         class="text-[10px] text-slate-500 font-mono uppercase tracking-widest whitespace-nowrap hidden sm:block">Unlock
                         High-Value Assets</span>
                 </div>
+                <div id="resources-filters" class="flex flex-wrap gap-2 mb-6"></div>
                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="resources-grid"></div>
             </div>
 
@@ -6490,10 +6491,13 @@ const Renderers = {
             `;
         }).join('');
     },
-    renderResources: () => {
+    renderResources: (filterType) => {
+        const type = filterType || '全部';
         const grid = document.getElementById('resources-grid');
         if (!grid || !SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.resources) return;
-        grid.innerHTML = SITE_CONFIG_DATA.content.resources.map((res, idx) => `
+        const all = SITE_CONFIG_DATA.content.resources;
+        const filteredItems = type === '全部' ? all : all.filter(res => res.type === type);
+        grid.innerHTML = filteredItems.map((res, idx) => `
             <div class="bg-slate-900/40 border border-slate-700/80 p-6 sm:p-8 rounded-3xl hover:border-${res.color}-500/50 hover:bg-slate-900/80 transition-all duration-300 group shadow-lg flex flex-col justify-between hover:-translate-y-1">
                 <div>
                     <div class="flex justify-between items-start mb-5">
@@ -6514,6 +6518,15 @@ const Renderers = {
                 </div>
             </div>
         `).join('');
+        const filterContainer = document.getElementById('resources-filters');
+        if (filterContainer) {
+            const types = ['全部', ...new Set(all.map(r => r.type))];
+            filterContainer.innerHTML = types.map(t => `
+                <button data-action="filter-resources" data-type="${t}" class="filter-btn px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none ${t === type ? 'border-amber-500/50 text-amber-300 bg-amber-950/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]' : 'border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white'}">
+                    ${t}
+                </button>
+            `).join('');
+        }
     },
     renderDigitalEmployees: () => {
         const grid = document.getElementById('digital-employees-grid');
@@ -7718,6 +7731,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
+    else if (action === 'filter-resources') { e.preventDefault(); Renderers.renderResources(target.getAttribute('data-type')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }

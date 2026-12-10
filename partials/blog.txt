@@ -69,6 +69,7 @@
                         class="text-[10px] text-slate-500 font-mono uppercase tracking-widest whitespace-nowrap hidden sm:block">Unlock
                         High-Value Assets</span>
                 </div>
+                <div id="resources-filters" class="flex flex-wrap gap-2 mb-6"></div>
                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="resources-grid"></div>
             </div>
 
