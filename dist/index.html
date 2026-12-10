@@ -4230,6 +4230,10 @@ details > summary::-webkit-details-marker {
                         </div>
 
                         <div class="mt-8 flex flex-col sm:flex-row justify-end gap-4">
+                            <button type="button" id="copy-solution-brief-btn"
+                                class="px-8 py-3.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all border border-slate-700 flex items-center justify-center gap-2">
+                                <span>📋 复制方案简报</span>
+                            </button>
                             <button type="button" data-action="scroll-contact"
                                 class="px-8 py-3.5 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-bold rounded-xl transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)] flex items-center justify-center gap-2">
                                 <span>获取此场景专属方案报价</span>
@@ -12761,6 +12765,57 @@ document.addEventListener('DOMContentLoaded', async () => {
             hydrateSolution(tab.getAttribute('data-sol'));
         });
     });
+
+    // 一键复制当前行业方案简报
+    const copySolBriefBtn = document.getElementById('copy-solution-brief-btn');
+    function fallbackCopyText(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try { document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
+        document.body.removeChild(textarea);
+    }
+    function copySolutionBrief() {
+        const data = solutionsData[currentSolKey || 'ecommerce'];
+        if (!data) return;
+        const emps = solRoiEmp ? parseInt(solRoiEmp.value) : data.defaultEmp;
+        const sal = solRoiSal ? parseInt(solRoiSal.value) : data.defaultSal;
+        const savings = solRoiResult ? solRoiResult.textContent.trim() : '';
+        const lines = [
+            '【麻升智能 · 行业解决方案】',
+            `方案：${data.title}`,
+            `简介：${data.desc}`,
+            '',
+            '传统痛点：',
+            ...data.pains.map(p => `- ${p}`),
+            '',
+            '麻升解法：',
+            ...data.solutions.map(s => `- ${s}`),
+            '',
+            `场景化 ROI 测算（${emps} 人 × ¥${formatCurrency(sal)}/月，提效 ${Math.round(data.roiMultiplier * 100)}%）：预估每年节省 ${savings}`,
+            '',
+            '—— 麻升智能工作室 msznsi.com'
+        ];
+        const text = lines.join('\n');
+        const done = () => {
+            if (!copySolBriefBtn) return;
+            const orig = copySolBriefBtn.innerText;
+            copySolBriefBtn.innerText = '已复制 ✓';
+            setTimeout(() => { copySolBriefBtn.innerText = orig; }, 2000);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done).catch(() => { fallbackCopyText(text); done(); });
+        } else {
+            fallbackCopyText(text);
+            done();
+        }
+    }
+    if (copySolBriefBtn) {
+        copySolBriefBtn.addEventListener('click', copySolutionBrief);
+    }
     
     // Initial Hydration
     hydrateSolution('ecommerce');
