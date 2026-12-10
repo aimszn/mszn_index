@@ -902,6 +902,8 @@ const Handlers = {
         const contact = document.getElementById('contact-contact').value;
         const selectEl = document.getElementById('contact-type');
         const type = selectEl.options[selectEl.selectedIndex].text;
+        const methodEl = document.getElementById('contact-method');
+        const method = methodEl ? methodEl.options[methodEl.selectedIndex].text : '微信';
         const desc = document.getElementById('contact-desc').value;
 
         const btn = document.getElementById('contact-submit-btn');
@@ -922,7 +924,8 @@ const Handlers = {
                 consultType: '商务合作咨询',
                 form_name: name,
                 form_contact: contact,
-                form_desc: `[${type}] ${desc}`
+                form_contact_method: method,
+                form_desc: `[${type} · 首选联系：${method}] ${desc}`
             };
 
             let timeoutId;
