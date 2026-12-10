@@ -20,6 +20,8 @@ let SITE_CONFIG_DATA = null;
 let chartRevInstance = null;
 let chartAllocInstance = null;
 let currentDashboardCat = 'all';
+let currentGalleryCat = '全部';
+let currentGalleryKeyword = '';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -161,11 +163,18 @@ const Renderers = {
         }).join('');
     },
     renderGallery: (filterCategory) => {
-        const cat = filterCategory || '全部';
+        if (filterCategory) currentGalleryCat = filterCategory;
+        const cat = currentGalleryCat;
+        const keyword = currentGalleryKeyword.trim().toLowerCase();
         const grid = document.getElementById('gallery-grid');
         if (!grid || !SITE_CONFIG_DATA.gallery) return;
-        const filteredItems = cat === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(item => item.category === cat);
-        grid.innerHTML = filteredItems.map(item => {
+        const filteredItems = SITE_CONFIG_DATA.gallery.filter(item => {
+            if (cat !== '全部' && item.category !== cat) return false;
+            if (!keyword) return true;
+            const haystack = [item.title, item.category, item.engine, item.prompt].join(' ').toLowerCase();
+            return haystack.includes(keyword);
+        });
+        grid.innerHTML = filteredItems.length ? filteredItems.map(item => {
             const colClass = item.colSpan === 2 ? 'col-span-2' : 'col-span-1';
             const rowClass = item.rowSpan === 2 ? 'row-span-2' : 'row-span-1';
             const heightClass = item.rowSpan === 2 ? 'h-[250px] sm:h-[330px]' : 'h-[120px] sm:h-[160px]';
@@ -179,7 +188,19 @@ const Renderers = {
                     <img src="${item.image}" loading="lazy" decoding="async" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700 ease-out" alt="${item.title}">
                 </button>
             `;
-        }).join('');
+        }).join('') : `
+            <div class="col-span-2 md:col-span-4 text-center py-16 px-6 glass-card rounded-3xl border border-slate-800">
+                <p class="text-3xl mb-4">🖼️</p>
+                <p class="text-white font-bold mb-2">没有找到匹配的作品</p>
+                <p class="text-xs text-slate-500 mb-6">换个关键词试试，或清空搜索查看全部作品</p>
+                <button data-action="clear-gallery-search" class="px-6 py-2.5 rounded-full border border-pink-500/50 text-pink-300 bg-pink-950/50 text-xs font-bold hover:bg-pink-900/50 transition-colors focus:outline-none">清空搜索</button>
+            </div>
+        `;
+        const clearBtn = document.getElementById('gallery-search-clear');
+        if (clearBtn) {
+            clearBtn.classList.toggle('hidden', !currentGalleryKeyword);
+            clearBtn.classList.toggle('flex', !!currentGalleryKeyword);
+        }
         const filterContainer = document.getElementById('gallery-filters');
         if (filterContainer) {
             const categories = ['全部', ...new Set(SITE_CONFIG_DATA.gallery.map(b => b.category))];
@@ -1341,6 +1362,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
+    else if (action === 'clear-gallery-search') { e.preventDefault(); const s = document.getElementById('gallery-search'); if (s) s.value = ''; currentGalleryKeyword = ''; Renderers.renderGallery(); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
@@ -1353,6 +1375,7 @@ document.addEventListener('click', function (e) {
 document.addEventListener('input', function (e) {
     if (e.target.id === 'roi-emp' || e.target.id === 'roi-sal') { Handlers.calculateROI(); }
     if (e.target.id === 'roi-c-count' || e.target.id === 'roi-c-cost') { Handlers.calculateROIC(); }
+    if (e.target.id === 'gallery-search') { currentGalleryKeyword = e.target.value; Renderers.renderGallery(); }
 });
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains('ind-btn')) {
