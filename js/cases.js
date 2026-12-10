@@ -1604,6 +1604,9 @@ function openCaseModal(cardElement) {
         if (latencyBeforeEl) latencyBeforeEl.innerText = metrics.latencyBefore;
         if (latencyAfterEl) latencyAfterEl.innerText = metrics.latencyAfter;
 
+        // 同行业相关案例推荐（点击切换）
+        renderRelatedCases(title, category);
+
         // Reset console log trigger state
         currentCaseTitleForLogs = '';
         const logsContainer = document.getElementById('cm-console-logs');
@@ -1638,6 +1641,59 @@ function openCaseModal(cardElement) {
             modal.classList.add('opacity-100');
         }
     }
+}
+
+// 案例详情抽屉：渲染同行业相关案例（排除当前案例，最多 3 个，点击切换）
+function renderRelatedCases(currentTitle, category) {
+    const container = document.getElementById('cm-related');
+    if (!container) return;
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const cards = Array.from(document.querySelectorAll('#case-grid .case-card'))
+        .filter(card => card.getAttribute('data-category') === category)
+        .filter(card => {
+            const h = card.querySelector('h3');
+            return h && h.innerText.trim() !== String(currentTitle).trim();
+        })
+        .slice(0, 3);
+    if (cards.length === 0) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        return;
+    }
+    container.classList.remove('hidden');
+    container.innerHTML = `
+        <h4 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+            <span class="w-1 h-4 bg-purple-500 rounded-full inline-block"></span>同行业相关案例
+        </h4>
+        <div class="space-y-3">
+            ${cards.map(card => {
+                const t = card.querySelector('h3');
+                const d = card.querySelector('p');
+                const roi = card.querySelector('.flex.items-center.justify-between span:last-child');
+                return `
+                <div data-related-title="${esc(t ? t.innerText.trim() : '')}" class="group flex items-start justify-between gap-4 p-4 rounded-xl bg-slate-800/40 border border-slate-700/50 hover:border-purple-500/50 cursor-pointer transition-all hover:-translate-y-0.5">
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-white group-hover:text-purple-400 transition-colors truncate">${esc(t ? t.innerText.trim() : '')}</p>
+                        <p class="text-xs text-slate-400 mt-1 line-clamp-1">${esc(d ? d.innerText.trim() : '')}</p>
+                    </div>
+                    ${roi ? `<span class="shrink-0 text-[11px] font-mono font-bold text-purple-400 bg-purple-950/50 px-2 py-1 rounded whitespace-nowrap">${esc(roi.innerText.trim())}</span>` : ''}
+                </div>`;
+            }).join('')}
+        </div>`;
+    // 点击推荐行：切换到该案例抽屉，并回到顶部
+    container.onclick = (e) => {
+        const row = e.target.closest('[data-related-title]');
+        if (!row) return;
+        const title = row.getAttribute('data-related-title');
+        const card = Array.from(document.querySelectorAll('#case-grid .case-card')).find(c => {
+            const h = c.querySelector('h3');
+            return h && h.innerText.trim() === title;
+        });
+        if (!card) return;
+        openCaseModal(card);
+        const body = document.querySelector('#case-modal-content .overflow-y-auto');
+        if (body) body.scrollTop = 0;
+    };
 }
 
 function closeCaseModal() {

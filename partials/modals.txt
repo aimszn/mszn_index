@@ -639,6 +639,9 @@
                         </div>
                     </div>
                 </div>
+
+            <!-- 相关案例推荐（同行业，其余案例，点击切换） -->
+            <div id="cm-related" class="mt-8 pt-6 border-t border-slate-800/80"></div>
             </div>
 
             <!-- Modal Footer -->
