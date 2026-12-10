@@ -315,11 +315,29 @@ const Renderers = {
             `;
         }
     },
-    renderFAQs: function () {
+    renderFAQs: function (keyword) {
         const faqList = document.getElementById('faq-list');
+        const metaEl = document.getElementById('faq-search-meta');
         if (faqList && SITE_CONFIG_DATA.content && Array.isArray(SITE_CONFIG_DATA.content.faqs)) {
-            faqList.innerHTML = SITE_CONFIG_DATA.content.faqs.map(f => `
-                <details class="group glass-card rounded-3xl overflow-hidden hover:border-slate-600 transition-colors mb-4">
+            const kw = (keyword || '').trim().toLowerCase();
+            const faqs = kw
+                ? SITE_CONFIG_DATA.content.faqs.filter(f => (f.q + ' ' + f.a).toLowerCase().includes(kw))
+                : SITE_CONFIG_DATA.content.faqs;
+            if (metaEl) {
+                if (kw) {
+                    metaEl.classList.remove('hidden');
+                    metaEl.textContent = faqs.length ? `找到 ${faqs.length} 条相关问题` : `没有找到与“${keyword.trim()}”相关的问题，换个关键词试试`;
+                } else {
+                    metaEl.classList.add('hidden');
+                    metaEl.textContent = '';
+                }
+            }
+            if (!faqs.length) {
+                faqList.innerHTML = `<div class="glass-card rounded-3xl p-8 text-center text-slate-400 text-sm leading-relaxed">没有找到相关问题，换个关键词试试，或直接<button data-action="scroll-contact" class="text-cyan-400 hover:underline focus:outline-none">联系我们</button>咨询。</div>`;
+                return;
+            }
+            faqList.innerHTML = faqs.map(f => `
+                <details ${kw ? 'open' : ''} class="group glass-card rounded-3xl overflow-hidden hover:border-slate-600 transition-colors mb-4">
                     <summary class="p-6 sm:p-8 font-bold text-white flex justify-between items-center cursor-pointer text-base sm:text-lg tracking-tight">
                         <span>${f.q}</span>
                         <span class="text-slate-500 group-open:rotate-180 transition-transform bg-slate-900 w-8 h-8 rounded-full flex items-center justify-center">↓</span>
@@ -1295,6 +1313,14 @@ document.addEventListener('click', function (e) {
     const action = target.getAttribute('data-action');
     if (action === 'switch-view') { e.preventDefault(); Handlers.switchView(target.getAttribute('data-view-target')); }
     else if (action === 'scroll-contact') { e.preventDefault(); Handlers.scrollToContact(); }
+    else if (action === 'clear-faq-search') {
+        e.preventDefault();
+        const faqInput = document.getElementById('faq-search');
+        if (faqInput) { faqInput.value = ''; faqInput.focus(); }
+        Renderers.renderFAQs('');
+        const clearBtn = document.getElementById('faq-search-clear');
+        if (clearBtn) { clearBtn.classList.add('hidden'); clearBtn.classList.remove('flex'); }
+    }
     else if (action === 'open-diagnosis') { e.preventDefault(); Handlers.openDiagnosis(target.getAttribute('data-type') || '申请提效诊断'); }
     else if (action === 'close-diagnosis') { e.preventDefault(); Handlers.closeDiagnosisInputModal(); }
     else if (action === 'close-diagnosis-result') { e.preventDefault(); Handlers.closeDiagnosisResult(); }
@@ -1353,6 +1379,15 @@ document.addEventListener('click', function (e) {
 document.addEventListener('input', function (e) {
     if (e.target.id === 'roi-emp' || e.target.id === 'roi-sal') { Handlers.calculateROI(); }
     if (e.target.id === 'roi-c-count' || e.target.id === 'roi-c-cost') { Handlers.calculateROIC(); }
+    if (e.target.id === 'faq-search') {
+        Renderers.renderFAQs(e.target.value);
+        const clearBtn = document.getElementById('faq-search-clear');
+        if (clearBtn) {
+            const hasKw = !!e.target.value.trim();
+            clearBtn.classList.toggle('hidden', !hasKw);
+            clearBtn.classList.toggle('flex', hasKw);
+        }
+    }
 });
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains('ind-btn')) {
