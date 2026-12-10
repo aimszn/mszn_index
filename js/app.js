@@ -757,6 +757,7 @@ const Handlers = {
 
         btn.disabled = true;
         btn.classList.add('opacity-50');
+        const copyBtn = document.querySelector('[data-action="copy-sandbox-prompt"]'); if (copyBtn) copyBtn.innerText = '复制提示词';
         text.innerText = "Agent 架构运算中...";
         loader.classList.remove('hidden');
         idle.classList.add('hidden');
@@ -799,6 +800,34 @@ const Handlers = {
             }, delay);
             delay += 400 + Math.random() * 300;
         });
+    },
+    copySandboxPrompt: function (btn) {
+        const promptEl = document.getElementById('sandbox-final-prompt');
+        if (!promptEl) return;
+        const prompt = promptEl.innerText.trim();
+        if (!prompt || prompt === '...') return;
+        const done = function (ok) {
+            if (!btn) return;
+            btn.innerText = ok ? '已复制 ✓' : '复制失败，请重试';
+            setTimeout(function () { btn.innerText = '复制提示词'; }, 2000);
+        };
+        const fallbackCopy = function () {
+            // 兼容旧浏览器 / 剪贴板被拒：textarea 兜底
+            const ta = document.createElement('textarea');
+            ta.value = prompt;
+            ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            done(ok);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(prompt).then(function () { done(true); }, function () { fallbackCopy(); });
+        } else {
+            fallbackCopy();
+        }
     },
     toggleCs: function (state) {
         const panel = document.getElementById('cs-panel'); const frame = document.getElementById('cs-frame'); const loader = document.getElementById('cs-loader');
@@ -1340,6 +1369,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'close-policy') { e.preventDefault(); Handlers.closePolicy(); }
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
+    else if (action === 'copy-sandbox-prompt') { e.preventDefault(); Handlers.copySandboxPrompt(target); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
