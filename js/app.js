@@ -20,6 +20,8 @@ let SITE_CONFIG_DATA = null;
 let chartRevInstance = null;
 let chartAllocInstance = null;
 let currentDashboardCat = 'all';
+let currentBlogCategory = '全部';
+let currentBlogKeyword = '';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -354,10 +356,34 @@ const Renderers = {
     renderBlogPosts: function (category) {
         const grid = document.getElementById('blog-grid');
         if (!grid || !SITE_CONFIG_DATA.blogs) return;
-        const filtered = category === '全部' ? SITE_CONFIG_DATA.blogs : SITE_CONFIG_DATA.blogs.filter(b => b.category === category);
+        if (typeof category === 'string') currentBlogCategory = category;
+        category = currentBlogCategory;
+        const keyword = currentBlogKeyword.trim().toLowerCase();
+        let filtered = category === '全部' ? SITE_CONFIG_DATA.blogs.slice() : SITE_CONFIG_DATA.blogs.filter(b => b.category === category);
+        if (keyword) {
+            filtered = filtered.filter(b => [b.title, b.summary, b.category].join(' ').toLowerCase().includes(keyword));
+        }
 
-        grid.innerHTML = filtered.map((b, index) => {
-            const isFeatured = category === '全部' && b.featured && index === 0;
+        const countEl = document.getElementById('blog-search-count');
+        if (countEl) {
+            countEl.innerText = keyword
+                ? (filtered.length ? `找到 ${filtered.length} 篇相关文章` : '未找到相关文章，换个关键词试试')
+                : `共 ${filtered.length} 篇文章`;
+        }
+        const clearBtn = document.getElementById('blog-search-clear');
+        if (clearBtn) clearBtn.classList.toggle('hidden', !keyword);
+
+        if (!filtered.length) {
+            grid.innerHTML = `
+                <div class="col-span-full text-center py-20">
+                    <div class="text-5xl mb-6">🔍</div>
+                    <p class="text-lg font-bold text-white mb-2 tracking-tight">没有找到匹配的文章</p>
+                    <p class="text-sm text-slate-400 font-light mb-8">试试其他关键词，或切换分类浏览全部文章</p>
+                    <button type="button" data-action="clear-blog-search" class="px-8 py-3 rounded-full border border-amber-500/50 text-amber-300 bg-amber-950/40 text-sm font-bold hover:bg-amber-900/40 transition-colors">清空搜索，查看全部文章</button>
+                </div>`;
+        } else {
+            grid.innerHTML = filtered.map((b, index) => {
+            const isFeatured = category === '全部' && !keyword && b.featured && index === 0;
             const gridClass = isFeatured ? 'md:col-span-2 lg:col-span-2 xl:col-span-2 row-span-2' : 'col-span-1';
             const flexClass = isFeatured ? 'flex-col md:flex-row' : 'flex-col';
             const imgWrapperClass = isFeatured ? 'w-full md:w-1/2 relative min-h-[240px] md:min-h-[auto] shrink-0' : 'w-full relative h-48 sm:h-56 shrink-0';
@@ -393,6 +419,7 @@ const Renderers = {
                 </button>
             `;
         }).join('');
+        }
 
         document.querySelectorAll('#blog-filters .filter-btn').forEach(function (el) {
             const c = el.getAttribute('data-cat');
@@ -1342,6 +1369,13 @@ document.addEventListener('click', function (e) {
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
+    else if (action === 'clear-blog-search') {
+        e.preventDefault();
+        currentBlogKeyword = '';
+        const searchInput = document.getElementById('blog-search-input');
+        if (searchInput) searchInput.value = '';
+        Renderers.renderBlogPosts();
+    }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
@@ -1353,6 +1387,7 @@ document.addEventListener('click', function (e) {
 document.addEventListener('input', function (e) {
     if (e.target.id === 'roi-emp' || e.target.id === 'roi-sal') { Handlers.calculateROI(); }
     if (e.target.id === 'roi-c-count' || e.target.id === 'roi-c-cost') { Handlers.calculateROIC(); }
+    if (e.target.id === 'blog-search-input') { currentBlogKeyword = e.target.value; Renderers.renderBlogPosts(); }
 });
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains('ind-btn')) {

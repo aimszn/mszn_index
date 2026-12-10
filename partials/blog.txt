@@ -50,7 +50,17 @@
         </div>
 
         <div class="max-w-7xl mx-auto px-4">
-            <div id="blog-filters" class="flex flex-wrap justify-center gap-3 mb-16"></div>
+            <div id="blog-filters" class="flex flex-wrap justify-center gap-3 mb-10"></div>
+            <div class="max-w-xl mx-auto mb-4 relative">
+                <svg class="w-5 h-5 absolute left-5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input id="blog-search-input" type="text" placeholder="搜索文章标题、摘要或分类…" autocomplete="off"
+                    class="w-full bg-slate-900/80 border border-slate-700 rounded-2xl pl-12 pr-12 py-3.5 text-sm text-white placeholder-slate-500 outline-none focus:border-amber-500/60 focus:shadow-[0_0_20px_rgba(245,158,11,0.15)] transition-all font-light">
+                <button type="button" data-action="clear-blog-search" id="blog-search-clear" aria-label="清空搜索"
+                    class="hidden absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-800 border border-slate-700 text-slate-400 hover:text-white hover:border-slate-500 text-xs leading-none transition-colors">✕</button>
+            </div>
+            <p id="blog-search-count" class="text-center text-xs text-slate-500 font-mono tracking-widest mb-10"></p>
             <div id="blog-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"></div>
 
             <!-- 🌟 留资诱饵池：高价值资源库 (Lead Magnets) -->
