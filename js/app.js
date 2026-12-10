@@ -20,6 +20,9 @@ let SITE_CONFIG_DATA = null;
 let chartRevInstance = null;
 let chartAllocInstance = null;
 let currentDashboardCat = 'all';
+let gallerySlideshowTimer = null;
+let galleryCurrentId = null;
+let galleryCurrentFilter = '全部';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -162,6 +165,7 @@ const Renderers = {
     },
     renderGallery: (filterCategory) => {
         const cat = filterCategory || '全部';
+        galleryCurrentFilter = cat;
         const grid = document.getElementById('gallery-grid');
         if (!grid || !SITE_CONFIG_DATA.gallery) return;
         const filteredItems = cat === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(item => item.category === cat);
@@ -697,19 +701,50 @@ const Handlers = {
         const m = document.getElementById('policy-modal'); if (m) { m.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
     },
     closePolicy: function () { const m = document.getElementById('policy-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } },
-    openGallery: function (id) {
+    getGalleryFilteredList: function () {
+        if (!SITE_CONFIG_DATA.gallery) return [];
+        return galleryCurrentFilter === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(item => item.category === galleryCurrentFilter);
+    },
+    fillGalleryModal: function (id) {
         if (!SITE_CONFIG_DATA.gallery) return;
         const item = SITE_CONFIG_DATA.gallery.find(i => i.id === id);
         if (!item) return;
+        galleryCurrentId = id;
         const imgEl = document.getElementById('gallery-modal-img'); if (imgEl) imgEl.src = item.image;
         const catEl = document.getElementById('gallery-modal-category'); if (catEl) catEl.innerText = item.category;
         const engEl = document.getElementById('gallery-modal-engine'); if (engEl) engEl.innerText = item.engine;
         const titleEl = document.getElementById('gallery-modal-title'); if (titleEl) titleEl.innerText = item.title;
         const promptEl = document.getElementById('gallery-modal-prompt'); if (promptEl) promptEl.innerText = item.prompt;
         const paramsEl = document.getElementById('gallery-modal-params'); if (paramsEl) paramsEl.innerText = item.params;
+        const list = Handlers.getGalleryFilteredList();
+        const counterEl = document.getElementById('gallery-modal-counter');
+        if (counterEl) counterEl.innerText = list.length ? `${list.findIndex(i => i.id === id) + 1} / ${list.length}` : '';
+    },
+    openGallery: function (id) {
+        Handlers.stopGallerySlideshow();
+        Handlers.fillGalleryModal(id);
         const modalEl = document.getElementById('gallery-modal'); if (modalEl) { modalEl.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
     },
-    closeGallery: function () { const m = document.getElementById('gallery-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } },
+    closeGallery: function () { Handlers.stopGallerySlideshow(); const m = document.getElementById('gallery-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } },
+    toggleGallerySlideshow: function () {
+        const btn = document.getElementById('gallery-slideshow-btn');
+        if (gallerySlideshowTimer) { Handlers.stopGallerySlideshow(); return; }
+        const list = Handlers.getGalleryFilteredList();
+        if (list.length < 2) return;
+        gallerySlideshowTimer = setInterval(() => {
+            const curList = Handlers.getGalleryFilteredList();
+            if (!curList.length) { Handlers.stopGallerySlideshow(); return; }
+            const idx = curList.findIndex(i => i.id === galleryCurrentId);
+            const next = curList[(idx + 1) % curList.length];
+            Handlers.fillGalleryModal(next.id);
+        }, 5000);
+        if (btn) btn.innerText = '⏸ 暂停播放';
+    },
+    stopGallerySlideshow: function () {
+        if (gallerySlideshowTimer) { clearInterval(gallerySlideshowTimer); gallerySlideshowTimer = null; }
+        const btn = document.getElementById('gallery-slideshow-btn');
+        if (btn) btn.innerText = '▶ 自动播放';
+    },
     openQRCode: function (platform) {
         if (!SITE_CONFIG_DATA.media || !SITE_CONFIG_DATA.media.social) return;
         const data = SITE_CONFIG_DATA.media.social[platform];
@@ -1340,6 +1375,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'close-policy') { e.preventDefault(); Handlers.closePolicy(); }
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
+    else if (action === 'toggle-gallery-slideshow') { e.preventDefault(); Handlers.toggleGallerySlideshow(); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
