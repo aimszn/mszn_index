@@ -902,6 +902,10 @@ const Handlers = {
         const contact = document.getElementById('contact-contact').value;
         const selectEl = document.getElementById('contact-type');
         const type = selectEl.options[selectEl.selectedIndex].text;
+        const budgetEl = document.getElementById('contact-budget');
+        const budget = budgetEl ? budgetEl.value : '';
+        const timelineEl = document.getElementById('contact-timeline');
+        const timeline = timelineEl ? timelineEl.value : '';
         const desc = document.getElementById('contact-desc').value;
 
         const btn = document.getElementById('contact-submit-btn');
@@ -918,11 +922,16 @@ const Handlers = {
         if (msgBox) msgBox.classList.add('hidden');
 
         try {
+            const metaParts = [type];
+            if (budget) metaParts.push(`预算：${budget}`);
+            if (timeline) metaParts.push(`期望交付：${timeline}`);
             const payload = {
                 consultType: '商务合作咨询',
                 form_name: name,
                 form_contact: contact,
-                form_desc: `[${type}] ${desc}`
+                form_budget: budget || '未填写',
+                form_timeline: timeline || '未填写',
+                form_desc: `[${metaParts.join(' | ')}] ${desc}`
             };
 
             let timeoutId;

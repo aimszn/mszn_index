@@ -5324,6 +5324,27 @@ details > summary::-webkit-details-marker {
                         <option value="ToB">🤖 麻升智能 (企业架构提效定制)</option>
                         <option value="ToC">🎨 墨影聆风 (数字视听与IP定制)</option>
                     </select>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <select id="contact-budget" name="budget"
+                            class="w-full bg-slate-900/80 border border-slate-700 p-5 rounded-2xl text-slate-300 outline-none focus:border-cyan-500 transition-colors shadow-inner text-sm appearance-none">
+                            <option value="">预算范围（可选）</option>
+                            <option value="5千以内">5千以内</option>
+                            <option value="5千–2万">5千 – 2万</option>
+                            <option value="2万–5万">2万 – 5万</option>
+                            <option value="5万以上">5万以上</option>
+                            <option value="待沟通">待沟通</option>
+                        </select>
+                        <select id="contact-timeline" name="timeline"
+                            class="w-full bg-slate-900/80 border border-slate-700 p-5 rounded-2xl text-slate-300 outline-none focus:border-cyan-500 transition-colors shadow-inner text-sm appearance-none">
+                            <option value="">期望交付时间（可选）</option>
+                            <option value="越快越好">越快越好</option>
+                            <option value="1周内">1 周内</option>
+                            <option value="1个月内">1 个月内</option>
+                            <option value="1–3个月">1 – 3 个月</option>
+                            <option value="3个月以上">3 个月以上</option>
+                            <option value="暂无明确时间">暂无明确时间</option>
+                        </select>
+                    </div>
                     <textarea required id="contact-desc" name="desc" rows="5" placeholder="简述您的合作需求或业务场景痛点..."
                         class="w-full bg-slate-900/80 border border-slate-700 p-5 rounded-2xl text-white outline-none resize-none focus:border-cyan-500 transition-colors shadow-inner text-sm leading-relaxed"></textarea>
                     <button id="contact-submit-btn" type="submit"
@@ -7279,6 +7300,10 @@ const Handlers = {
         const contact = document.getElementById('contact-contact').value;
         const selectEl = document.getElementById('contact-type');
         const type = selectEl.options[selectEl.selectedIndex].text;
+        const budgetEl = document.getElementById('contact-budget');
+        const budget = budgetEl ? budgetEl.value : '';
+        const timelineEl = document.getElementById('contact-timeline');
+        const timeline = timelineEl ? timelineEl.value : '';
         const desc = document.getElementById('contact-desc').value;
 
         const btn = document.getElementById('contact-submit-btn');
@@ -7295,11 +7320,16 @@ const Handlers = {
         if (msgBox) msgBox.classList.add('hidden');
 
         try {
+            const metaParts = [type];
+            if (budget) metaParts.push(`预算：${budget}`);
+            if (timeline) metaParts.push(`期望交付：${timeline}`);
             const payload = {
                 consultType: '商务合作咨询',
                 form_name: name,
                 form_contact: contact,
-                form_desc: `[${type}] ${desc}`
+                form_budget: budget || '未填写',
+                form_timeline: timeline || '未填写',
+                form_desc: `[${metaParts.join(' | ')}] ${desc}`
             };
 
             let timeoutId;
