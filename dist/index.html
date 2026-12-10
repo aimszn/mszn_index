@@ -2436,7 +2436,10 @@ details > summary::-webkit-details-marker {
                     <h3 class="text-lg font-bold text-white mb-1">过往生成档案</h3>
                     <p class="text-xs text-slate-500">点击图鉴查看 Agent 逆向工程解析的详细参数</p>
                 </div>
-                <div id="gallery-filters" class="hidden sm:flex gap-2"></div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button data-action="random-gallery" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border border-pink-500/50 text-pink-300 bg-pink-950/50 text-xs sm:text-sm font-bold transition-all duration-300 hover:shadow-[0_0_15px_rgba(236,72,153,0.3)] focus:outline-none whitespace-nowrap" aria-label="随机打开一幅作品">🎲 随机一幅</button>
+                    <div id="gallery-filters" class="hidden sm:flex gap-2"></div>
+                </div>
             </div>
             <div id="gallery-grid"
                 class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 auto-rows-[120px] sm:auto-rows-[160px]"></div>
@@ -6539,6 +6542,7 @@ const Renderers = {
     },
     renderGallery: (filterCategory) => {
         const cat = filterCategory || '全部';
+        Renderers._galleryCategory = cat;
         const grid = document.getElementById('gallery-grid');
         if (!grid || !SITE_CONFIG_DATA.gallery) return;
         const filteredItems = cat === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(item => item.category === cat);
@@ -7087,6 +7091,18 @@ const Handlers = {
         const modalEl = document.getElementById('gallery-modal'); if (modalEl) { modalEl.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
     },
     closeGallery: function () { const m = document.getElementById('gallery-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } },
+    openRandomGallery: function () {
+        if (!SITE_CONFIG_DATA.gallery || !SITE_CONFIG_DATA.gallery.length) return;
+        const cat = Renderers._galleryCategory || '全部';
+        const pool = cat === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(item => item.category === cat);
+        if (!pool.length) return;
+        let item = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && item.id === Handlers._lastRandomGalleryId) {
+            item = pool[(pool.indexOf(item) + 1) % pool.length];
+        }
+        Handlers._lastRandomGalleryId = item.id;
+        Handlers.openGallery(item.id);
+    },
     openQRCode: function (platform) {
         if (!SITE_CONFIG_DATA.media || !SITE_CONFIG_DATA.media.social) return;
         const data = SITE_CONFIG_DATA.media.social[platform];
@@ -7716,6 +7732,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'open-policy') { e.preventDefault(); Handlers.openPolicy(target.getAttribute('data-policy')); }
     else if (action === 'close-policy') { e.preventDefault(); Handlers.closePolicy(); }
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }
+    else if (action === 'random-gallery') { e.preventDefault(); Handlers.openRandomGallery(); }
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }

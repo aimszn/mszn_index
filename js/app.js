@@ -162,6 +162,7 @@ const Renderers = {
     },
     renderGallery: (filterCategory) => {
         const cat = filterCategory || '全部';
+        Renderers._galleryCategory = cat;
         const grid = document.getElementById('gallery-grid');
         if (!grid || !SITE_CONFIG_DATA.gallery) return;
         const filteredItems = cat === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(item => item.category === cat);
@@ -710,6 +711,18 @@ const Handlers = {
         const modalEl = document.getElementById('gallery-modal'); if (modalEl) { modalEl.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
     },
     closeGallery: function () { const m = document.getElementById('gallery-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } },
+    openRandomGallery: function () {
+        if (!SITE_CONFIG_DATA.gallery || !SITE_CONFIG_DATA.gallery.length) return;
+        const cat = Renderers._galleryCategory || '全部';
+        const pool = cat === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(item => item.category === cat);
+        if (!pool.length) return;
+        let item = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && item.id === Handlers._lastRandomGalleryId) {
+            item = pool[(pool.indexOf(item) + 1) % pool.length];
+        }
+        Handlers._lastRandomGalleryId = item.id;
+        Handlers.openGallery(item.id);
+    },
     openQRCode: function (platform) {
         if (!SITE_CONFIG_DATA.media || !SITE_CONFIG_DATA.media.social) return;
         const data = SITE_CONFIG_DATA.media.social[platform];
@@ -1339,6 +1352,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'open-policy') { e.preventDefault(); Handlers.openPolicy(target.getAttribute('data-policy')); }
     else if (action === 'close-policy') { e.preventDefault(); Handlers.closePolicy(); }
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }
+    else if (action === 'random-gallery') { e.preventDefault(); Handlers.openRandomGallery(); }
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
