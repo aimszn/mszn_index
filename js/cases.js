@@ -64,6 +64,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (window.loadPartials) {
         await window.loadPartials();
     }
+
+    // ROI 计算器需等 partials 注入后初始化：此前直挂 DOMContentLoaded 时
+    // 滑块元素尚不存在，initROICalculator 会直接 return，计算器恒为 0
+    initROICalculator();
     
     // 初始化 AI 自动化体检雷达的事件监听器
     if (typeof initRadarListeners === 'function') {
@@ -2142,10 +2146,83 @@ function initROICalculator() {
     teamSizeInput.addEventListener('input', updateCalculator);
     dailyHoursInput.addEventListener('input', updateCalculator);
     avgSalaryInput.addEventListener('input', updateCalculator);
-    
+
+    // ---- 测算分享链接：#roi=<人数>,<小时>,<月薪> ----
+    // 点「复制测算链接」把当前三组滑块值写进地址栏 hash 并复制整条 URL；
+    // 打开带该 hash 的链接时还原参数并定位到计算器（非法值按滑块范围钳制，非法 hash 静默忽略）。
+    const shareBtn = document.getElementById('roi-share-btn');
+    const clampNum = (v, min, max) => Math.min(max, Math.max(min, v));
+
+    function readRoiHash() {
+        if (location.hash.indexOf('#roi=') !== 0) return null;
+        const parts = location.hash.slice(5).split(',');
+        if (parts.length !== 3) return null;
+        const team = parseInt(parts[0], 10);
+        const hours = parseFloat(parts[1]);
+        const salary = parseInt(parts[2], 10);
+        if ([team, hours, salary].some(v => Number.isNaN(v))) return null;
+        return {
+            team: clampNum(team, parseInt(teamSizeInput.min, 10), parseInt(teamSizeInput.max, 10)),
+            hours: clampNum(hours, parseFloat(dailyHoursInput.min), parseFloat(dailyHoursInput.max)),
+            salary: clampNum(salary, parseInt(avgSalaryInput.min, 10), parseInt(avgSalaryInput.max, 10))
+        };
+    }
+
+    function applyRoiHash(scroll) {
+        const params = readRoiHash();
+        if (!params) return false;
+        teamSizeInput.value = params.team;
+        dailyHoursInput.value = params.hours;
+        avgSalaryInput.value = params.salary;
+        updateCalculator();
+        if (scroll) {
+            const card = teamSizeInput.closest('.glass-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return true;
+    }
+
+    function copyTextFallback(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
+        document.body.removeChild(textarea);
+        return ok;
+    }
+
+    if (shareBtn) {
+        shareBtn.addEventListener('click', () => {
+            const hash = '#roi=' + teamSizeInput.value + ',' + dailyHoursInput.value + ',' + avgSalaryInput.value;
+            try { history.replaceState(null, '', hash); } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+            const url = location.href;
+            const labelEl = shareBtn.querySelector('[data-copy-label]');
+            const showFeedback = (msg) => {
+                if (!labelEl) return;
+                const original = labelEl.innerText;
+                labelEl.innerText = msg;
+                shareBtn.disabled = true;
+                setTimeout(() => { labelEl.innerText = original; shareBtn.disabled = false; }, 2000);
+            };
+            const done = () => showFeedback('已复制 ✓');
+            const failed = () => showFeedback('复制失败');
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url).then(done, () => {
+                    copyTextFallback(url) ? done() : failed();
+                });
+            } else {
+                copyTextFallback(url) ? done() : failed();
+            }
+        });
+    }
+
     // 初始化计算一次
     updateCalculator();
+    // 带 #roi= 链接打开时还原参数并定位到计算器
+    applyRoiHash(true);
+    window.addEventListener('hashchange', () => applyRoiHash(true));
 }
-
-// 挂载到 DOMContentLoaded
-document.addEventListener('DOMContentLoaded', initROICalculator);
