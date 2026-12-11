@@ -20,6 +20,7 @@ let SITE_CONFIG_DATA = null;
 let chartRevInstance = null;
 let chartAllocInstance = null;
 let currentDashboardCat = 'all';
+let currentDemandSort = 'time-asc';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -494,6 +495,32 @@ const Renderers = {
             },
             options: { responsive: true, maintainAspectRatio: false, cutout: '75%', plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11, weight: 'bold' }, padding: 15 } } } }
         });
+    },
+    renderDemandList: function () {
+        const demandList = document.getElementById('demand-list');
+        if (!demandList || !SITE_CONFIG_DATA.demands) return;
+        // "1 mins ago" / "1.2 hrs ago" -> 距今分钟数，解析失败排最后
+        const minutesAgo = (d) => {
+            const m = String(d.time || '').match(/([\d.]+)\s*(min|hr)/i);
+            if (!m) return Infinity;
+            return m[2].toLowerCase() === 'hr' ? parseFloat(m[1]) * 60 : parseFloat(m[1]);
+        };
+        const sorted = [...SITE_CONFIG_DATA.demands];
+        if (currentDemandSort === 'time-desc') sorted.sort((a, b) => minutesAgo(b) - minutesAgo(a));
+        else if (currentDemandSort === 'type-b') sorted.sort((a, b) => (a.type === 'b' ? 0 : 1) - (b.type === 'b' ? 0 : 1) || minutesAgo(a) - minutesAgo(b));
+        else if (currentDemandSort === 'type-c') sorted.sort((a, b) => (a.type === 'c' ? 0 : 1) - (b.type === 'c' ? 0 : 1) || minutesAgo(a) - minutesAgo(b));
+        else sorted.sort((a, b) => minutesAgo(a) - minutesAgo(b));
+        const countEl = document.getElementById('demand-count');
+        if (countEl) countEl.textContent = `共 ${sorted.length} 条`;
+        demandList.innerHTML = sorted.map(d => `
+                <div data-action="show-solution" data-id="${d.id}" class="p-5 rounded-2xl cursor-pointer hover:bg-slate-800 transition-all border-l-2 ${d.type === 'b' ? 'border-l-cyan-500' : 'border-l-pink-500'} bg-slate-900/50 border border-slate-800 hover:-translate-y-1 shadow-md">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-[10px] font-mono uppercase text-slate-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ${d.type === 'b' ? 'bg-cyan-500' : 'bg-pink-500'}"></span>${d.label}</span>
+                        <span class="text-[10px] text-slate-500 font-mono bg-slate-950 px-2 py-0.5 rounded">${d.time}</span>
+                    </div>
+                    <h5 class="text-sm font-bold text-white line-clamp-1">${d.title}</h5>
+                </div>
+            `).join('');
     }
 };
 
@@ -1354,6 +1381,9 @@ document.addEventListener('input', function (e) {
     if (e.target.id === 'roi-emp' || e.target.id === 'roi-sal') { Handlers.calculateROI(); }
     if (e.target.id === 'roi-c-count' || e.target.id === 'roi-c-cost') { Handlers.calculateROIC(); }
 });
+document.addEventListener('change', function (e) {
+    if (e.target.id === 'demand-sort') { currentDemandSort = e.target.value; Renderers.renderDemandList(); }
+});
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains('ind-btn')) {
         document.querySelectorAll('#roi-industry .ind-btn').forEach(b => {
@@ -1476,18 +1506,7 @@ async function bootstrap() {
             audioMain.addEventListener('ended', () => { isAudioPlaying = true; Handlers.toggleAudio(); });
         }
 
-        const demandList = document.getElementById('demand-list');
-        if (demandList && SITE_CONFIG_DATA.demands) {
-            demandList.innerHTML = SITE_CONFIG_DATA.demands.map(d => `
-                <div data-action="show-solution" data-id="${d.id}" class="p-5 rounded-2xl cursor-pointer hover:bg-slate-800 transition-all border-l-2 ${d.type === 'b' ? 'border-l-cyan-500' : 'border-l-pink-500'} bg-slate-900/50 border border-slate-800 hover:-translate-y-1 shadow-md">
-                    <div class="flex justify-between mb-2">
-                        <span class="text-[10px] font-mono uppercase text-slate-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ${d.type === 'b' ? 'bg-cyan-500' : 'bg-pink-500'}"></span>${d.label}</span>
-                        <span class="text-[10px] text-slate-500 font-mono bg-slate-950 px-2 py-0.5 rounded">${d.time}</span>
-                    </div>
-                    <h5 class="text-sm font-bold text-white line-clamp-1">${d.title}</h5>
-                </div>
-            `).join('');
-        }
+        Renderers.renderDemandList();
 
         const observer = new IntersectionObserver(entries => {
             entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('is-visible'); });
