@@ -156,6 +156,7 @@ const Renderers = {
                         <span>🚀 【进入沉浸工作台】</span>
                         <span class="opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all">→</span>
                     </button>
+                    <button data-action="copy-employee-brief" data-idx="${idx}" class="w-full mt-2 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-xs font-bold hover:text-white hover:border-${emp.color}-500/50 transition-colors focus:outline-none">📋 复制员工简介</button>
                 </div>
             `;
         }).join('');
@@ -864,6 +865,45 @@ const Handlers = {
             delay += Math.random() * 600 + 400;
         });
     },
+    copyEmployeeBrief: function (idx) {
+        if (!SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.digitalEmployees) return;
+        const emp = SITE_CONFIG_DATA.content.digitalEmployees[idx];
+        if (!emp) return;
+        const lines = [
+            '【麻升智能 · 数字员工】',
+            `员工：${emp.title}`,
+            `效率：${emp.metric}`,
+            `简介：${emp.desc}`,
+        ];
+        if (emp.tags && emp.tags.length) {
+            lines.push(`技术：${emp.tags.join('、')}`);
+        }
+        lines.push('', '—— 麻升智能工作室 msznsi.com');
+        const text = lines.join('\n');
+        const btn = document.querySelector(`[data-action="copy-employee-brief"][data-idx="${idx}"]`);
+        const done = () => {
+            if (!btn) return;
+            const orig = btn.innerText;
+            btn.innerText = '已复制 ✓';
+            setTimeout(() => { btn.innerText = orig; }, 2000);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done).catch(() => { this.fallbackCopyText(text); done(); });
+        } else {
+            this.fallbackCopyText(text);
+            done();
+        }
+    },
+    fallbackCopyText: function (text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try { document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
+        document.body.removeChild(textarea);
+    },
     calculateROI: function () {
         const empInput = document.getElementById('roi-emp');
         const salInput = document.getElementById('roi-sal');
@@ -1314,6 +1354,7 @@ document.addEventListener('click', function (e) {
             Handlers.openAgent(target.getAttribute('data-title'), target.getAttribute('data-url-key'));
         }
     }
+    else if (action === 'copy-employee-brief') { e.preventDefault(); Handlers.copyEmployeeBrief(parseInt(target.getAttribute('data-idx'))); }
     else if (action === 'suggested-search') {
         e.preventDefault();
         const question = target.textContent.trim();
