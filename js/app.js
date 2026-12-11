@@ -183,9 +183,11 @@ const Renderers = {
         const filterContainer = document.getElementById('gallery-filters');
         if (filterContainer) {
             const categories = ['全部', ...new Set(SITE_CONFIG_DATA.gallery.map(b => b.category))];
+            const counts = { '全部': SITE_CONFIG_DATA.gallery.length };
+            SITE_CONFIG_DATA.gallery.forEach(item => { counts[item.category] = (counts[item.category] || 0) + 1; });
             filterContainer.innerHTML = categories.map(c => `
                 <button data-action="filter-gallery" data-cat="${c}" class="filter-btn px-5 sm:px-7 py-2 sm:py-2.5 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none ${c === cat ? 'border-pink-500/50 text-pink-300 bg-pink-950/50 shadow-[0_0_15px_rgba(236,72,153,0.3)]' : 'border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white'}">
-                    ${c}
+                    ${c} <span class="opacity-60 font-mono">(${counts[c] || 0})</span>
                 </button>
             `).join('');
         }
