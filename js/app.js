@@ -20,6 +20,7 @@ let SITE_CONFIG_DATA = null;
 let chartRevInstance = null;
 let chartAllocInstance = null;
 let currentDashboardCat = 'all';
+let currentResourcesSort = 'default';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -113,10 +114,15 @@ const Renderers = {
             `;
         }).join('');
     },
-    renderResources: () => {
+    renderResources: (sortKey) => {
         const grid = document.getElementById('resources-grid');
         if (!grid || !SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.resources) return;
-        grid.innerHTML = SITE_CONFIG_DATA.content.resources.map((res, idx) => `
+        currentResourcesSort = sortKey || currentResourcesSort;
+        const parseDownloads = (v) => parseInt(String(v).replace(/,/g, ''), 10) || 0;
+        const items = [...SITE_CONFIG_DATA.content.resources];
+        if (currentResourcesSort === 'downloads-desc') items.sort((a, b) => parseDownloads(b.downloads) - parseDownloads(a.downloads));
+        else if (currentResourcesSort === 'downloads-asc') items.sort((a, b) => parseDownloads(a.downloads) - parseDownloads(b.downloads));
+        grid.innerHTML = items.map((res, idx) => `
             <div class="bg-slate-900/40 border border-slate-700/80 p-6 sm:p-8 rounded-3xl hover:border-${res.color}-500/50 hover:bg-slate-900/80 transition-all duration-300 group shadow-lg flex flex-col justify-between hover:-translate-y-1">
                 <div>
                     <div class="flex justify-between items-start mb-5">
@@ -137,6 +143,19 @@ const Renderers = {
                 </div>
             </div>
         `).join('');
+        const sortContainer = document.getElementById('resources-sort');
+        if (sortContainer) {
+            const sortOptions = [
+                { key: 'default', label: '默认排序' },
+                { key: 'downloads-desc', label: '获取量最高 ↓' },
+                { key: 'downloads-asc', label: '获取量最低 ↑' }
+            ];
+            sortContainer.innerHTML = '<span class="text-[10px] text-slate-500 font-mono uppercase tracking-widest mr-1">排序</span>' + sortOptions.map(opt => `
+                <button data-action="sort-resources" data-sort="${opt.key}" class="px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border text-xs font-bold transition-all duration-300 focus:outline-none ${opt.key === currentResourcesSort ? 'border-amber-500/50 text-amber-300 bg-amber-950/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]' : 'border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white'}">
+                    ${opt.label}
+                </button>
+            `).join('');
+        }
     },
     renderDigitalEmployees: () => {
         const grid = document.getElementById('digital-employees-grid');
@@ -1342,6 +1361,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
+    else if (action === 'sort-resources') { e.preventDefault(); Renderers.renderResources(target.getAttribute('data-sort')); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
