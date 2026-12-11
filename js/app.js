@@ -794,11 +794,92 @@ const Handlers = {
                         btn.classList.remove('opacity-50');
                         text.innerText = "一键接入渲染引擎";
                         loader.classList.add('hidden');
+                        Handlers.saveSandboxHistory({ subj: subj, light: light, prompt: mockData.prompt, img: mockData.resultImg, time: Date.now() });
                     }, 800);
                 }
             }, delay);
             delay += 400 + Math.random() * 300;
         });
+    },
+    loadSandboxHistory: function () {
+        try {
+            const raw = localStorage.getItem('mszn_sandbox_history');
+            const list = raw ? JSON.parse(raw) : [];
+            return Array.isArray(list) ? list : [];
+        } catch (e) { return []; }
+    },
+    saveSandboxHistory: function (record) {
+        try {
+            const list = this.loadSandboxHistory();
+            list.unshift(record);
+            localStorage.setItem('mszn_sandbox_history', JSON.stringify(list.slice(0, 5)));
+        } catch (e) { /* 本地存储不可用时静默跳过 */ }
+        this.renderSandboxHistory();
+    },
+    renderSandboxHistory: function () {
+        const listEl = document.getElementById('sandbox-history-list');
+        const emptyEl = document.getElementById('sandbox-history-empty');
+        const clearBtn = document.getElementById('sandbox-history-clear');
+        if (!listEl || !emptyEl) return;
+        const history = this.loadSandboxHistory();
+        emptyEl.classList.toggle('hidden', history.length > 0);
+        if (clearBtn) clearBtn.classList.toggle('hidden', history.length === 0);
+        listEl.innerHTML = history.map((h, i) => {
+            const d = new Date(h.time);
+            const timeStr = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            return `
+                <div class="rounded-2xl border border-slate-800 bg-slate-900/50 overflow-hidden hover:border-pink-500/40 transition-colors">
+                    <div class="h-28 overflow-hidden"><img src="${h.img}" alt="${h.subj} ${h.light}" class="w-full h-full object-cover" loading="lazy"></div>
+                    <div class="p-4">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-pink-900/30 border border-pink-500/40 text-pink-300">${h.subj}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-900/30 border border-cyan-500/40 text-cyan-300">${h.light}</span>
+                            <span class="text-[10px] text-slate-500 font-mono ml-auto">${timeStr}</span>
+                        </div>
+                        <p class="text-xs text-slate-400 font-mono leading-relaxed line-clamp-2 mb-3">${h.prompt}</p>
+                        <div class="flex gap-2">
+                            <button type="button" data-action="sandbox-history-restore" data-id="${i}" class="flex-1 py-2 rounded-lg bg-pink-600/20 border border-pink-500/40 text-pink-300 text-xs font-bold hover:bg-pink-600/30 transition-colors">恢复这次生成</button>
+                            <button type="button" data-action="sandbox-history-delete" data-id="${i}" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-500 text-xs hover:text-red-300 hover:border-red-500/40 transition-colors">删除</button>
+                        </div>
+                    </div>
+                </div>`;
+        }).join('');
+    },
+    restoreSandboxHistory: function (index) {
+        const history = this.loadSandboxHistory();
+        const h = history[index];
+        if (!h) return;
+        const subjBtn = Array.from(document.querySelectorAll('#sandbox-subject .sb-tag')).find(b => b.innerText.trim() === h.subj);
+        const lightBtn = Array.from(document.querySelectorAll('#sandbox-lighting .sb-tag')).find(b => b.innerText.trim() === h.light);
+        if (subjBtn) this.toggleSandboxTag(subjBtn);
+        if (lightBtn) this.toggleSandboxTag(lightBtn);
+        const idle = document.getElementById('sandbox-idle');
+        const terminal = document.getElementById('sandbox-terminal');
+        const resultContainer = document.getElementById('sandbox-result');
+        if (idle) idle.classList.add('hidden');
+        if (terminal) terminal.classList.add('hidden');
+        const img = document.getElementById('sandbox-img');
+        if (img) img.src = h.img;
+        const promptEl = document.getElementById('sandbox-final-prompt');
+        if (promptEl) promptEl.innerText = h.prompt;
+        if (resultContainer) {
+            resultContainer.classList.remove('hidden');
+            setTimeout(() => { resultContainer.classList.add('opacity-100'); }, 50);
+        }
+        const area = document.getElementById('sandbox-output-area');
+        if (area) area.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    },
+    deleteSandboxHistory: function (index) {
+        try {
+            const list = this.loadSandboxHistory();
+            list.splice(index, 1);
+            localStorage.setItem('mszn_sandbox_history', JSON.stringify(list));
+        } catch (e) { /* 本地存储不可用时静默跳过 */ }
+        this.renderSandboxHistory();
+    },
+    clearSandboxHistory: function () {
+        try { localStorage.removeItem('mszn_sandbox_history'); } catch (e) { /* 本地存储不可用时静默跳过 */ }
+        this.renderSandboxHistory();
     },
     toggleCs: function (state) {
         const panel = document.getElementById('cs-panel'); const frame = document.getElementById('cs-frame'); const loader = document.getElementById('cs-loader');
@@ -1347,6 +1428,9 @@ document.addEventListener('click', function (e) {
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'open-qrcode') { e.preventDefault(); Handlers.openQRCode(target.getAttribute('data-platform')); }
     else if (action === 'close-qrcode') { e.preventDefault(); Handlers.closeQRCode(); }
+    else if (action === 'sandbox-history-restore') { e.preventDefault(); Handlers.restoreSandboxHistory(parseInt(target.getAttribute('data-id'))); }
+    else if (action === 'sandbox-history-delete') { e.preventDefault(); Handlers.deleteSandboxHistory(parseInt(target.getAttribute('data-id'))); }
+    else if (action === 'sandbox-history-clear') { e.preventDefault(); Handlers.clearSandboxHistory(); }
     else if (action === 'print') { e.preventDefault(); window.print(); }
 });
 
@@ -1418,6 +1502,7 @@ async function bootstrap() {
         Renderers.renderBlogPosts('全部');
         Renderers.renderFounderAndSecurity();
         Renderers.renderGallery();
+        Handlers.renderSandboxHistory();
         Renderers.renderFAQs();
         Renderers.renderGuarantees();
 
