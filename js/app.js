@@ -92,10 +92,21 @@ const Renderers = {
     renderDailyAgents: () => {
         const grid = document.getElementById('daily-agents-grid');
         if (!grid || !SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.dailyAgents) return;
-        grid.innerHTML = SITE_CONFIG_DATA.content.dailyAgents.map((agent, idx) => {
+        const agents = SITE_CONFIG_DATA.content.dailyAgents;
+        // 按本地日期轮换「今日推荐」：同一天内结果稳定，次日自动换一位
+        const now = new Date();
+        const dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+        const todayIdx = agents.length ? ((dayNumber % agents.length) + agents.length) % agents.length : -1;
+        const todayEl = document.getElementById('daily-agents-today');
+        if (todayEl && todayIdx >= 0) {
+            todayEl.textContent = `⭐ 今日推荐（${now.getMonth() + 1} 月 ${now.getDate()} 日）：${agents[todayIdx].title}，明天自动轮换下一位`;
+        }
+        grid.innerHTML = agents.map((agent, idx) => {
+            const isToday = idx === todayIdx;
             const tagsHtml = agent.tags.map(t => `<span class="px-2.5 py-1 rounded-md text-[10px] font-mono border ${agent.theme.border} ${agent.theme.text} ${agent.theme.bg} shadow-sm">${t}</span>`).join('');
             return `
-                <div class="glass-card p-6 sm:p-8 rounded-[32px] border border-slate-700/80 ${agent.theme.hoverBorder} transition-all duration-500 group shadow-xl flex flex-col h-full bg-slate-900/40 hover:-translate-y-2 reveal-on-scroll" style="transition-delay: ${idx * 0.1}s">
+                <div class="glass-card p-6 sm:p-8 rounded-[32px] border ${isToday ? 'border-amber-400/70 ring-2 ring-amber-400/40 shadow-[0_0_35px_rgba(245,158,11,0.25)]' : 'border-slate-700/80'} ${agent.theme.hoverBorder} transition-all duration-500 group shadow-xl flex flex-col h-full bg-slate-900/40 hover:-translate-y-2 reveal-on-scroll" style="transition-delay: ${idx * 0.1}s">
+                    ${isToday ? '<div class="mb-4"><span class="text-[10px] font-black tracking-widest text-amber-300 bg-amber-950/50 border border-amber-500/40 px-3 py-1.5 rounded-lg shadow-sm">⭐ 今日推荐</span></div>' : ''}
                     <div class="flex justify-between items-start mb-6">
                         <div class="w-14 h-14 bg-slate-950 rounded-2xl flex items-center justify-center text-2xl border border-slate-800 shadow-inner group-hover:scale-110 transition-transform ${agent.theme.hoverIconBorder}">${agent.icon}</div>
                         <span class="text-[10px] ${agent.theme.text} font-black tracking-widest uppercase ${agent.theme.bg} border ${agent.theme.border} px-3 py-1.5 rounded-lg shadow-sm whitespace-nowrap">🎯 ${agent.target}</span>

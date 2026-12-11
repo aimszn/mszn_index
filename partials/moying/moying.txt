@@ -390,6 +390,7 @@
                     技术封装为零门槛的日常工具。无论您是学生、白领还是实体店主，都能在此唤醒您的全能分身。</p>
             </div>
 
+            <p id="daily-agents-today" class="text-center text-sm text-amber-300 font-bold mb-8" aria-live="polite"></p>
             <div class="grid lg:grid-cols-3 gap-6" id="daily-agents-grid"></div>
         </div>
 
