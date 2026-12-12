@@ -462,6 +462,9 @@
                                     📋 复制诊断报告
                                 </button>
                                 <p class="text-center text-[10px] text-slate-500">复制后可粘贴到微信 / 邮件，发给团队或麻升智能进一步咨询。</p>
+                                <!-- 体检结果分享链接：复制带四组答案的链接，打开即还原答案并自动跑一次诊断 -->
+                                <button id="radar-share-btn" type="button" class="w-full py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 text-sm font-medium hover:bg-cyan-500/20 transition-colors flex items-center justify-center gap-2"><span>🔗</span><span data-copy-label>复制体检结果链接</span></button>
+                                <p class="text-center text-xs text-slate-500">把链接发给同事或客户，对方打开即可看到同一组体检答案与诊断结果</p>
                                 <button type="button" onclick="resetAIRadar()" class="w-full text-center text-slate-500 hover:text-slate-400 text-xs transition-colors py-1 focus:outline-none">
                                     重置诊断选项
                                 </button>

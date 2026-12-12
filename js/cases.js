@@ -2429,6 +2429,11 @@ function resetAIRadar() {
 
     const toolsList = document.getElementById('radar-tools-list');
     if (toolsList) toolsList.innerHTML = '';
+
+    // 从分享链接打开后点「重置诊断选项」，清掉地址栏的 #radar=，避免刷新后又自动重跑
+    if (location.hash.indexOf('#radar=') === 0) {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+    }
 }
 
 // 复制文本：优先用 Clipboard API，失败时回退到 textarea + execCommand
@@ -2607,6 +2612,97 @@ function initRadarListeners() {
             }
         });
     });
+
+    // ---- 体检结果分享链接：#radar=<q1>,<q2>,<q3>,<q4> ----
+    // 点「复制体检结果链接」把当前四组答案写进地址栏 hash 并复制整条 URL；
+    // 打开带该 hash 的链接时还原答案并自动跑一次诊断（非法值静默忽略）。
+    const RADAR_ANSWERS = {
+        q1: ['high', 'med', 'low'],
+        q2: ['data', 'service', 'content'],
+        q3: ['saas', 'excel', 'chat'],
+        q4: ['high', 'med', 'low']
+    };
+    const RADAR_KEYS = ['q1', 'q2', 'q3', 'q4'];
+
+    function readRadarHash() {
+        if (location.hash.indexOf('#radar=') !== 0) return null;
+        const parts = location.hash.slice(7).split(',');
+        if (parts.length !== 4) return null;
+        const answers = {};
+        for (let i = 0; i < 4; i++) {
+            if (RADAR_ANSWERS[RADAR_KEYS[i]].indexOf(parts[i]) === -1) return null;
+            answers[RADAR_KEYS[i]] = parts[i];
+        }
+        return answers;
+    }
+
+    function currentRadarAnswers() {
+        const answers = {};
+        RADAR_KEYS.forEach(q => {
+            answers[q] = document.querySelector('input[name="radar-' + q + '"]:checked')?.value || RADAR_ANSWERS[q][0];
+        });
+        return answers;
+    }
+
+    function applyRadarHash(scroll) {
+        const answers = readRadarHash();
+        if (!answers) return false;
+        RADAR_KEYS.forEach(q => {
+            const input = document.querySelector('input[name="radar-' + q + '"][value="' + answers[q] + '"]');
+            if (input) input.checked = true;
+        });
+        if (scroll) {
+            const section = document.getElementById('ai-radar-section');
+            if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        startAIRadar();
+        return true;
+    }
+
+    function copyTextFallback(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
+        document.body.removeChild(textarea);
+        return ok;
+    }
+
+    const radarShareBtn = document.getElementById('radar-share-btn');
+    if (radarShareBtn) {
+        radarShareBtn.addEventListener('click', () => {
+            const a = currentRadarAnswers();
+            const hash = '#radar=' + a.q1 + ',' + a.q2 + ',' + a.q3 + ',' + a.q4;
+            try { history.replaceState(null, '', hash); } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+            const url = location.href;
+            const labelEl = radarShareBtn.querySelector('[data-copy-label]');
+            const showFeedback = (msg) => {
+                if (!labelEl) return;
+                const original = labelEl.innerText;
+                labelEl.innerText = msg;
+                radarShareBtn.disabled = true;
+                setTimeout(() => { labelEl.innerText = original; radarShareBtn.disabled = false; }, 2000);
+            };
+            const done = () => showFeedback('已复制 ✓');
+            const failed = () => showFeedback('复制失败');
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url).then(done, () => {
+                    copyTextFallback(url) ? done() : failed();
+                });
+            } else {
+                copyTextFallback(url) ? done() : failed();
+            }
+        });
+    }
+
+    // 带 #radar= 链接打开时还原答案并自动跑一次诊断
+    applyRadarHash(true);
+    window.addEventListener('hashchange', () => applyRadarHash(true));
+
     // Start recent reports live feed scrolling
     startLiveFeedSimulation();
     // Render radar diagnosis history from localStorage
