@@ -2377,15 +2377,15 @@ function initROICalculator() {
     const teamSizeInput = document.getElementById('roi-team-size');
     const dailyHoursInput = document.getElementById('roi-daily-hours');
     const avgSalaryInput = document.getElementById('roi-avg-salary');
-    
+
     const teamSizeVal = document.getElementById('roi-team-size-val');
     const dailyHoursVal = document.getElementById('roi-daily-hours-val');
     const avgSalaryVal = document.getElementById('roi-avg-salary-val');
-    
+
     const outMonthlySaved = document.getElementById('roi-monthly-saved');
     const outAnnualSaved = document.getElementById('roi-annual-saved');
     const outHoursFreed = document.getElementById('roi-hours-freed');
-    
+
     if (!teamSizeInput || !dailyHoursInput || !avgSalaryInput) return;
 
     const formatCurrency = (num) => new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 }).format(num);
@@ -2397,6 +2397,98 @@ function initROICalculator() {
         presetBtns.forEach(b => {
             b.classList.remove(...presetActiveClasses);
             b.classList.add(...presetInactiveClasses);
+    // ---- 测算历史（localStorage，最近 5 条） ----
+    const HISTORY_KEY = 'mszn_roi_history';
+    const HISTORY_MAX = 5;
+    const historyBox = document.getElementById('roi-history');
+    const historyList = document.getElementById('roi-history-list');
+    const saveBtn = document.getElementById('roi-save-btn');
+    const saveTip = document.getElementById('roi-save-tip');
+    const clearBtn = document.getElementById('roi-history-clear');
+    let lastResult = null;
+
+    function loadHistory() {
+        try {
+            const raw = localStorage.getItem(HISTORY_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+    }
+
+    function storeHistory(arr) {
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); } catch (e) { /* 存储不可用时静默跳过 */ }
+    }
+
+    function renderHistory() {
+        if (!historyBox || !historyList) return;
+        const items = loadHistory();
+        if (!items.length) {
+            historyBox.classList.add('hidden');
+            historyList.innerHTML = '';
+            return;
+        }
+        historyBox.classList.remove('hidden');
+        historyList.innerHTML = items.map((it, i) => {
+            const time = new Date(it.ts).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+            return `<li class="flex items-center gap-3 rounded-xl border border-slate-700/50 bg-slate-900/60 px-4 py-3">
+                <button type="button" data-restore="${i}" class="flex-1 min-w-0 text-left hover:opacity-80 transition-opacity">
+                    <span class="block truncate text-sm text-slate-200">${it.teamSize} 人 · ${it.dailyHours} 小时/天 · 月薪 ¥${formatCurrency(it.avgSalary)}</span>
+                    <span class="block text-xs text-slate-500 mt-0.5">每月节省 <span class="text-cyan-400 font-mono font-bold">¥${formatCurrency(it.monthly)}</span> · 每年 ¥${formatCurrency(it.annual)} · ${time}</span>
+                </button>
+                <button type="button" data-delete="${i}" aria-label="删除这条记录" class="shrink-0 w-7 h-7 rounded-lg text-slate-500 hover:text-white hover:bg-slate-700/60 transition-colors">×</button>
+            </li>`;
+        }).join('');
+    }
+
+    function flashSavedTip() {
+        if (!saveTip) return;
+        saveTip.classList.remove('hidden');
+        setTimeout(() => saveTip.classList.add('hidden'), 2000);
+    }
+
+    if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+            if (!lastResult) return;
+            const items = loadHistory();
+            const prev = items[0];
+            // 与最新一条参数相同则不重复保存
+            if (prev && prev.teamSize === lastResult.teamSize && prev.dailyHours === lastResult.dailyHours && prev.avgSalary === lastResult.avgSalary) {
+                flashSavedTip();
+                return;
+            }
+            items.unshift({ ...lastResult, ts: Date.now() });
+            storeHistory(items.slice(0, HISTORY_MAX));
+            renderHistory();
+            flashSavedTip();
+        });
+    }
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            storeHistory([]);
+            renderHistory();
+        });
+    }
+
+    if (historyList) {
+        historyList.addEventListener('click', (e) => {
+            const delBtn = e.target.closest('[data-delete]');
+            if (delBtn) {
+                const items = loadHistory();
+                items.splice(parseInt(delBtn.getAttribute('data-delete'), 10), 1);
+                storeHistory(items);
+                renderHistory();
+                return;
+            }
+            const restoreBtn = e.target.closest('[data-restore]');
+            if (restoreBtn) {
+                const item = loadHistory()[parseInt(restoreBtn.getAttribute('data-restore'), 10)];
+                if (!item) return;
+                teamSizeInput.value = item.teamSize;
+                dailyHoursInput.value = item.dailyHours;
+                avgSalaryInput.value = item.avgSalary;
+                updateCalculator();
+            }
         });
     }
 
@@ -2418,21 +2510,23 @@ function initROICalculator() {
         const automationRate = 0.8;
         const workingDaysPerMonth = 22;
         const standardHoursPerDay = 8;
-        
+
         // 释放时间：人数 * 每天耗时 * 22天 * 80%
         const hoursFreedMonthly = teamSize * dailyHours * workingDaysPerMonth * automationRate;
-        
+
         // 每月节省：(人数 * (每天耗时 / 8小时标准) * 员工月薪) * 80%
         const monthlyCostSaved = teamSize * (dailyHours / standardHoursPerDay) * avgSalary * automationRate;
-        
+
         // 每年节省
         const annualCostSaved = monthlyCostSaved * 12;
+
+        lastResult = { teamSize, dailyHours, avgSalary, monthly: monthlyCostSaved, annual: annualCostSaved, hours: hoursFreedMonthly };
 
         // 动画更新 DOM (使用平滑计数或直接更新)
         outMonthlySaved.innerText = formatCurrency(monthlyCostSaved);
         outAnnualSaved.innerText = formatCurrency(annualCostSaved);
         outHoursFreed.innerText = formatCurrency(hoursFreedMonthly);
-        
+
         // 触发一个极简的颜色闪烁特效
         outMonthlySaved.classList.add('scale-105', 'opacity-80');
         setTimeout(() => outMonthlySaved.classList.remove('scale-105', 'opacity-80'), 150);
@@ -2467,6 +2561,7 @@ function initROICalculator() {
 
     // 初始化计算一次
     updateCalculator();
+    renderHistory();
 }
 
 // 复制文本：优先用 Clipboard API，失败时回退到 textarea + execCommand
