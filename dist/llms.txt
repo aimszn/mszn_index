@@ -44,7 +44,8 @@
 
 ## 智能体获取讯息说明
 
-- 本文件：https://msznsi.com/llms.txt
+- 本文件（简版）：https://msznsi.com/llms.txt
+- 全文版：https://msznsi.com/llms-full.txt（服务定价、方案蓝图、FAQ、博客全文、服务条款与隐私政策，由构建时从与页面相同的数据源自动生成）
 - 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）
 - 站点地图：https://msznsi.com/sitemap.xml
 - 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService）
