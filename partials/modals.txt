@@ -98,6 +98,12 @@
                     </svg>
                 </button>
             </form>
+            <div id="diagnosis-draft-hint"
+                class="hidden mt-4 flex items-center justify-between gap-4 text-xs text-slate-400">
+                <span>已恢复上次未发送的草稿，输入内容会自动保存。</span>
+                <button type="button" data-action="clear-diagnosis-draft"
+                    class="text-cyan-400 hover:text-cyan-300 font-bold flex-shrink-0 focus:outline-none">清除草稿</button>
+            </div>
             <div id="diag-msg" class="hidden mt-4 transition-all duration-300"></div>
         </div>
     </div>
@@ -146,6 +152,9 @@
                 <span id="diag-result-footer"
                     class="text-xs text-slate-500 italic bg-slate-900 px-4 py-2 rounded-full border border-slate-800">主理人已收到此份报告，将与您做进一步沟通。</span>
                 <div class="flex gap-4 w-full sm:w-auto">
+                    <button type="button" data-action="copy-diagnosis-report" id="diag-copy-btn"
+                        class="flex-1 sm:flex-none px-8 py-3.5 rounded-2xl bg-slate-800 text-white font-bold text-sm hover:bg-slate-700 transition-colors border border-slate-600 shadow-lg focus:outline-none">📋
+                        复制报告</button>
                     <button type="button" data-action="print"
                         class="flex-1 sm:flex-none px-8 py-3.5 rounded-2xl bg-slate-800 text-white font-bold text-sm hover:bg-slate-700 transition-colors border border-slate-600 shadow-lg focus:outline-none">🖨️
                         导出 PDF</button>
@@ -205,6 +214,13 @@
     <div
         class="glass-card w-full max-w-4xl h-full max-h-[90vh] rounded-[32px] sm:rounded-[40px] flex flex-col overflow-hidden relative border border-slate-700 shadow-[0_0_60px_rgba(0,0,0,0.6)]">
 
+        <!-- 阅读进度条 -->
+        <div class="absolute top-0 left-0 right-0 h-1 bg-slate-800/60 z-30 overflow-hidden">
+            <div id="blog-read-progress"
+                class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-[width] duration-150 ease-out"
+                style="width: 0%;"></div>
+        </div>
+
         <!-- 吸顶 Header -->
         <div
             class="p-4 sm:p-6 border-b border-slate-800 flex justify-between items-center bg-slate-900/80 backdrop-blur-md z-20">
@@ -212,12 +228,26 @@
                 <span class="text-xl sm:text-2xl">📖</span>
                 <span class="font-bold text-white uppercase tracking-widest text-xs sm:text-sm">AI 洞察 · 专家级解析</span>
             </div>
-            <button type="button" data-action="close-blog" aria-label="关闭文章"
-                class="w-10 h-10 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors focus:outline-none">✕</button>
+            <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1 bg-slate-800 rounded-full p-1" role="group" aria-label="正文字号">
+                    <button type="button" data-action="blog-font-smaller" aria-label="减小字号"
+                        class="w-8 h-8 rounded-full text-slate-400 hover:text-white hover:bg-slate-700 flex items-center justify-center transition-colors focus:outline-none text-xs font-black disabled:opacity-40 disabled:cursor-not-allowed">A-</button>
+                    <button type="button" data-action="blog-font-larger" aria-label="增大字号"
+                        class="w-8 h-8 rounded-full text-slate-400 hover:text-white hover:bg-slate-700 flex items-center justify-center transition-colors focus:outline-none text-sm font-black disabled:opacity-40 disabled:cursor-not-allowed">A+</button>
+                </div>
+                <button type="button" data-action="copy-blog-link" aria-label="复制文章链接"
+                    class="h-10 px-4 rounded-full bg-slate-800 text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors focus:outline-none"><span data-copy-label>🔗 复制链接</span></button>
+                <button type="button" id="blog-bookmark-btn" data-action="toggle-blog-bookmark" aria-pressed="false"
+                    aria-label="收藏这篇文章"
+                    class="h-10 px-4 rounded-full bg-slate-800 border border-slate-700 text-slate-300 hover:text-amber-400 hover:border-amber-500/50 flex items-center justify-center gap-1.5 transition-colors focus:outline-none text-xs sm:text-sm font-bold"><span
+                        class="bm-icon text-base leading-none">☆</span><span class="bm-label">收藏</span></button>
+                <button type="button" data-action="close-blog" aria-label="关闭文章"
+                    class="w-10 h-10 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors focus:outline-none">✕</button>
+            </div>
         </div>
 
         <!-- 文章主体内容滚动区 -->
-        <div class="flex-1 overflow-y-auto no-scrollbar bg-slate-900/50 relative">
+        <div id="blog-modal-scroll" class="flex-1 overflow-y-auto no-scrollbar bg-slate-900/50 relative">
 
             <!-- 顶部 Hero Image -->
             <div class="w-full h-48 sm:h-72 relative">
@@ -270,6 +300,29 @@
                     </button>
                 </div>
 
+                <!-- 上一篇 / 下一篇导航 -->
+                <div class="mt-10 pt-8 border-t border-slate-800 grid sm:grid-cols-2 gap-4">
+                    <button type="button" data-action="blog-prev" id="blog-prev-btn" aria-label="上一篇"
+                        class="text-left px-5 py-4 rounded-2xl border border-slate-700 bg-slate-900/60 hover:border-cyan-500/40 hover:bg-slate-800/60 transition-colors focus:outline-none">
+                        <span
+                            class="block text-[10px] font-mono uppercase tracking-widest text-cyan-500 font-bold mb-1.5">←
+                            上一篇</span>
+                        <span id="blog-prev-title"
+                            class="block text-sm font-bold text-slate-200 leading-snug line-clamp-2"></span>
+                    </button>
+                    <button type="button" data-action="blog-next" id="blog-next-btn" aria-label="下一篇"
+                        class="text-left sm:text-right px-5 py-4 rounded-2xl border border-slate-700 bg-slate-900/60 hover:border-cyan-500/40 hover:bg-slate-800/60 transition-colors focus:outline-none">
+                        <span
+                            class="block text-[10px] font-mono uppercase tracking-widest text-cyan-500 font-bold mb-1.5">下一篇
+                            →</span>
+                        <span id="blog-next-title"
+                            class="block text-sm font-bold text-slate-200 leading-snug line-clamp-2"></span>
+                    </button>
+                <!-- 相关阅读推荐 -->
+                <div id="blog-related" class="mt-16 pt-8 border-t border-slate-800">
+                    <!-- 由 Handlers.openBlog 动态注入 -->
+                </div>
+
             </div>
         </div>
     </div>
@@ -289,6 +342,13 @@
             </div>
             <img id="gallery-modal-img" src="" class="max-w-full max-h-full object-contain relative z-10"
                 alt="Artwork" loading="lazy" decoding="async">
+            <div class="absolute bottom-4 left-4 right-4 z-20 flex items-center justify-between gap-3">
+                <span id="gallery-modal-counter"
+                    class="text-[11px] text-white/80 font-mono bg-black/50 px-3 py-1.5 rounded-full backdrop-blur-md"></span>
+                <button type="button" data-action="toggle-gallery-slideshow" id="gallery-slideshow-btn"
+                    class="text-[11px] font-bold text-white bg-black/50 hover:bg-pink-600 px-4 py-2 rounded-full backdrop-blur-md transition-colors focus:outline-none">▶
+                    自动播放</button>
+            </div>
         </div>
 
         <!-- 右侧 Prompt 信息 -->
@@ -305,10 +365,14 @@
 
             <div class="space-y-6">
                 <div>
-                    <h4
-                        class="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-2 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span> Generation Prompt
-                    </h4>
+                    <div class="mb-2 flex items-center justify-between gap-2">
+                        <h4
+                            class="text-[10px] text-slate-500 uppercase tracking-widest font-bold flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span> Generation Prompt
+                        </h4>
+                        <button type="button" data-action="copy-gallery-prompt"
+                            class="shrink-0 text-[10px] font-bold tracking-widest text-cyan-400 hover:text-cyan-300 border border-cyan-500/30 hover:border-cyan-400/60 bg-cyan-950/40 hover:bg-cyan-900/40 px-2.5 py-1 rounded-full transition-colors focus:outline-none">复制提示词</button>
+                    </div>
                     <div
                         class="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs sm:text-sm text-cyan-200/80 leading-relaxed shadow-inner">
                         <span id="gallery-modal-prompt"></span>
@@ -327,7 +391,31 @@
                 </div>
             </div>
 
+            <!-- 上一幅 / 下一幅导航 -->
+            <div class="mt-10 grid sm:grid-cols-2 gap-4">
+                <button type="button" data-action="gallery-prev" id="gallery-prev-btn" aria-label="上一幅"
+                    class="text-left px-5 py-4 rounded-2xl border border-slate-700 bg-slate-900/60 hover:border-pink-500/40 hover:bg-slate-800/60 transition-colors focus:outline-none">
+                    <span
+                        class="block text-[10px] font-mono uppercase tracking-widest text-pink-500 font-bold mb-1.5">←
+                        上一幅</span>
+                    <span id="gallery-prev-title"
+                        class="block text-sm font-bold text-slate-200 leading-snug line-clamp-2"></span>
+                </button>
+                <button type="button" data-action="gallery-next" id="gallery-next-btn" aria-label="下一幅"
+                    class="text-left sm:text-right px-5 py-4 rounded-2xl border border-slate-700 bg-slate-900/60 hover:border-pink-500/40 hover:bg-slate-800/60 transition-colors focus:outline-none">
+                    <span
+                        class="block text-[10px] font-mono uppercase tracking-widest text-pink-500 font-bold mb-1.5">下一幅
+                        →</span>
+                    <span id="gallery-next-title"
+                        class="block text-sm font-bold text-slate-200 leading-snug line-clamp-2"></span>
+                </button>
+            </div>
+
             <div class="mt-10 pt-6 border-t border-slate-800">
+                <button type="button" id="gallery-modal-bookmark" data-action="toggle-gallery-bookmark" data-id=""
+                    class="w-full mb-3 py-3.5 rounded-2xl bg-slate-800 border border-slate-700 text-slate-300 font-bold text-sm hover:border-pink-500/50 hover:text-pink-300 transition-colors flex justify-center items-center gap-2 focus:outline-none">
+                    <span>♡ 收藏这幅作品</span>
+                </button>
                 <button type="button" data-action="scroll-contact"
                     class="w-full py-4 rounded-2xl bg-slate-800 text-white font-bold text-sm hover:bg-pink-600 transition-colors flex justify-center items-center gap-2 focus:outline-none">
                     <span>获取同款定制方案</span>
@@ -467,13 +555,18 @@
                     <h3 id="cm-title" class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
                     </h3>
                 </div>
-                <button onclick="closeCaseModal()"
-                    class="text-slate-500 hover:text-white bg-slate-800/50 hover:bg-slate-700 p-2 rounded-full transition-colors shrink-0">
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="cm-bookmark-btn" onclick="toggleCurrentCaseBookmark()" aria-pressed="false"
+                        class="px-3 py-2 rounded-full text-sm font-bold border border-slate-700 bg-slate-800/50 text-slate-400 hover:text-white hover:border-amber-400/50 transition-colors">☆
+                        收藏</button>
+                    <button onclick="closeCaseModal()"
+                        class="text-slate-500 hover:text-white bg-slate-800/50 hover:bg-slate-700 p-2 rounded-full transition-colors shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
                         </path>
                     </svg>
-                </button>
+                    </button>
+                </div>
             </div>
 
             <!-- Modal Body (Scrollable) -->
@@ -569,7 +662,7 @@
                                             <div class="w-2 h-2 rounded-full bg-green-500/70"></div>
                                         </div>
                                         <span id="cm-code-title" class="text-[9px] font-mono text-slate-400 uppercase tracking-widest">Engine Source</span>
-                                        <div class="w-8"></div>
+                                        <button data-action="copy-case-code" class="text-[9px] font-mono text-cyan-300/90 hover:text-cyan-200 border border-slate-700 hover:border-cyan-500/50 rounded-md px-2 py-0.5 transition-colors focus:outline-none shrink-0">复制代码</button>
                                     </div>
                                     <div class="p-4 overflow-y-auto no-scrollbar flex-1">
                                         <pre class="m-0"><code id="cm-code-content" class="text-[11px] font-mono text-cyan-300/95 leading-relaxed whitespace-pre-wrap break-all"></code></pre>
@@ -639,6 +732,9 @@
                         </div>
                     </div>
                 </div>
+
+            <!-- 相关案例推荐（同行业，其余案例，点击切换） -->
+            <div id="cm-related" class="mt-8 pt-6 border-t border-slate-800/80"></div>
             </div>
 
             <!-- Modal Footer -->
@@ -646,6 +742,10 @@
                 class="p-6 border-t border-slate-800/80 bg-slate-950 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p class="text-slate-500 text-sm italic">准备好让您的业务同样腾飞了吗？</p>
                 <div class="flex gap-3 w-full sm:w-auto">
+                    <button type="button" onclick="copyCaseLink(this)" aria-label="复制案例链接"
+                        class="flex-1 sm:flex-none px-6 py-3.5 bg-slate-800/80 hover:bg-slate-800 text-slate-200 font-bold rounded-xl transition-all border border-slate-700 hover:border-cyan-500/40 whitespace-nowrap">
+                        <span data-copy-label>复制案例链接</span>
+                    </button>
                     <button
                         onclick="document.getElementById('contact').scrollIntoView({behavior: 'smooth'}); closeCaseModal();"
                         class="flex-1 sm:flex-none px-8 py-3.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold rounded-xl transition-all shadow-[0_0_15px_rgba(6,182,212,0.4)] whitespace-nowrap">

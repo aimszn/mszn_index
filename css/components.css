@@ -521,7 +521,7 @@ details > summary::-webkit-details-marker {
     margin-bottom: 1.75rem;
     line-height: 1.85;
     color: #94a3b8;
-    font-size: 1rem;
+    font-size: var(--blog-font-size, 1rem);
     font-weight: 400;
 }
 
@@ -545,6 +545,7 @@ details > summary::-webkit-details-marker {
     line-height: 1.7;
     position: relative;
     padding-left: 1.75rem;
+    font-size: var(--blog-font-size, 1em);
 }
 
 .article-content li::before {
@@ -565,7 +566,7 @@ details > summary::-webkit-details-marker {
     padding: 1.5rem;
     border-radius: 0 0.75rem 0.75rem 0;
     margin-bottom: 2.5rem;
-    font-size: 1.05rem;
+    font-size: calc(var(--blog-font-size, 1rem) * 1.05);
 }
 
 .article-content code {
@@ -866,3 +867,27 @@ details > summary::-webkit-details-marker {
 
 
 
+
+/* 回到顶部按钮：默认隐藏，滚动超过阈值后淡入 */
+.back-to-top {
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.back-to-top.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .back-to-top { transition: none; }
+}
+/* 客户证言轮播切换淡入 */
+@keyframes testimonialFade {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.testimonial-fade { animation: testimonialFade .5s ease both; }

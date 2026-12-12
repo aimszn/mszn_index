@@ -493,7 +493,17 @@
                 <div id="guarantees-grid" class="grid sm:grid-cols-2 gap-6"></div>
             </div>
             <div>
-                <h2 class="text-4xl font-black mb-12 text-white reveal-on-scroll tracking-tight">常见问题解答</h2>
+                <div class="flex items-end justify-between gap-4 mb-12 reveal-on-scroll">
+                    <h2 class="text-4xl font-black text-white tracking-tight">常见问题解答</h2>
+                    <button id="faq-toggle-all" data-action="toggle-all-faq" class="px-4 py-2 rounded-full border border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white text-xs sm:text-sm font-bold transition-all duration-300 tracking-widest whitespace-nowrap flex-shrink-0">全部展开</button>
+                </div>
+                <h2 class="text-4xl font-black mb-8 text-white reveal-on-scroll tracking-tight">常见问题解答</h2>
+                <div class="relative mb-3">
+                    <input id="faq-search" type="text" placeholder="搜索问题，例如：交付周期、代码、部署…" autocomplete="off" aria-label="搜索常见问题"
+                        class="w-full bg-slate-900/80 border border-slate-700 rounded-2xl px-5 py-3.5 pr-12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/20 transition-all">
+                    <button id="faq-search-clear" data-action="clear-faq-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 text-sm leading-none focus:outline-none items-center justify-center" aria-label="清空搜索">×</button>
+                </div>
+                <p id="faq-search-meta" class="hidden text-xs text-slate-500 mb-4"></p>
                 <div id="faq-list" class="space-y-4"></div>
             </div>
         </div>
