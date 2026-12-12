@@ -35,6 +35,7 @@ let currentBlogCat = '全部';
 let currentBlogSort = 'default';
 let contactDraftTimer = null;
 let diagnosisDraftTimer = null;
+let currentDemandQuery = '';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -624,6 +625,48 @@ const Renderers = {
             },
             options: { responsive: true, maintainAspectRatio: false, cutout: '75%', plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11, weight: 'bold' }, padding: 15 } } } }
         });
+    },
+    renderDemandList: function (query) {
+        const demandList = document.getElementById('demand-list');
+        if (!demandList || !SITE_CONFIG_DATA.demands) return;
+        if (typeof query === 'string') currentDemandQuery = query;
+        const q = currentDemandQuery.trim().toLowerCase();
+        const filtered = q ? SITE_CONFIG_DATA.demands.filter(d =>
+            [d.title, d.req, d.client, d.label, (d.tags || []).join(' ')].join(' ').toLowerCase().includes(q)
+        ) : SITE_CONFIG_DATA.demands;
+
+        // 搜索结果提示 + 无结果空态
+        const meta = document.getElementById('demand-search-meta');
+        const empty = document.getElementById('demand-empty');
+        const emptyHint = document.getElementById('demand-empty-hint');
+        if (meta) {
+            if (q) {
+                meta.classList.remove('hidden');
+                meta.innerText = `找到 ${filtered.length} 条需求 · 关键词「${currentDemandQuery.trim()}」`;
+            } else {
+                meta.classList.add('hidden');
+            }
+        }
+        if (empty) {
+            if (filtered.length === 0) {
+                empty.classList.remove('hidden');
+                demandList.classList.add('hidden');
+                if (emptyHint) emptyHint.innerText = `换个关键词试试，或清除搜索查看全部 ${SITE_CONFIG_DATA.demands.length} 条需求。`;
+            } else {
+                empty.classList.add('hidden');
+                demandList.classList.remove('hidden');
+            }
+        }
+
+        demandList.innerHTML = filtered.map(d => `
+                <div data-action="show-solution" data-id="${d.id}" class="p-5 rounded-2xl cursor-pointer hover:bg-slate-800 transition-all border-l-2 ${d.type === 'b' ? 'border-l-cyan-500' : 'border-l-pink-500'} bg-slate-900/50 border border-slate-800 hover:-translate-y-1 shadow-md">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-[10px] font-mono uppercase text-slate-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ${d.type === 'b' ? 'bg-cyan-500' : 'bg-pink-500'}"></span>${d.label}</span>
+                        <span class="text-[10px] text-slate-500 font-mono bg-slate-950 px-2 py-0.5 rounded">${d.time}</span>
+                    </div>
+                    <h5 class="text-sm font-bold text-white line-clamp-1">${d.title}</h5>
+                </div>
+            `).join('');
     }
 };
 
@@ -1091,6 +1134,14 @@ const Handlers = {
         Renderers.renderBlogPosts(currentBlogCat);
     },
     closeBlog: function () { const m = document.getElementById('blog-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } currentBlogId = null; },
+    clearDemandSearch: function () {
+        const input = document.getElementById('demand-search');
+        if (input) input.value = '';
+        const clearBtn = document.getElementById('demand-search-clear');
+        if (clearBtn) clearBtn.classList.add('hidden');
+        Renderers.renderDemandList('');
+        if (input) input.focus();
+    },
     openPolicy: function (type) {
         const policy = SITE_CONFIG_DATA.policies && SITE_CONFIG_DATA.policies[type];
         if (!policy) return;
@@ -2014,6 +2065,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'filter-demand') { e.preventDefault(); Renderers.renderDemands(target.getAttribute('data-type')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'clear-blog-search') { e.preventDefault(); Handlers.clearBlogSearch(); }
+    else if (action === 'clear-demand-search') { e.preventDefault(); Handlers.clearDemandSearch(); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'export-chart') { e.preventDefault(); Handlers.exportChart(target.getAttribute('data-chart'), target); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
@@ -2032,6 +2084,10 @@ document.addEventListener('input', function (e) {
         const clearBtn = document.getElementById('blog-search-clear');
         if (clearBtn) clearBtn.classList.toggle('hidden', e.target.value.trim() === '');
         Renderers.renderBlogPosts(undefined, e.target.value);
+    if (e.target.id === 'demand-search') {
+        const clearBtn = document.getElementById('demand-search-clear');
+        if (clearBtn) clearBtn.classList.toggle('hidden', e.target.value.trim() === '');
+        Renderers.renderDemandList(e.target.value);
     }
 });
 document.addEventListener('change', function (e) {
@@ -2185,6 +2241,7 @@ async function bootstrap() {
         }
 
         Renderers.renderDemands('all');
+        Renderers.renderDemandList();
 
         const observer = new IntersectionObserver(entries => {
             entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('is-visible'); });
