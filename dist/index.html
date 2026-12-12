@@ -2236,7 +2236,18 @@ details > summary::-webkit-details-marker {
                 <p class="text-slate-400 text-base max-w-2xl mx-auto">跳出“做个工具”的思维陷阱。我们为您交付的，是具备特定岗位技能、立即可以计算出商业 ROI
                     的“AI 员工”。</p>
             </div>
+            <div class="max-w-xl mx-auto mb-10">
+                <label class="sr-only" for="digital-employee-search">搜索数字员工</label>
+                <input type="search" id="digital-employee-search" placeholder="搜索岗位、技能或场景，如：电商、财报、n8n"
+                    class="w-full px-5 py-3.5 rounded-2xl bg-slate-900/80 border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/20 transition-colors">
+                <p id="digital-employee-count" class="text-center text-xs text-slate-500 mt-3" aria-live="polite"></p>
+            </div>
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" id="digital-employees-grid"></div>
+            <div id="digital-employee-empty" class="hidden text-center py-16">
+                <p class="text-slate-400 text-sm mb-5">没有找到匹配的数字员工，换个关键词试试，或直接告诉我们您的岗位需求。</p>
+                <button type="button" id="digital-employee-clear"
+                    class="px-6 py-2.5 rounded-full border border-cyan-500/50 text-cyan-300 bg-cyan-950/50 text-xs font-bold hover:bg-cyan-900/50 transition-colors focus:outline-none">清除搜索，查看全部</button>
+            </div>
         </div>
 
         <!-- ROI 计算器 -->
@@ -7118,10 +7129,17 @@ const Renderers = {
             `).join('');
         }
     },
-    renderDigitalEmployees: () => {
+    renderDigitalEmployees: (keyword) => {
         const grid = document.getElementById('digital-employees-grid');
         if (!grid || !SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.digitalEmployees) return;
-        grid.innerHTML = SITE_CONFIG_DATA.content.digitalEmployees.map((emp, idx) => {
+        const all = SITE_CONFIG_DATA.content.digitalEmployees;
+        const kw = (keyword || '').trim().toLowerCase();
+        const filtered = kw ? all.filter(emp => [emp.title, emp.desc, emp.metric, ...(emp.tags || [])].join(' ').toLowerCase().includes(kw)) : all;
+        const countEl = document.getElementById('digital-employee-count');
+        if (countEl) countEl.textContent = kw ? `找到 ${filtered.length} 位匹配的数字员工（共 ${all.length} 位）` : `共 ${all.length} 位数字员工随时待命`;
+        const emptyEl = document.getElementById('digital-employee-empty');
+        if (emptyEl) emptyEl.classList.toggle('hidden', filtered.length > 0);
+        grid.innerHTML = filtered.map((emp, idx) => {
             const tagsHtml = emp.tags.map(t => `<span class="px-2 py-0.5 rounded text-[9px] font-mono border border-${emp.color}-500/30 text-${emp.color}-400 bg-${emp.color}-950/30 shadow-sm">${t}</span>`).join('');
             return `
                 <div class="glass-card p-6 sm:p-8 rounded-[32px] border border-slate-700/80 hover:border-${emp.color}-500/60 transition-all duration-300 group shadow-lg flex flex-col h-full bg-slate-900/60 hover:-translate-y-2 reveal-on-scroll" style="transition-delay: ${idx * 0.1}s">
@@ -7136,10 +7154,11 @@ const Renderers = {
                         <span>🚀 【进入沉浸工作台】</span>
                         <span class="opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all">→</span>
                     </button>
-                    <button data-action="copy-employee-brief" data-idx="${idx}" class="w-full mt-2 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-xs font-bold hover:text-white hover:border-${emp.color}-500/50 transition-colors focus:outline-none">📋 复制员工简介</button>
+                    <button data-action="copy-employee-brief" data-idx="${all.indexOf(emp)}" class="w-full mt-2 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-xs font-bold hover:text-white hover:border-${emp.color}-500/50 transition-colors focus:outline-none">📋 复制员工简介</button>
                 </div>
             `;
         }).join('');
+        if (keyword !== undefined) grid.querySelectorAll('.reveal-on-scroll').forEach(el => el.classList.add('is-visible'));
     },
     renderGallery: (filterCategory) => {
         if (filterCategory) currentGalleryCat = filterCategory;
@@ -9587,6 +9606,7 @@ document.addEventListener('click', function (e) {
 document.addEventListener('input', function (e) {
     if (e.target.id === 'roi-emp' || e.target.id === 'roi-sal') { Handlers.calculateROI(); }
     if (e.target.id === 'roi-c-count' || e.target.id === 'roi-c-cost') { Handlers.calculateROIC(); }
+    if (e.target.id === 'digital-employee-search') { Renderers.renderDigitalEmployees(e.target.value); }
     if (e.target.id === 'blog-search') {
         const clearBtn = document.getElementById('blog-search-clear');
         if (clearBtn) clearBtn.classList.toggle('hidden', e.target.value.trim() === '');
@@ -9606,6 +9626,13 @@ document.addEventListener('input', function (e) {
             clearBtn.classList.toggle('hidden', !hasKw);
             clearBtn.classList.toggle('flex', hasKw);
         }
+    }
+});
+document.addEventListener('click', function (e) {
+    if (e.target.id === 'digital-employee-clear') {
+        const input = document.getElementById('digital-employee-search');
+        if (input) { input.value = ''; input.focus(); }
+        Renderers.renderDigitalEmployees('');
     }
 });
 document.addEventListener('change', function (e) {
