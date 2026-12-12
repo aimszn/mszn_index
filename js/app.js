@@ -106,6 +106,7 @@ const Renderers = {
                     <div class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800/80 overflow-x-auto no-scrollbar relative shadow-inner">
                         <div class="flex items-center w-max px-2">${nodesHtml}</div>
                     </div>
+                    <button data-action="copy-blueprint" data-kind="b" data-idx="${idx}" class="w-full mt-4 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-xs font-bold hover:text-cyan-300 hover:border-cyan-500/50 transition-colors focus:outline-none">📋 复制蓝图</button>
                 </div>
             `;
         }).join('');
@@ -135,6 +136,7 @@ const Renderers = {
                     <div class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800/80 overflow-x-auto no-scrollbar relative shadow-inner">
                         <div class="flex items-center w-max">${nodesHtml}</div>
                     </div>
+                    <button data-action="copy-blueprint" data-kind="c" data-idx="${idx}" class="w-full mt-4 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-xs font-bold hover:text-pink-300 hover:border-pink-500/50 transition-colors focus:outline-none">📋 复制蓝图</button>
                 </div>
             `;
         }).join('');
@@ -1650,6 +1652,24 @@ const Handlers = {
         lines.push('', '—— 麻升智能工作室 msznsi.com');
         const text = lines.join('\n');
         const btn = document.querySelector(`[data-action="copy-pricing-plan"][data-plan="${planKey}"]`);
+    copyBlueprint: function (kind, idx) {
+        if (!SITE_CONFIG_DATA.content) return;
+        const list = kind === 'c' ? SITE_CONFIG_DATA.content.cBlueprints : SITE_CONFIG_DATA.content.blueprints;
+        if (!list || !list[idx]) return;
+        const bp = list[idx];
+        const lines = [
+            '【麻升智能 · 工作流蓝图】',
+            `蓝图：${bp.title}`,
+            `预期收益：${bp.roi}`,
+            `简介：${bp.desc}`,
+            '节点流程：',
+        ];
+        if (bp.nodes && bp.nodes.length) {
+            bp.nodes.forEach((n, i) => lines.push(`${i + 1}. ${n.icon} ${n.name}`));
+        }
+        lines.push('', '—— 麻升智能工作室 msznsi.com');
+        const text = lines.join('\n');
+        const btn = document.querySelector(`[data-action="copy-blueprint"][data-kind="${kind}"][data-idx="${idx}"]`);
         const done = () => {
             if (!btn) return;
             const orig = btn.innerText;
@@ -2357,6 +2377,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'copy-solution-brief') { e.preventDefault(); Handlers.copySolutionBrief(); }
     else if (action === 'copy-pricing-plan') { e.preventDefault(); Handlers.copyPricingPlan(target.getAttribute('data-plan')); }
+    else if (action === 'copy-blueprint') { e.preventDefault(); Handlers.copyBlueprint(target.getAttribute('data-kind'), parseInt(target.getAttribute('data-idx'))); }
     else if (action === 'open-qrcode') { e.preventDefault(); Handlers.openQRCode(target.getAttribute('data-platform')); }
     else if (action === 'close-qrcode') { e.preventDefault(); Handlers.closeQRCode(); }
     else if (action === 'clear-contact-draft') { e.preventDefault(); Handlers.clearContactDraft(); }
