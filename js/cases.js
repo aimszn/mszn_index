@@ -212,6 +212,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
+    // 筛选按钮显示各行业案例数量（与博客分类篇数呈现一致）
+    const caseCounts = { all: caseCards.length };
+    caseCards.forEach(card => {
+        const cat = card.getAttribute('data-category');
+        caseCounts[cat] = (caseCounts[cat] || 0) + 1;
+    });
+    filterBtns.forEach(btn => {
+        if (btn.querySelector('.case-count')) return;
+        const count = document.createElement('span');
+        count.className = 'case-count opacity-60 font-mono';
+        count.textContent = `(${caseCounts[btn.getAttribute('data-filter')] || 0})`;
+        btn.appendChild(count);
+    });
+
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             // 样式切换
