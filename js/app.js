@@ -38,6 +38,17 @@ let diagnosisDraftTimer = null;
 let currentDemandQuery = '';
 let dashboardViewMode = 'chart';
 let currentSolutionId = null;
+let currentResourcesKeyword = '';
+
+function clearResourcesSearch() {
+    currentResourcesKeyword = '';
+    const input = document.getElementById('resources-search');
+    const clearBtn = document.getElementById('resources-search-clear');
+    if (input) input.value = '';
+    if (clearBtn) clearBtn.classList.add('hidden');
+    Renderers.renderResources();
+    if (input) input.focus();
+}
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -159,6 +170,28 @@ const Renderers = {
         const all = SITE_CONFIG_DATA.content.resources;
         const filteredItems = type === '全部' ? all : all.filter(res => res.type === type);
         grid.innerHTML = filteredItems.map((res, idx) => `
+        const allResources = SITE_CONFIG_DATA.content.resources;
+        const keyword = currentResourcesKeyword.trim().toLowerCase();
+        const filtered = allResources.filter(res => {
+            if (!keyword) return true;
+            return `${res.title} ${res.desc} ${res.type}`.toLowerCase().includes(keyword);
+        });
+        const countEl = document.getElementById('resources-search-count');
+        if (countEl) {
+            countEl.textContent = keyword
+                ? `找到 ${filtered.length} 份资源（共 ${allResources.length} 份）`
+                : `共 ${allResources.length} 份资源`;
+        }
+        if (filtered.length === 0) {
+            grid.innerHTML = `
+            <div class="col-span-full text-center py-16">
+                <div class="text-5xl mb-4">🔍</div>
+                <p class="text-lg font-bold text-white mb-2">未找到匹配的资源</p>
+                <p class="text-sm text-slate-400">换个关键词试试，或<button type="button" data-action="resources-clear-search" class="text-amber-400 hover:text-amber-300 font-bold underline underline-offset-2">清空搜索</button>查看全部资源。</p>
+            </div>`;
+            return;
+        }
+        grid.innerHTML = filtered.map((res, idx) => `
             <div class="bg-slate-900/40 border border-slate-700/80 p-6 sm:p-8 rounded-3xl hover:border-${res.color}-500/50 hover:bg-slate-900/80 transition-all duration-300 group shadow-lg flex flex-col justify-between hover:-translate-y-1">
                 <div>
                     <div class="flex justify-between items-start mb-5">
@@ -2225,6 +2258,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'clear-blog-search') { e.preventDefault(); Handlers.clearBlogSearch(); }
     else if (action === 'clear-demand-search') { e.preventDefault(); Handlers.clearDemandSearch(); }
+    else if (action === 'resources-clear-search') { e.preventDefault(); clearResourcesSearch(); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'export-chart') { e.preventDefault(); Handlers.exportChart(target.getAttribute('data-chart'), target); }
     else if (action === 'toggle-dashboard-view') { e.preventDefault(); Handlers.toggleDashboardView(target.getAttribute('data-mode')); }
@@ -2337,6 +2371,19 @@ async function bootstrap() {
         Renderers.renderCBlueprints();
         Renderers.renderDailyAgents();
         Renderers.renderResources();
+        // Resources keyword search: filter by title / desc / type on input
+        const resourcesSearchInput = document.getElementById('resources-search');
+        const resourcesSearchClear = document.getElementById('resources-search-clear');
+        if (resourcesSearchInput) {
+            resourcesSearchInput.addEventListener('input', () => {
+                currentResourcesKeyword = resourcesSearchInput.value;
+                if (resourcesSearchClear) resourcesSearchClear.classList.toggle('hidden', !resourcesSearchInput.value);
+                Renderers.renderResources();
+            });
+        }
+        if (resourcesSearchClear) {
+            resourcesSearchClear.addEventListener('click', () => { clearResourcesSearch(); });
+        }
         Renderers.renderDigitalEmployees();
         Renderers.renderHomeContent();
         Renderers.renderBlogFilters();
