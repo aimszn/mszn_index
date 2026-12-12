@@ -70,9 +70,55 @@ document.addEventListener('DOMContentLoaded', async () => {
         initRadarListeners();
     }
 
-    // 交付案例过滤逻辑
+    // 交付案例过滤 + 关键词搜索逻辑
     const filterBtns = document.querySelectorAll('#case-filters .filter-btn');
     const caseCards = document.querySelectorAll('#case-grid .case-card');
+    const caseSearchInput = document.getElementById('case-search');
+    const caseSearchClear = document.getElementById('case-search-clear');
+    const caseSearchMeta = document.getElementById('case-search-meta');
+    const caseEmpty = document.getElementById('case-empty');
+    const caseEmptyHint = document.getElementById('case-empty-hint');
+    const caseEmptyClear = document.getElementById('case-empty-clear');
+    let currentCaseFilter = 'all';
+    let currentCaseFilterLabel = '全域案例';
+    let currentCaseQuery = '';
+
+    function applyCaseFilter() {
+        const q = currentCaseQuery.trim().toLowerCase();
+        let visibleCount = 0;
+        caseCards.forEach(card => {
+            if (card.filterTimeout) clearTimeout(card.filterTimeout);
+            const matchCategory = currentCaseFilter === 'all' || card.getAttribute('data-category') === currentCaseFilter;
+            const matchQuery = !q || card.textContent.toLowerCase().includes(q);
+            if (matchCategory && matchQuery) {
+                visibleCount++;
+                card.style.display = 'block';
+                void card.offsetWidth; // Force reflow
+                card.style.opacity = '1';
+            } else {
+                card.style.opacity = '0';
+                card.filterTimeout = setTimeout(() => card.style.display = 'none', 300);
+            }
+        });
+        if (caseSearchMeta) {
+            if (q || currentCaseFilter !== 'all') {
+                caseSearchMeta.classList.remove('hidden');
+                caseSearchMeta.innerText = `找到 ${visibleCount} 个案例` + (q ? ` · 关键词「${currentCaseQuery.trim()}」` : '') + (currentCaseFilter !== 'all' ? ` · 分类「${currentCaseFilterLabel}」` : '');
+            } else {
+                caseSearchMeta.classList.add('hidden');
+            }
+        }
+        if (caseEmpty) caseEmpty.classList.toggle('hidden', visibleCount > 0);
+        if (caseEmptyHint) caseEmptyHint.innerText = q ? `换个关键词试试，或清除搜索查看全部 ${caseCards.length} 个案例。` : `「${currentCaseFilterLabel}」分类下暂无案例。`;
+        if (caseSearchClear) caseSearchClear.classList.toggle('hidden', !q);
+    }
+
+    function clearCaseSearch() {
+        currentCaseQuery = '';
+        if (caseSearchInput) caseSearchInput.value = '';
+        applyCaseFilter();
+        if (caseSearchInput) caseSearchInput.focus();
+    }
 
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -84,21 +130,21 @@ document.addEventListener('DOMContentLoaded', async () => {
             btn.classList.remove('border-slate-700', 'bg-slate-800', 'text-slate-400');
             btn.classList.add('border-purple-500/50', 'bg-purple-500/20', 'text-white');
 
-            // 过滤卡片
-            const filter = btn.getAttribute('data-filter');
-            caseCards.forEach(card => {
-                if(card.filterTimeout) clearTimeout(card.filterTimeout);
-                if(filter === 'all' || card.getAttribute('data-category') === filter) {
-                    card.style.display = 'block';
-                    void card.offsetWidth; // Force reflow
-                    card.style.opacity = '1';
-                } else {
-                    card.style.opacity = '0';
-                    card.filterTimeout = setTimeout(() => card.style.display = 'none', 300);
-                }
-            });
+            // 过滤卡片（与关键词搜索联动）
+            currentCaseFilter = btn.getAttribute('data-filter');
+            currentCaseFilterLabel = btn.innerText.trim();
+            applyCaseFilter();
         });
     });
+
+    if (caseSearchInput) {
+        caseSearchInput.addEventListener('input', () => {
+            currentCaseQuery = caseSearchInput.value;
+            applyCaseFilter();
+        });
+    }
+    if (caseSearchClear) caseSearchClear.addEventListener('click', clearCaseSearch);
+    if (caseEmptyClear) caseEmptyClear.addEventListener('click', clearCaseSearch);
     // 行业方案逻辑
     const generateNode = (text, color, icon = '') => `
         <div class="relative group z-10">
