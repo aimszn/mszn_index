@@ -662,7 +662,14 @@
             <div class="max-w-7xl mx-auto px-4 text-center relative z-10">
                 <h2 class="text-3xl sm:text-4xl font-bold mb-20 text-white tracking-tight reveal-on-scroll">他们已经完成了
                     AI 提效进化</h2>
-                <div id="testimonials-grid" class="grid md:grid-cols-3 gap-8"></div>
+                <div id="testimonials-carousel" class="relative max-w-3xl mx-auto" aria-roledescription="carousel" aria-label="客户证言轮播">
+                    <div id="testimonials-viewport" aria-live="polite"></div>
+                    <div class="flex items-center justify-center gap-4 mt-8">
+                        <button data-action="testimonial-prev" aria-label="上一条证言" class="w-10 h-10 rounded-full border border-slate-700 bg-slate-900/80 text-slate-300 hover:text-white hover:border-cyan-500/50 flex items-center justify-center text-xl transition-colors focus:outline-none">‹</button>
+                        <div id="testimonials-dots" class="flex items-center gap-2.5" role="tablist" aria-label="选择证言"></div>
+                        <button data-action="testimonial-next" aria-label="下一条证言" class="w-10 h-10 rounded-full border border-slate-700 bg-slate-900/80 text-slate-300 hover:text-white hover:border-cyan-500/50 flex items-center justify-center text-xl transition-colors focus:outline-none">›</button>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
