@@ -2363,7 +2363,8 @@ function startAIRadar() {
 
         // Draw Chart
         window.radarHasRun = true;
-        updateRadarChart();
+        // 图表依赖 Chart.js CDN：离线时 drawRadarChart 会抛错，finally 保证诊断记录仍被保存
+        try { updateRadarChart(); } finally { saveRadarHistory(); }
     }
 
     printNextLine();
@@ -2478,6 +2479,122 @@ async function copyRadarReport() {
         const originalLabel = '📋 复制诊断报告';
         btn.innerText = done ? '✓ 已复制到剪贴板' : '复制失败，请手动选择复制';
         setTimeout(() => { btn.innerText = originalLabel; }, 2000);
+// ======================= AI 雷达诊断历史（localStorage，最近 5 条） =======================
+const RADAR_HISTORY_KEY = 'mszn_radar_history';
+const RADAR_HISTORY_MAX = 5;
+
+function loadRadarHistory() {
+    try {
+        const raw = localStorage.getItem(RADAR_HISTORY_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+}
+
+function storeRadarHistory(arr) {
+    try { localStorage.setItem(RADAR_HISTORY_KEY, JSON.stringify(arr)); } catch (e) { /* 存储不可用时静默跳过 */ }
+}
+
+// 诊断完成时自动保存一条记录；与最新一条选项相同则不重复保存
+function saveRadarHistory() {
+    const answers = {
+        q1: document.querySelector('input[name="radar-q1"]:checked')?.value || 'high',
+        q2: document.querySelector('input[name="radar-q2"]:checked')?.value || 'data',
+        q3: document.querySelector('input[name="radar-q3"]:checked')?.value || 'saas',
+        q4: document.querySelector('input[name="radar-q4"]:checked')?.value || 'high'
+    };
+    const textOf = (id) => { const el = document.getElementById(id); return el ? el.innerText.trim() : ''; };
+    const record = {
+        ts: Date.now(),
+        ...answers,
+        score: textOf('radar-score-text'),
+        scenario: textOf('radar-scenario-text'),
+        hours: textOf('radar-roi-hours'),
+        factor: textOf('radar-roi-factor'),
+        timeline: textOf('radar-roi-timeline')
+    };
+    const items = loadRadarHistory();
+    const prev = items[0];
+    if (prev && prev.q1 === record.q1 && prev.q2 === record.q2 && prev.q3 === record.q3 && prev.q4 === record.q4) return;
+    items.unshift(record);
+    storeRadarHistory(items.slice(0, RADAR_HISTORY_MAX));
+    renderRadarHistory();
+}
+
+function renderRadarHistory() {
+    const box = document.getElementById('radar-history');
+    const list = document.getElementById('radar-history-list');
+    if (!box || !list) return;
+    const items = loadRadarHistory();
+    if (!items.length) {
+        box.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+    }
+    box.classList.remove('hidden');
+    list.innerHTML = items.map((it, i) => {
+        const time = new Date(it.ts).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const scenario = (it.scenario || '').replace(/^【|】$/g, '');
+        return `<li class="flex items-center gap-3 rounded-xl border border-slate-700/50 bg-slate-900/60 px-4 py-3">
+            <button type="button" data-restore="${i}" class="flex-1 min-w-0 text-left hover:opacity-80 transition-opacity">
+                <span class="block truncate text-sm text-slate-200">渗透率 <span class="text-cyan-400 font-mono font-bold">${it.score || '-'}</span> · ${scenario || '未记录场景'}</span>
+                <span class="block text-xs text-slate-500 mt-0.5">月省 ${it.hours || '-'} · 提效 ${it.factor || '-'} · 交付 ${it.timeline || '-'} · ${time}</span>
+            </button>
+            <button type="button" data-delete="${i}" aria-label="删除这条记录" class="shrink-0 w-7 h-7 rounded-lg text-slate-500 hover:text-white hover:bg-slate-700/60 transition-colors">×</button>
+        </li>`;
+    }).join('');
+}
+
+// 点击历史条目：恢复当时的四个选项并重新出结果
+function restoreRadarHistory(item) {
+    if (!item) return;
+    ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+        const input = document.querySelector(`input[name="radar-${q}"][value="${item[q]}"]`);
+        if (input) input.checked = true;
+    });
+    const chartWrapper = document.getElementById('radar-chart-wrapper');
+    const resultDetails = document.getElementById('radar-result-details');
+    const scannerWrapper = document.getElementById('radar-scanner-wrapper');
+    const terminalWrapper = document.getElementById('radar-terminal-wrapper');
+    const scannerInfo = document.getElementById('radar-scanner-info');
+    const idleDetails = document.getElementById('radar-idle-details');
+    if (chartWrapper) chartWrapper.classList.remove('hidden');
+    if (resultDetails) resultDetails.classList.remove('hidden');
+    if (scannerWrapper) scannerWrapper.classList.add('hidden');
+    if (terminalWrapper) terminalWrapper.classList.add('hidden');
+    if (scannerInfo) scannerInfo.classList.add('hidden');
+    if (idleDetails) idleDetails.classList.add('hidden');
+    window.radarHasRun = true;
+    updateRadarChart();
+    const section = document.getElementById('ai-radar-section');
+    if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function initRadarHistory() {
+    renderRadarHistory();
+    const clearBtn = document.getElementById('radar-history-clear');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            storeRadarHistory([]);
+            renderRadarHistory();
+        });
+    }
+    const list = document.getElementById('radar-history-list');
+    if (list) {
+        list.addEventListener('click', (e) => {
+            const delBtn = e.target.closest('[data-delete]');
+            if (delBtn) {
+                const items = loadRadarHistory();
+                items.splice(parseInt(delBtn.getAttribute('data-delete'), 10), 1);
+                storeRadarHistory(items);
+                renderRadarHistory();
+                return;
+            }
+            const restoreBtn = e.target.closest('[data-restore]');
+            if (restoreBtn) {
+                restoreRadarHistory(loadRadarHistory()[parseInt(restoreBtn.getAttribute('data-restore'), 10)]);
+            }
+        });
     }
 }
 
@@ -2492,6 +2609,8 @@ function initRadarListeners() {
     });
     // Start recent reports live feed scrolling
     startLiveFeedSimulation();
+    // Render radar diagnosis history from localStorage
+    initRadarHistory();
 }
 
 

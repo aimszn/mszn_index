@@ -531,6 +531,14 @@
                     </div>
                 </div>
             </div>
+            <!-- 诊断历史：本地保存最近 5 次，点击恢复当时的选项并重新出结果 -->
+            <div id="radar-history" class="mt-10 hidden">
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-sm font-bold text-slate-300">诊断历史 <span class="text-slate-500 font-normal">（点击一条恢复当时的选项，仅保存在本机浏览器）</span></h4>
+                    <button id="radar-history-clear" type="button" class="text-xs text-slate-500 hover:text-slate-300 transition-colors">清空历史</button>
+                </div>
+                <ul id="radar-history-list" class="space-y-2"></ul>
+            </div>
         </div>
 
         <!-- ======================= 沉浸式 ROI 计算器 ======================= -->
