@@ -666,6 +666,34 @@ const Handlers = {
             Renderers.initCharts();
         }
     },
+    exportChart: function (chartKey, btn) {
+        const chart = chartKey === 'alloc' ? chartAllocInstance : chartRevInstance;
+        if (!chart || !chart.canvas) return;
+        const catLabels = { all: '全域视角', local: '门店私域', creator: '自媒体IP', workedu: '职场学习', enterprise: '企业架构' };
+        const chartNames = { rev: '累计节省工时', alloc: '调用场景分布' };
+        const fileName = '麻升智能-' + (chartNames[chartKey] || chartKey) + '-' + (catLabels[currentDashboardCat] || '全域视角') + '.png';
+        // 导出前垫一层深色底，避免透明 PNG 在浅色背景下看不清坐标与图例
+        const src = chart.canvas;
+        const tmp = document.createElement('canvas');
+        tmp.width = src.width; tmp.height = src.height;
+        const tctx = tmp.getContext('2d');
+        if (!tctx) return;
+        tctx.fillStyle = '#020617';
+        tctx.fillRect(0, 0, tmp.width, tmp.height);
+        tctx.drawImage(src, 0, 0);
+        const link = document.createElement('a');
+        link.href = tmp.toDataURL('image/png');
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        if (btn) {
+            const original = btn.innerHTML;
+            btn.innerHTML = '✓ 已导出';
+            btn.disabled = true;
+            setTimeout(function () { btn.innerHTML = original; btn.disabled = false; }, 2000);
+        }
+    },
     toggleMobileMenu: function (show) { const drawer = document.getElementById('mobile-drawer'); if (drawer) drawer.classList.toggle('-translate-x-full', !show); },
     openDiagnosis: function (type = "申请提效诊断") {
         const el = document.getElementById('diagnosis-input-modal');
@@ -1657,6 +1685,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'clear-blog-search') { e.preventDefault(); Handlers.clearBlogSearch(); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
+    else if (action === 'export-chart') { e.preventDefault(); Handlers.exportChart(target.getAttribute('data-chart'), target); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'open-qrcode') { e.preventDefault(); Handlers.openQRCode(target.getAttribute('data-platform')); }

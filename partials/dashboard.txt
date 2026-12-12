@@ -59,7 +59,8 @@
                     <h4 class="text-xl font-bold mb-8 text-white flex justify-between items-center relative z-10">
                         各圈层客户累计节省工时 (h)<span
                             class="text-[10px] text-slate-500 font-mono bg-slate-900 px-3 py-1 rounded-full border border-slate-800">Rolling
-                            6 Months</span></h4>
+                            6 Months</span><button type="button" data-action="export-chart" data-chart="rev"
+                            class="text-[10px] font-bold px-3 py-1.5 rounded-full border border-slate-700 text-slate-400 hover:text-cyan-300 hover:border-cyan-500/50 bg-slate-900/50 transition-all focus:outline-none flex items-center gap-1.5 flex-shrink-0 ml-2">导出图片</button></h4>
                     <div class="flex-1 relative w-full h-full min-h-[200px] z-10"><canvas id="chart-rev"></canvas>
                     </div>
                 </div>
@@ -68,7 +69,8 @@
                     <div
                         class="absolute -top-20 -right-20 w-40 h-40 bg-pink-500/10 blur-[60px] pointer-events-none">
                     </div>
-                    <h4 class="text-xl font-bold mb-8 text-white relative z-10">底层引擎业务调用场景分布</h4>
+                    <h4 class="text-xl font-bold mb-8 text-white flex justify-between items-center relative z-10">底层引擎业务调用场景分布<button type="button" data-action="export-chart" data-chart="alloc"
+                            class="text-[10px] font-bold px-3 py-1.5 rounded-full border border-slate-700 text-slate-400 hover:text-cyan-300 hover:border-cyan-500/50 bg-slate-900/50 transition-all focus:outline-none flex items-center gap-1.5 flex-shrink-0 ml-2">导出图片</button></h4>
                     <div class="flex-1 relative w-full h-full min-h-[200px] z-10"><canvas id="chart-alloc"></canvas>
                     </div>
                 </div>
