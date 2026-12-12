@@ -5590,6 +5590,27 @@ details > summary::-webkit-details-marker {
                             <option value="3个月以上">3 个月以上</option>
                             <option value="暂无明确时间">暂无明确时间</option>
                         </select>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="contact-type"
+                                class="block text-xs font-bold text-slate-500 mb-2 tracking-widest">咨询类型</label>
+                            <select id="contact-type" name="type"
+                                class="w-full bg-slate-900/80 border border-slate-700 p-5 rounded-2xl text-slate-300 outline-none focus:border-cyan-500 transition-colors shadow-inner text-sm font-bold appearance-none">
+                                <option value="ToB">🤖 麻升智能 (企业架构提效定制)</option>
+                                <option value="ToC">🎨 墨影聆风 (数字视听与IP定制)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="contact-method"
+                                class="block text-xs font-bold text-slate-500 mb-2 tracking-widest">首选联系方式</label>
+                            <select id="contact-method" name="contactMethod"
+                                class="w-full bg-slate-900/80 border border-slate-700 p-5 rounded-2xl text-slate-300 outline-none focus:border-cyan-500 transition-colors shadow-inner text-sm font-bold appearance-none">
+                                <option value="wechat" selected>微信</option>
+                                <option value="phone">电话</option>
+                                <option value="email">邮箱</option>
+                                <option value="any">不限</option>
+                            </select>
+                        </div>
                     </div>
                     <textarea required id="contact-desc" name="desc" rows="5" placeholder="简述您的合作需求或业务场景痛点..."
                         class="w-full bg-slate-900/80 border border-slate-700 p-5 rounded-2xl text-white outline-none resize-none focus:border-cyan-500 transition-colors shadow-inner text-sm leading-relaxed"></textarea>
@@ -8579,6 +8600,8 @@ const Handlers = {
         const budget = budgetEl ? budgetEl.value : '';
         const timelineEl = document.getElementById('contact-timeline');
         const timeline = timelineEl ? timelineEl.value : '';
+        const methodEl = document.getElementById('contact-method');
+        const method = methodEl ? methodEl.options[methodEl.selectedIndex].text : '微信';
         const desc = document.getElementById('contact-desc').value;
 
         const btn = document.getElementById('contact-submit-btn');
@@ -8612,6 +8635,8 @@ const Handlers = {
                 form_desc: `[${metaParts.join(' | ')}] ${desc}`
                 form_ref: refNo,
                 form_desc: `[${type}] ${desc}`
+                form_contact_method: method,
+                form_desc: `[${type} · 首选联系：${method}] ${desc}`
             };
 
             let timeoutId;

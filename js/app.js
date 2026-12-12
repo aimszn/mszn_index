@@ -1833,6 +1833,8 @@ const Handlers = {
         const budget = budgetEl ? budgetEl.value : '';
         const timelineEl = document.getElementById('contact-timeline');
         const timeline = timelineEl ? timelineEl.value : '';
+        const methodEl = document.getElementById('contact-method');
+        const method = methodEl ? methodEl.options[methodEl.selectedIndex].text : '微信';
         const desc = document.getElementById('contact-desc').value;
 
         const btn = document.getElementById('contact-submit-btn');
@@ -1866,6 +1868,8 @@ const Handlers = {
                 form_desc: `[${metaParts.join(' | ')}] ${desc}`
                 form_ref: refNo,
                 form_desc: `[${type}] ${desc}`
+                form_contact_method: method,
+                form_desc: `[${type} · 首选联系：${method}] ${desc}`
             };
 
             let timeoutId;
