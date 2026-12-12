@@ -319,3 +319,9 @@
         </div>
     </div>
 </footer>
+
+<!-- 回到顶部按钮：固定左下角，避免与右下角悬浮客服冲突；滚动超过 600px 后由 JS 加 .is-visible 显示 -->
+<button type="button" id="back-to-top" data-action="back-to-top" aria-label="回到顶部" title="回到顶部"
+    class="back-to-top fixed bottom-6 left-6 sm:bottom-8 sm:left-8 z-40 w-11 h-11 rounded-full bg-slate-900/80 border border-cyan-500/40 text-cyan-300 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex items-center justify-center hover:bg-cyan-500/20 hover:border-cyan-400/60 active:scale-95 focus:outline-none focus:ring-2 focus:ring-cyan-500/50">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"></path></svg>
+</button>
