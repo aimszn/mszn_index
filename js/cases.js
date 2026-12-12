@@ -1027,6 +1027,20 @@ let currentArsenal = 'seo';
 
     // Filter logic
     const arsenalFilterBtns = document.querySelectorAll('.arsenal-filter-btn');
+
+    // 筛选按钮显示各分类武器数量（与博客分类篇数、案例行业数量呈现一致）
+    const arsenalCounts = { all: Object.keys(arsenalData).length };
+    Object.values(arsenalData).forEach(data => {
+        arsenalCounts[data.category] = (arsenalCounts[data.category] || 0) + 1;
+    });
+    arsenalFilterBtns.forEach(btn => {
+        if (btn.querySelector('.arsenal-count')) return;
+        const count = document.createElement('span');
+        count.className = 'arsenal-count opacity-60 font-mono';
+        count.textContent = `(${arsenalCounts[btn.getAttribute('data-filter')] || 0})`;
+        btn.appendChild(count);
+    });
+
     arsenalFilterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             // Update active state
