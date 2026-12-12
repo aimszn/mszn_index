@@ -886,6 +886,50 @@ const Handlers = {
             setTimeout(function () { btn.innerHTML = original; btn.disabled = false; }, 2000);
         }
     },
+    exportDashboardCsv: function () {
+        if (typeof DASHBOARD_DATA === 'undefined') return;
+        const data = DASHBOARD_DATA[currentDashboardCat] || DASHBOARD_DATA.all;
+        if (!data || !data.rev || !data.alloc || !data.stats) return;
+        const catNames = { all: '全域视角', local: '门店/私域', creator: '自媒体/IP', workedu: '职场/学习', enterprise: '企业架构' };
+        const esc = function (v) {
+            const s = String(v == null ? '' : v);
+            return (/[",\n]/.test(s)) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        };
+        const lines = [];
+        lines.push(esc('麻升智能运营大盘') + ',' + esc(catNames[currentDashboardCat] || currentDashboardCat));
+        lines.push(esc('累计处理业务并发') + ',' + esc(data.stats.concur));
+        lines.push(esc('多模态算力峰值') + ',' + esc(data.stats.peak));
+        lines.push('');
+        lines.push(esc('各圈层客户累计节省工时 (h)'));
+        lines.push([esc('月份')].concat(data.rev.datasets.map(function (d) { return esc(d.label); })).join(','));
+        data.rev.labels.forEach(function (label, i) {
+            lines.push([esc(label)].concat(data.rev.datasets.map(function (d) { return esc(d.data[i]); })).join(','));
+        });
+        lines.push('');
+        lines.push(esc('底层引擎业务调用场景分布'));
+        lines.push(esc('场景') + ',' + esc('占比 (%)'));
+        data.alloc.labels.forEach(function (label, i) {
+            lines.push(esc(label) + ',' + esc(data.alloc.data[i]));
+        });
+        const csv = '\uFEFF' + lines.join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const now = new Date();
+        const dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        a.href = url;
+        a.download = 'mszn-dashboard-' + currentDashboardCat + '-' + dateStr + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        const btn = document.getElementById('dash-export-csv-btn');
+        if (btn) {
+            const oldHtml = btn.innerHTML;
+            btn.innerHTML = '✓ 已导出 CSV';
+            setTimeout(function () { btn.innerHTML = oldHtml; }, 2000);
+        }
+    },
     toggleMobileMenu: function (show) { const drawer = document.getElementById('mobile-drawer'); if (drawer) drawer.classList.toggle('-translate-x-full', !show); },
     toggleAllFaq: function () {
         const items = document.querySelectorAll('#faq-list details');
@@ -2126,6 +2170,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'export-chart') { e.preventDefault(); Handlers.exportChart(target.getAttribute('data-chart'), target); }
     else if (action === 'toggle-dashboard-view') { e.preventDefault(); Handlers.toggleDashboardView(target.getAttribute('data-mode')); }
+    else if (action === 'export-dashboard-csv') { e.preventDefault(); Handlers.exportDashboardCsv(); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'open-qrcode') { e.preventDefault(); Handlers.openQRCode(target.getAttribute('data-platform')); }
