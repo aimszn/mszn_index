@@ -566,11 +566,15 @@ const Renderers = {
         const filterContainer = document.getElementById('blog-filters');
         if (!filterContainer || !SITE_CONFIG_DATA.blogs) return;
         const categories = ['全部', ...new Set(SITE_CONFIG_DATA.blogs.map(b => b.category))];
+        const counts = { '全部': SITE_CONFIG_DATA.blogs.length };
+        SITE_CONFIG_DATA.blogs.forEach(b => { counts[b.category] = (counts[b.category] || 0) + 1; });
         filterContainer.innerHTML = categories.map(cat => `
             <button data-action="filter-blog" data-cat="${cat}" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${cat === '全部' ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}">${cat}</button>
         `).join('') + `
             <button data-action="filter-blog" data-cat="收藏" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm">★ 我的收藏</button>
         `;
+            <button data-action="filter-blog" data-cat="${cat}" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${cat === '全部' ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}">${cat} <span class="opacity-60 font-mono">(${counts[cat] || 0})</span></button>
+        `).join('');
     },
     renderBlogPosts: function (category, query) {
         const grid = document.getElementById('blog-grid');
