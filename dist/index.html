@@ -6356,6 +6356,10 @@ details > summary::-webkit-details-marker {
             </div>
 
             <div class="mt-10 pt-6 border-t border-slate-800">
+                <button type="button" id="gallery-modal-bookmark" data-action="toggle-gallery-bookmark" data-id=""
+                    class="w-full mb-3 py-3.5 rounded-2xl bg-slate-800 border border-slate-700 text-slate-300 font-bold text-sm hover:border-pink-500/50 hover:text-pink-300 transition-colors flex justify-center items-center gap-2 focus:outline-none">
+                    <span>♡ 收藏这幅作品</span>
+                </button>
                 <button type="button" data-action="scroll-contact"
                     class="w-full py-4 rounded-2xl bg-slate-800 text-white font-bold text-sm hover:bg-pink-600 transition-colors flex justify-center items-center gap-2 focus:outline-none">
                     <span>获取同款定制方案</span>
@@ -6793,6 +6797,29 @@ function clearResourcesSearch() {
 }
 let currentGalleryCat = '全部';
 let currentGalleryKeyword = '';
+let currentGalleryCat = '全部';
+let galleryBookmarksOnly = false;
+const GALLERY_BOOKMARKS_KEY = 'mszn_gallery_bookmarks';
+
+function getGalleryBookmarks() {
+    try {
+        const raw = localStorage.getItem(GALLERY_BOOKMARKS_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+}
+
+function isGalleryBookmarked(id) {
+    return getGalleryBookmarks().indexOf(id) !== -1;
+}
+
+function setGalleryBookmarked(id, bookmarked) {
+    let list = getGalleryBookmarks();
+    if (bookmarked && list.indexOf(id) === -1) list.push(id);
+    if (!bookmarked && list.indexOf(id) !== -1) list = list.filter(x => x !== id);
+    try { localStorage.setItem(GALLERY_BOOKMARKS_KEY, JSON.stringify(list)); } catch (e) {}
+    return list;
+}
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -7030,6 +7057,39 @@ const Renderers = {
         if (clearBtn) {
             clearBtn.classList.toggle('hidden', !currentGalleryKeyword);
             clearBtn.classList.toggle('flex', !!currentGalleryKeyword);
+        if (filterCategory) currentGalleryCat = filterCategory;
+        const cat = currentGalleryCat;
+        const grid = document.getElementById('gallery-grid');
+        if (!grid || !SITE_CONFIG_DATA.gallery) return;
+        let filteredItems = cat === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(item => item.category === cat);
+        const bookmarks = getGalleryBookmarks();
+        if (galleryBookmarksOnly) filteredItems = filteredItems.filter(item => bookmarks.indexOf(item.id) !== -1);
+        if (filteredItems.length === 0) {
+            grid.innerHTML = `
+                <div class="col-span-full text-center py-16 px-6 rounded-3xl border border-dashed border-slate-700 bg-slate-900/40">
+                    <div class="text-3xl mb-3">♡</div>
+                    <p class="text-sm font-bold text-white mb-1">暂无收藏作品</p>
+                    <p class="text-xs text-slate-400">点击作品卡片右上角的 ♡，把喜欢的作品收藏到这里</p>
+                </div>
+            `;
+        } else {
+            grid.innerHTML = filteredItems.map(item => {
+                const colClass = item.colSpan === 2 ? 'col-span-2' : 'col-span-1';
+                const rowClass = item.rowSpan === 2 ? 'row-span-2' : 'row-span-1';
+                const heightClass = item.rowSpan === 2 ? 'h-[250px] sm:h-[330px]' : 'h-[120px] sm:h-[160px]';
+                const bookmarked = bookmarks.indexOf(item.id) !== -1;
+                return `
+                    <button data-action="open-gallery" data-id="${item.id}" class="gallery-item relative rounded-2xl sm:rounded-3xl overflow-hidden group cursor-pointer ${colClass} ${rowClass} ${heightClass} border border-slate-800/50 hover:border-pink-500/50 transition-all duration-500 hover:shadow-[0_10px_40px_rgba(236,72,153,0.15)] text-left focus:outline-none w-full" aria-label="查看 ${item.title}">
+                        <span role="button" tabindex="0" title="${bookmarked ? '取消收藏' : '收藏这幅作品'}" aria-label="${bookmarked ? '取消收藏 ' : '收藏 '}${item.title}" data-action="toggle-gallery-bookmark" data-id="${item.id}" class="absolute top-3 right-3 z-30 w-9 h-9 rounded-full flex items-center justify-center text-base backdrop-blur-md transition-all duration-300 ${bookmarked ? 'bg-pink-600/90 text-white border border-pink-400/60 shadow-[0_0_15px_rgba(236,72,153,0.5)]' : 'bg-slate-950/70 text-white/80 border border-white/20 hover:text-pink-300 hover:border-pink-500/50'}">${bookmarked ? '♥' : '♡'}</span>
+                        <div class="absolute inset-0 bg-slate-900/30 group-hover:bg-transparent transition-colors duration-500 z-10"></div>
+                        <div class="absolute bottom-0 w-full p-4 sm:p-5 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent z-20 flex justify-between items-end opacity-90 group-hover:opacity-100 transition-opacity">
+                            <span class="text-[10px] sm:text-xs bg-pink-600 text-white px-3 py-1.5 rounded-lg font-bold tracking-widest uppercase shadow-lg">${item.title}</span>
+                            <span class="text-[9px] text-white/70 font-mono hidden sm:block bg-slate-900/80 px-2 py-1 rounded backdrop-blur">${item.engine}</span>
+                        </div>
+                        <img src="${item.image}" loading="lazy" decoding="async" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700 ease-out" alt="${item.title}">
+                    </button>
+                `;
+            }).join('');
         }
         const filterContainer = document.getElementById('gallery-filters');
         if (filterContainer) {
@@ -7038,7 +7098,11 @@ const Renderers = {
                 <button data-action="filter-gallery" data-cat="${c}" class="filter-btn px-5 sm:px-7 py-2 sm:py-2.5 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none ${c === cat ? 'border-pink-500/50 text-pink-300 bg-pink-950/50 shadow-[0_0_15px_rgba(236,72,153,0.3)]' : 'border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white'}">
                     ${c}
                 </button>
-            `).join('');
+            `).join('') + `
+                <button data-action="toggle-gallery-bookmarks-only" class="filter-btn px-5 sm:px-7 py-2 sm:py-2.5 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none ${galleryBookmarksOnly ? 'border-pink-500/50 text-pink-300 bg-pink-950/50 shadow-[0_0_15px_rgba(236,72,153,0.3)]' : 'border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white'}">
+                    ★ 只看收藏 (${bookmarks.length})
+                </button>
+            `;
         }
     },
     renderDemands: (filterType) => {
@@ -8080,6 +8144,8 @@ const Handlers = {
         const promptEl = document.getElementById('gallery-modal-prompt'); if (promptEl) promptEl.innerText = item.prompt;
         const paramsEl = document.getElementById('gallery-modal-params'); if (paramsEl) paramsEl.innerText = item.params;
         Handlers.updateGalleryNav();
+        const bmBtn = document.getElementById('gallery-modal-bookmark');
+        if (bmBtn) { bmBtn.setAttribute('data-id', String(item.id)); Handlers.syncGalleryModalBookmark(); }
         const modalEl = document.getElementById('gallery-modal'); if (modalEl) { modalEl.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
     },
     closeGallery: function () { const m = document.getElementById('gallery-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } currentGalleryId = null; },
@@ -8158,6 +8224,20 @@ const Handlers = {
         } else {
             fallbackCopy();
         }
+    syncGalleryModalBookmark: function () {
+        const bmBtn = document.getElementById('gallery-modal-bookmark');
+        if (!bmBtn) return;
+        const id = parseInt(bmBtn.getAttribute('data-id'), 10);
+        if (!id) return;
+        const bookmarked = isGalleryBookmarked(id);
+        bmBtn.innerHTML = bookmarked ? '<span>♥ 已收藏，点击取消</span>' : '<span>♡ 收藏这幅作品</span>';
+        bmBtn.className = `w-full mb-3 py-3.5 rounded-2xl border font-bold text-sm transition-colors flex justify-center items-center gap-2 focus:outline-none ${bookmarked ? 'bg-pink-950/50 border-pink-500/50 text-pink-300' : 'bg-slate-800 border-slate-700 text-slate-300 hover:border-pink-500/50 hover:text-pink-300'}`;
+    },
+    toggleGalleryBookmark: function (id) {
+        if (!id) return;
+        setGalleryBookmarked(id, !isGalleryBookmarked(id));
+        Renderers.renderGallery();
+        Handlers.syncGalleryModalBookmark();
     },
     openQRCode: function (platform) {
         if (!SITE_CONFIG_DATA.media || !SITE_CONFIG_DATA.media.social) return;
@@ -9130,6 +9210,8 @@ document.addEventListener('click', function (e) {
     else if (action === 'filter-demand') { e.preventDefault(); Renderers.renderDemands(target.getAttribute('data-type')); }
     else if (action === 'filter-resources') { e.preventDefault(); Renderers.renderResources(target.getAttribute('data-type')); }
     else if (action === 'clear-gallery-search') { e.preventDefault(); const s = document.getElementById('gallery-search'); if (s) s.value = ''; currentGalleryKeyword = ''; Renderers.renderGallery(); }
+    else if (action === 'toggle-gallery-bookmark') { e.preventDefault(); Handlers.toggleGalleryBookmark(parseInt(target.getAttribute('data-id'))); }
+    else if (action === 'toggle-gallery-bookmarks-only') { e.preventDefault(); galleryBookmarksOnly = !galleryBookmarksOnly; Renderers.renderGallery(); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'clear-blog-search') { e.preventDefault(); Handlers.clearBlogSearch(); }
     else if (action === 'clear-demand-search') { e.preventDefault(); Handlers.clearDemandSearch(); }
