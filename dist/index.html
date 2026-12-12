@@ -4647,6 +4647,7 @@ details > summary::-webkit-details-marker {
                     </div>
                     <p id="resources-search-count" class="text-center text-xs text-slate-500 mt-3 font-mono"></p>
                 </div>
+                <div id="resources-sort" class="flex flex-wrap items-center gap-2 mb-6"></div>
                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="resources-grid"></div>
             </div>
 
@@ -6930,6 +6931,7 @@ const BlogReadStore = {
     }
 };
 let currentBlogReadTime = '全部时长';
+let currentResourcesSort = 'default';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -7075,6 +7077,15 @@ const Renderers = {
             return;
         }
         grid.innerHTML = filtered.map((res, idx) => `
+    renderResources: (sortKey) => {
+        const grid = document.getElementById('resources-grid');
+        if (!grid || !SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.resources) return;
+        currentResourcesSort = sortKey || currentResourcesSort;
+        const parseDownloads = (v) => parseInt(String(v).replace(/,/g, ''), 10) || 0;
+        const items = [...SITE_CONFIG_DATA.content.resources];
+        if (currentResourcesSort === 'downloads-desc') items.sort((a, b) => parseDownloads(b.downloads) - parseDownloads(a.downloads));
+        else if (currentResourcesSort === 'downloads-asc') items.sort((a, b) => parseDownloads(a.downloads) - parseDownloads(b.downloads));
+        grid.innerHTML = items.map((res, idx) => `
             <div class="bg-slate-900/40 border border-slate-700/80 p-6 sm:p-8 rounded-3xl hover:border-${res.color}-500/50 hover:bg-slate-900/80 transition-all duration-300 group shadow-lg flex flex-col justify-between hover:-translate-y-1">
                 <div>
                     <div class="flex justify-between items-start mb-5">
@@ -7101,6 +7112,16 @@ const Renderers = {
             filterContainer.innerHTML = types.map(t => `
                 <button data-action="filter-resources" data-type="${t}" class="filter-btn px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none ${t === type ? 'border-amber-500/50 text-amber-300 bg-amber-950/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]' : 'border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white'}">
                     ${t}
+        const sortContainer = document.getElementById('resources-sort');
+        if (sortContainer) {
+            const sortOptions = [
+                { key: 'default', label: '默认排序' },
+                { key: 'downloads-desc', label: '获取量最高 ↓' },
+                { key: 'downloads-asc', label: '获取量最低 ↑' }
+            ];
+            sortContainer.innerHTML = '<span class="text-[10px] text-slate-500 font-mono uppercase tracking-widest mr-1">排序</span>' + sortOptions.map(opt => `
+                <button data-action="sort-resources" data-sort="${opt.key}" class="px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border text-xs font-bold transition-all duration-300 focus:outline-none ${opt.key === currentResourcesSort ? 'border-amber-500/50 text-amber-300 bg-amber-950/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]' : 'border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white'}">
+                    ${opt.label}
                 </button>
             `).join('');
         }
@@ -9640,6 +9661,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'toggle-blog-unread') { e.preventDefault(); blogUnreadOnly = !blogUnreadOnly; Renderers.renderBlogFilters(); Renderers.renderBlogPosts(currentBlogCat); }
     else if (action === 'filter-blog-readtime') { e.preventDefault(); Renderers.renderBlogPosts(null, target.getAttribute('data-range')); }
     else if (action === 'reset-blog-filters') { e.preventDefault(); Renderers.renderBlogPosts('全部', '全部时长'); }
+    else if (action === 'sort-resources') { e.preventDefault(); Renderers.renderResources(target.getAttribute('data-sort')); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'export-chart') { e.preventDefault(); Handlers.exportChart(target.getAttribute('data-chart'), target); }
     else if (action === 'toggle-dashboard-view') { e.preventDefault(); Handlers.toggleDashboardView(target.getAttribute('data-mode')); }
