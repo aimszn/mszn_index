@@ -458,6 +458,13 @@
                                 <button type="button" onclick="document.getElementById('contact').scrollIntoView({behavior: 'smooth'})" class="w-full py-3.5 bg-white text-slate-950 font-bold rounded-xl transition-all shadow-[0_0_20px_rgba(255,255,255,0.15)] flex items-center justify-center gap-2 text-xs sm:text-sm hover:bg-slate-100 hover:scale-[1.02]">
                                     🤝 向主理人同步报告并开始合作
                                 </button>
+                                <button type="button" id="radar-copy-btn" onclick="copyRadarReport()" class="w-full py-3 rounded-xl border border-cyan-500/50 text-cyan-300 bg-cyan-950/40 font-bold text-xs sm:text-sm hover:bg-cyan-900/50 transition-all focus:outline-none">
+                                    📋 复制诊断报告
+                                </button>
+                                <p class="text-center text-[10px] text-slate-500">复制后可粘贴到微信 / 邮件，发给团队或麻升智能进一步咨询。</p>
+                                <!-- 体检结果分享链接：复制带四组答案的链接，打开即还原答案并自动跑一次诊断 -->
+                                <button id="radar-share-btn" type="button" class="w-full py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 text-sm font-medium hover:bg-cyan-500/20 transition-colors flex items-center justify-center gap-2"><span>🔗</span><span data-copy-label>复制体检结果链接</span></button>
+                                <p class="text-center text-xs text-slate-500">把链接发给同事或客户，对方打开即可看到同一组体检答案与诊断结果</p>
                                 <button type="button" onclick="resetAIRadar()" class="w-full text-center text-slate-500 hover:text-slate-400 text-xs transition-colors py-1 focus:outline-none">
                                     重置诊断选项
                                 </button>
@@ -527,6 +534,14 @@
                     </div>
                 </div>
             </div>
+            <!-- 诊断历史：本地保存最近 5 次，点击恢复当时的选项并重新出结果 -->
+            <div id="radar-history" class="mt-10 hidden">
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-sm font-bold text-slate-300">诊断历史 <span class="text-slate-500 font-normal">（点击一条恢复当时的选项，仅保存在本机浏览器）</span></h4>
+                    <button id="radar-history-clear" type="button" class="text-xs text-slate-500 hover:text-slate-300 transition-colors">清空历史</button>
+                </div>
+                <ul id="radar-history-list" class="space-y-2"></ul>
+            </div>
         </div>
 
         <!-- ======================= 沉浸式 ROI 计算器 ======================= -->
@@ -543,6 +558,15 @@
                 <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center relative z-10">
                     <!-- 左侧：输入控制区 -->
                     <div class="space-y-8">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-slate-400 text-sm font-medium">快捷场景：</span>
+                            <div id="roi-presets" class="flex flex-wrap gap-2">
+                                <button type="button" data-action="roi-preset" data-team="3" data-hours="2" data-salary="6000" class="roi-preset-btn px-4 py-2 rounded-full border border-slate-700 text-slate-400 text-xs font-bold transition-all duration-300 hover:bg-slate-800 hover:text-white focus:outline-none">小微团队</button>
+                                <button type="button" data-action="roi-preset" data-team="10" data-hours="3" data-salary="10000" class="roi-preset-btn px-4 py-2 rounded-full border border-slate-700 text-slate-400 text-xs font-bold transition-all duration-300 hover:bg-slate-800 hover:text-white focus:outline-none">成长团队</button>
+                                <button type="button" data-action="roi-preset" data-team="30" data-hours="4" data-salary="15000" class="roi-preset-btn px-4 py-2 rounded-full border border-slate-700 text-slate-400 text-xs font-bold transition-all duration-300 hover:bg-slate-800 hover:text-white focus:outline-none">中大型团队</button>
+                            </div>
+                        </div>
+
                         <div>
                             <div class="flex justify-between items-center mb-4">
                                 <label for="roi-team-size" class="text-slate-300 font-medium">业务团队人数</label>
@@ -594,8 +618,23 @@
                                 </div>
                             </div>
                         </div>
+                        <button id="roi-copy-btn" type="button" class="mt-8 w-full sm:w-auto px-6 py-3 rounded-full border border-cyan-500/50 text-cyan-300 bg-cyan-950/50 hover:bg-cyan-900/60 text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest">复制测算结果</button>
+                        <p class="mt-3 text-xs text-slate-500">复制后可粘贴到微信 / 邮件，发给团队或麻升智能进一步咨询。</p>
+                        <button id="roi-save-btn" type="button" class="mt-8 w-full py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 text-sm font-medium hover:bg-cyan-500/20 transition-colors">保存本次测算</button>
+                        <p id="roi-save-tip" class="mt-2 text-center text-xs text-slate-500 hidden">已保存到测算历史</p>
                     </div>
                 </div>
+                <!-- 测算分享链接：复制带三组滑块参数的链接，打开即还原本次测算 -->
+                <button id="roi-share-btn" type="button" class="mt-8 w-full py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 text-sm font-medium hover:bg-cyan-500/20 transition-colors"><span data-copy-label>复制测算链接</span></button>
+                <p class="mt-2 text-center text-xs text-slate-500">把链接发给客户，对方打开即可看到同一组测算参数与结果</p>
+            </div>
+            <!-- 测算历史：本地保存最近 5 次，点击恢复对应参数 -->
+            <div id="roi-history" class="mt-6 hidden">
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-sm font-medium text-slate-300">测算历史 <span class="text-slate-500 font-normal">（点击一条恢复参数，仅保存在本机浏览器）</span></h4>
+                    <button id="roi-history-clear" type="button" class="text-xs text-slate-500 hover:text-slate-300 transition-colors">清空历史</button>
+                </div>
+                <ul id="roi-history-list" class="space-y-2"></ul>
             </div>
         </div>
 
@@ -623,7 +662,14 @@
             <div class="max-w-7xl mx-auto px-4 text-center relative z-10">
                 <h2 class="text-3xl sm:text-4xl font-bold mb-20 text-white tracking-tight reveal-on-scroll">他们已经完成了
                     AI 提效进化</h2>
-                <div id="testimonials-grid" class="grid md:grid-cols-3 gap-8"></div>
+                <div id="testimonials-carousel" class="relative max-w-3xl mx-auto" aria-roledescription="carousel" aria-label="客户证言轮播">
+                    <div id="testimonials-viewport" aria-live="polite"></div>
+                    <div class="flex items-center justify-center gap-4 mt-8">
+                        <button data-action="testimonial-prev" aria-label="上一条证言" class="w-10 h-10 rounded-full border border-slate-700 bg-slate-900/80 text-slate-300 hover:text-white hover:border-cyan-500/50 flex items-center justify-center text-xl transition-colors focus:outline-none">‹</button>
+                        <div id="testimonials-dots" class="flex items-center gap-2.5" role="tablist" aria-label="选择证言"></div>
+                        <button data-action="testimonial-next" aria-label="下一条证言" class="w-10 h-10 rounded-full border border-slate-700 bg-slate-900/80 text-slate-300 hover:text-white hover:border-cyan-500/50 flex items-center justify-center text-xl transition-colors focus:outline-none">›</button>
+                    </div>
+                </div>
             </div>
         </div>
     </section>

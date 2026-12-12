@@ -3,15 +3,19 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>一人公司：麻升智能工作室 | 自动化与数字人文</title>
 
     <meta name="description" content="麻升智能工作室：提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风）。">
+    <link rel="canonical" href="https://msznsi.com/">
     <meta property="og:title" content="一人公司：麻升智能工作室 | 自动化与数字人文">
     <meta property="og:description" content="左脑构建自动化提效齿轮，右脑创作视听数字艺术。提供创始人级别的端到端交付。">
+    <meta property="og:url" content="https://msznsi.com/">
+    <meta property="og:image" content="https://msznsi.com/assets/images/aimszn_studio_logo.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="麻升智能工作室 | 自动化与数字人文">
     <meta name="twitter:description" content="左脑构建自动化提效齿轮，右脑创作视听数字艺术。提供创始人级别的端到端交付。">
+    <meta name="twitter:image" content="https://msznsi.com/assets/images/aimszn_studio_logo.png">
 
     <!-- SEO JSON-LD -->
     <script type="application/ld+json">
@@ -19,9 +23,9 @@
       "@context": "https://schema.org",
       "@type": "ProfessionalService",
       "name": "麻升智能工作室",
-      "image": "assets/images/aimszn_studio_logo.png",
+      "image": "https://msznsi.com/assets/images/aimszn_studio_logo.png",
       "description": "提供基于 OpenClaw 与 n8n 的企业级 AI 智能体工作流定制与数字人文资产创作",
-      "url": "https://aimszn.studio"
+      "url": "https://msznsi.com"
     }
     </script>
 
@@ -116,10 +120,10 @@
     <script>
         window.addEventListener('error', function(e) {
             if (e.message && e.message.includes('ResizeObserver')) return;
-            alert("JS Error: " + e.message + " at " + e.filename + ":" + e.lineno);
+            console.error("JS Error: " + e.message + " at " + e.filename + ":" + e.lineno);
         });
         window.addEventListener('unhandledrejection', function(e) {
-            alert("Promise Error: " + (e.reason ? e.reason.message || e.reason : 'Unknown'));
+            console.error("Promise Error: " + (e.reason ? e.reason.message || e.reason : 'Unknown'));
         });
     </script>
 
@@ -153,7 +157,7 @@
     <script src="js/components/workspace-poet.js"></script>
     <script src="js/components/workspace-local-promo.js"></script>
     <script src="js/components/workspace-blog-rag.js"></script>
-    <script src="js/cases.js?v=9"></script>
+    <script src="js/cases.js?v=10"></script>
 
 </body>
 

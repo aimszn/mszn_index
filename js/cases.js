@@ -57,6 +57,81 @@ function generateDynamicFallback(title, fallbackDesc) {
 }
 
 // ============================================
+// 交付案例收藏：localStorage 持久化，键为案例标题（与 CASE_DETAILS_DATA 同键）
+// ============================================
+const CASE_BOOKMARKS_KEY = 'mszn_case_bookmarks';
+let caseBookmarksMemory = [];
+function loadCaseBookmarks() {
+    try {
+        const raw = localStorage.getItem(CASE_BOOKMARKS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter(t => typeof t === 'string') : [];
+    } catch (e) {
+        return caseBookmarksMemory;
+    }
+}
+function saveCaseBookmarks(list) {
+    caseBookmarksMemory = list;
+    try { localStorage.setItem(CASE_BOOKMARKS_KEY, JSON.stringify(list)); } catch (e) { /* 隐私模式等不可用时仅内存保存 */ }
+}
+let caseBookmarks = loadCaseBookmarks();
+let currentCaseFilter = 'all';
+function getCaseTitle(card) {
+    const h = card.querySelector('h3');
+    return h ? h.innerText.trim() : '';
+}
+function isCaseBookmarked(title) {
+    return !!title && caseBookmarks.includes(title);
+}
+const CASE_BOOKMARK_BTN_BASE = 'case-bookmark-btn absolute top-4 right-4 z-20 w-9 h-9 rounded-full flex items-center justify-center text-lg border backdrop-blur-sm transition-all hover:scale-110 ';
+function syncCaseBookmarkUI() {
+    document.querySelectorAll('#case-grid .case-card').forEach(card => {
+        const btn = card.querySelector('.case-bookmark-btn');
+        if (!btn) return;
+        const marked = isCaseBookmarked(getCaseTitle(card));
+        btn.textContent = marked ? '★' : '☆';
+        btn.setAttribute('aria-pressed', String(marked));
+        btn.setAttribute('aria-label', marked ? '取消收藏该案例' : '收藏该案例');
+        btn.className = CASE_BOOKMARK_BTN_BASE + (marked
+            ? 'text-amber-400 border-amber-400/50 bg-amber-500/20 shadow-[0_0_15px_rgba(245,158,11,0.3)]'
+            : 'text-white/70 border-white/20 bg-slate-900/50');
+    });
+    syncCaseModalBookmarkBtn();
+}
+function syncCaseModalBookmarkBtn() {
+    const btn = document.getElementById('cm-bookmark-btn');
+    if (!btn) return;
+    const titleEl = document.getElementById('cm-title');
+    const title = titleEl ? titleEl.innerText.trim() : '';
+    const marked = isCaseBookmarked(title);
+    btn.textContent = marked ? '★ 已收藏' : '☆ 收藏';
+    btn.setAttribute('aria-pressed', String(marked));
+    btn.className = 'px-3 py-2 rounded-full text-sm font-bold border transition-colors ' + (marked
+        ? 'border-amber-400/50 bg-amber-500/20 text-amber-400'
+        : 'border-slate-700 bg-slate-800/50 text-slate-400 hover:text-white hover:border-amber-400/50');
+}
+function toggleCaseBookmark(title) {
+    if (!title) return false;
+    const i = caseBookmarks.indexOf(title);
+    const added = i === -1;
+    if (added) caseBookmarks.push(title); else caseBookmarks.splice(i, 1);
+    saveCaseBookmarks(caseBookmarks);
+    syncCaseBookmarkUI();
+    return added;
+}
+function toggleCurrentCaseBookmark() {
+    const titleEl = document.getElementById('cm-title');
+    if (!titleEl) return;
+    toggleCaseBookmark(titleEl.innerText.trim());
+}
+function updateCaseBookmarksEmpty() {
+    const empty = document.getElementById('case-bookmarks-empty');
+    if (!empty) return;
+    empty.classList.toggle('hidden', !(currentCaseFilter === 'bookmarks' && caseBookmarks.length === 0));
+}
+
+// ============================================
 // 麻升智能工作室 - 案例与解决方案
 // 案例过滤、方案切换、仪表盘图表、详情数据
 // ============================================
@@ -64,15 +139,92 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (window.loadPartials) {
         await window.loadPartials();
     }
+
+    // ROI 计算器需等 partials 注入后初始化：此前直挂 DOMContentLoaded 时
+    // 滑块元素尚不存在，initROICalculator 会直接 return，计算器不生效
+    // 滑块元素尚不存在，initROICalculator 会直接 return，计算器恒为 0
+    initROICalculator();
     
     // 初始化 AI 自动化体检雷达的事件监听器
     if (typeof initRadarListeners === 'function') {
         initRadarListeners();
     }
 
-    // 交付案例过滤逻辑
+    // 交付案例过滤 + 关键词搜索逻辑
     const filterBtns = document.querySelectorAll('#case-filters .filter-btn');
     const caseCards = document.querySelectorAll('#case-grid .case-card');
+    const caseSearchInput = document.getElementById('case-search');
+    const caseSearchClear = document.getElementById('case-search-clear');
+    const caseSearchMeta = document.getElementById('case-search-meta');
+    const caseEmpty = document.getElementById('case-empty');
+    const caseEmptyHint = document.getElementById('case-empty-hint');
+    const caseEmptyClear = document.getElementById('case-empty-clear');
+    let currentCaseFilter = 'all';
+    let currentCaseFilterLabel = '全域案例';
+    let currentCaseQuery = '';
+
+    function applyCaseFilter() {
+        const q = currentCaseQuery.trim().toLowerCase();
+        let visibleCount = 0;
+        caseCards.forEach(card => {
+            if (card.filterTimeout) clearTimeout(card.filterTimeout);
+            const matchCategory = currentCaseFilter === 'all' || card.getAttribute('data-category') === currentCaseFilter;
+            const matchQuery = !q || card.textContent.toLowerCase().includes(q);
+            if (matchCategory && matchQuery) {
+                visibleCount++;
+                card.style.display = 'block';
+                void card.offsetWidth; // Force reflow
+                card.style.opacity = '1';
+            } else {
+                card.style.opacity = '0';
+                card.filterTimeout = setTimeout(() => card.style.display = 'none', 300);
+            }
+        });
+        if (caseSearchMeta) {
+            if (q || currentCaseFilter !== 'all') {
+                caseSearchMeta.classList.remove('hidden');
+                caseSearchMeta.innerText = `找到 ${visibleCount} 个案例` + (q ? ` · 关键词「${currentCaseQuery.trim()}」` : '') + (currentCaseFilter !== 'all' ? ` · 分类「${currentCaseFilterLabel}」` : '');
+            } else {
+                caseSearchMeta.classList.add('hidden');
+            }
+        }
+        if (caseEmpty) caseEmpty.classList.toggle('hidden', visibleCount > 0);
+        if (caseEmptyHint) caseEmptyHint.innerText = q ? `换个关键词试试，或清除搜索查看全部 ${caseCards.length} 个案例。` : `「${currentCaseFilterLabel}」分类下暂无案例。`;
+        if (caseSearchClear) caseSearchClear.classList.toggle('hidden', !q);
+    }
+
+    function clearCaseSearch() {
+        currentCaseQuery = '';
+        if (caseSearchInput) caseSearchInput.value = '';
+        applyCaseFilter();
+        if (caseSearchInput) caseSearchInput.focus();
+    }
+
+    function setCaseCardVisible(card, visible) {
+        if (card.filterTimeout) clearTimeout(card.filterTimeout);
+        if (visible) {
+            card.style.display = 'block';
+            void card.offsetWidth; // Force reflow
+            card.style.opacity = '1';
+        } else {
+            card.style.opacity = '0';
+            card.filterTimeout = setTimeout(() => card.style.display = 'none', 300);
+        }
+    }
+
+    // 筛选按钮显示各行业案例数量（与博客分类篇数呈现一致）
+    const caseCounts = { all: caseCards.length };
+    caseCards.forEach(card => {
+        const cat = card.getAttribute('data-category');
+        caseCounts[cat] = (caseCounts[cat] || 0) + 1;
+    });
+    filterBtns.forEach(btn => {
+        if (btn.querySelector('.case-count')) return;
+        const count = document.createElement('span');
+        count.className = 'case-count opacity-60 font-mono';
+        count.textContent = `(${caseCounts[btn.getAttribute('data-filter')] || 0})`;
+        btn.appendChild(count);
+    });
 
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -84,21 +236,72 @@ document.addEventListener('DOMContentLoaded', async () => {
             btn.classList.remove('border-slate-700', 'bg-slate-800', 'text-slate-400');
             btn.classList.add('border-purple-500/50', 'bg-purple-500/20', 'text-white');
 
-            // 过滤卡片
-            const filter = btn.getAttribute('data-filter');
-            caseCards.forEach(card => {
-                if(card.filterTimeout) clearTimeout(card.filterTimeout);
-                if(filter === 'all' || card.getAttribute('data-category') === filter) {
-                    card.style.display = 'block';
-                    void card.offsetWidth; // Force reflow
-                    card.style.opacity = '1';
-                } else {
-                    card.style.opacity = '0';
-                    card.filterTimeout = setTimeout(() => card.style.display = 'none', 300);
-                }
-            });
+            // 过滤卡片（与关键词搜索联动）
+            currentCaseFilter = btn.getAttribute('data-filter');
+            currentCaseFilterLabel = btn.innerText.trim();
+            applyCaseFilter();
         });
     });
+
+    if (caseSearchInput) {
+        caseSearchInput.addEventListener('input', () => {
+            currentCaseQuery = caseSearchInput.value;
+            applyCaseFilter();
+        });
+    }
+    if (caseSearchClear) caseSearchClear.addEventListener('click', clearCaseSearch);
+    if (caseEmptyClear) caseEmptyClear.addEventListener('click', clearCaseSearch);
+    // 交付案例排序逻辑：按卡片标注的交付周期（"周期: N周"）排序，与行业筛选联动
+    // （筛选只切换显隐，排序只调整 DOM 顺序，两者互不干扰）
+    const sortBtns = document.querySelectorAll('#case-sort .sort-btn');
+    const caseGrid = document.getElementById('case-grid');
+    const parseWeeks = (card) => {
+        const m = (card.textContent || '').match(/周期:\s*(\d+)\s*周/);
+        return m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
+    };
+    if (sortBtns.length && caseGrid) {
+        // 记录初始 DOM 顺序，供"默认顺序"恢复
+        caseCards.forEach((card, i) => { card.dataset.origIndex = i; });
+        sortBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // 样式切换（与筛选按钮同款紫色激活态）
+                sortBtns.forEach(b => {
+                    b.classList.remove('border-purple-500/50', 'bg-purple-500/20', 'text-white');
+                    b.classList.add('border-slate-700', 'bg-slate-800', 'text-slate-400');
+                });
+                btn.classList.remove('border-slate-700', 'bg-slate-800', 'text-slate-400');
+                btn.classList.add('border-purple-500/50', 'bg-purple-500/20', 'text-white');
+
+                const sort = btn.getAttribute('data-sort');
+                const sorted = Array.from(caseCards);
+                if (sort === 'asc') sorted.sort((a, b) => parseWeeks(a) - parseWeeks(b) || a.dataset.origIndex - b.dataset.origIndex);
+                else if (sort === 'desc') sorted.sort((a, b) => parseWeeks(b) - parseWeeks(a) || a.dataset.origIndex - b.dataset.origIndex);
+                else sorted.sort((a, b) => a.dataset.origIndex - b.dataset.origIndex);
+                sorted.forEach(card => caseGrid.appendChild(card));
+            });
+        });
+    }
+    // 交付案例收藏按钮：每张卡片右上角一个，运行时生成，避免 36 处重复 HTML
+    // 注意：创建时就要带上 case-bookmark-btn 类，syncCaseBookmarkUI 靠这个类找到按钮
+    caseCards.forEach(card => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = CASE_BOOKMARK_BTN_BASE + 'text-white/70 border-white/20 bg-slate-900/50';
+        btn.textContent = '☆';
+        btn.setAttribute('aria-pressed', 'false');
+        btn.setAttribute('aria-label', '收藏该案例');
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation(); // 不触发卡片的 openCaseModal
+            const added = toggleCaseBookmark(getCaseTitle(card));
+            // 收藏视图下取消收藏：卡片淡出移出列表
+            if (!added && currentCaseFilter === 'bookmarks') {
+                setCaseCardVisible(card, false);
+                updateCaseBookmarksEmpty();
+            }
+        });
+        card.appendChild(btn);
+    });
+    syncCaseBookmarkUI();
     // 行业方案逻辑
     const generateNode = (text, color, icon = '') => `
         <div class="relative group z-10">
@@ -369,6 +572,57 @@ document.addEventListener('DOMContentLoaded', async () => {
             hydrateSolution(tab.getAttribute('data-sol'));
         });
     });
+
+    // 一键复制当前行业方案简报
+    const copySolBriefBtn = document.getElementById('copy-solution-brief-btn');
+    function fallbackCopyText(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try { document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
+        document.body.removeChild(textarea);
+    }
+    function copySolutionBrief() {
+        const data = solutionsData[currentSolKey || 'ecommerce'];
+        if (!data) return;
+        const emps = solRoiEmp ? parseInt(solRoiEmp.value) : data.defaultEmp;
+        const sal = solRoiSal ? parseInt(solRoiSal.value) : data.defaultSal;
+        const savings = solRoiResult ? solRoiResult.textContent.trim() : '';
+        const lines = [
+            '【麻升智能 · 行业解决方案】',
+            `方案：${data.title}`,
+            `简介：${data.desc}`,
+            '',
+            '传统痛点：',
+            ...data.pains.map(p => `- ${p}`),
+            '',
+            '麻升解法：',
+            ...data.solutions.map(s => `- ${s}`),
+            '',
+            `场景化 ROI 测算（${emps} 人 × ¥${formatCurrency(sal)}/月，提效 ${Math.round(data.roiMultiplier * 100)}%）：预估每年节省 ${savings}`,
+            '',
+            '—— 麻升智能工作室 msznsi.com'
+        ];
+        const text = lines.join('\n');
+        const done = () => {
+            if (!copySolBriefBtn) return;
+            const orig = copySolBriefBtn.innerText;
+            copySolBriefBtn.innerText = '已复制 ✓';
+            setTimeout(() => { copySolBriefBtn.innerText = orig; }, 2000);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done).catch(() => { fallbackCopyText(text); done(); });
+        } else {
+            fallbackCopyText(text);
+            done();
+        }
+    }
+    if (copySolBriefBtn) {
+        copySolBriefBtn.addEventListener('click', copySolutionBrief);
+    }
     
     // Initial Hydration
     hydrateSolution('ecommerce');
@@ -658,12 +912,35 @@ let currentArsenal = 'seo';
     const sandboxModalContent = document.getElementById('sandbox-modal-content');
 
     // 1. Render Grid dynamically
-    function renderArsenalGrid(filterCategory = 'all') {
+    let currentArsenalCategory = 'all';
+    let currentArsenalKeyword = '';
+    function renderArsenalGrid() {
         if(!gridContainer) return;
-        
+
+        const keyword = currentArsenalKeyword.trim().toLowerCase();
         const filteredData = Object.entries(arsenalData).filter(([key, data]) => {
-            return filterCategory === 'all' || data.category === filterCategory;
+            if (currentArsenalCategory !== 'all' && data.category !== currentArsenalCategory) return false;
+            if (!keyword) return true;
+            const haystack = `${data.title} ${data.desc} ${data.tag} ${data.endpoint}`.toLowerCase();
+            return haystack.includes(keyword);
         });
+
+        const countEl = document.getElementById('arsenal-search-count');
+        if (countEl) {
+            countEl.textContent = keyword
+                ? `找到 ${filteredData.length} 件武器（共 ${Object.keys(arsenalData).length} 件）`
+                : `共 ${Object.keys(arsenalData).length} 件武器`;
+        }
+
+        if (filteredData.length === 0) {
+            gridContainer.innerHTML = `
+            <div class="col-span-full text-center py-16">
+                <div class="text-5xl mb-4">🔍</div>
+                <p class="text-lg font-bold text-white mb-2">未找到匹配的武器</p>
+                <p class="text-sm text-slate-400">换个关键词试试，或<button type="button" data-action="arsenal-clear-search" class="text-pink-400 hover:text-pink-300 font-bold underline underline-offset-2">清空搜索</button>查看全部武器。</p>
+            </div>`;
+            return;
+        }
 
         gridContainer.innerHTML = filteredData.map(([key, data]) => `
             <div class="arsenal-card relative group cursor-pointer h-full transition-all duration-500 transform" onclick="openSandbox('${key}')" style="opacity: 0; transform: translateY(20px);">
@@ -737,6 +1014,20 @@ let currentArsenal = 'seo';
 
     // Filter logic
     const arsenalFilterBtns = document.querySelectorAll('.arsenal-filter-btn');
+
+    // 筛选按钮显示各分类武器数量（与博客分类篇数、案例行业数量呈现一致）
+    const arsenalCounts = { all: Object.keys(arsenalData).length };
+    Object.values(arsenalData).forEach(data => {
+        arsenalCounts[data.category] = (arsenalCounts[data.category] || 0) + 1;
+    });
+    arsenalFilterBtns.forEach(btn => {
+        if (btn.querySelector('.arsenal-count')) return;
+        const count = document.createElement('span');
+        count.className = 'arsenal-count opacity-60 font-mono';
+        count.textContent = `(${arsenalCounts[btn.getAttribute('data-filter')] || 0})`;
+        btn.appendChild(count);
+    });
+
     arsenalFilterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             // Update active state
@@ -748,9 +1039,43 @@ let currentArsenal = 'seo';
             btn.classList.add('border-pink-500/50', 'bg-pink-500/20', 'text-white', 'shadow-[0_0_15px_rgba(236,72,153,0.3)]');
             
             // Render
-            renderArsenalGrid(btn.getAttribute('data-filter'));
+            currentArsenalCategory = btn.getAttribute('data-filter');
+            renderArsenalGrid();
         });
     });
+
+    // Keyword search: filters by title / desc / tag / endpoint, combined with category filter
+    const arsenalSearchInput = document.getElementById('arsenal-search');
+    const arsenalSearchClear = document.getElementById('arsenal-search-clear');
+    if (arsenalSearchInput) {
+        arsenalSearchInput.addEventListener('input', () => {
+            currentArsenalKeyword = arsenalSearchInput.value;
+            if (arsenalSearchClear) arsenalSearchClear.classList.toggle('hidden', !arsenalSearchInput.value);
+            renderArsenalGrid();
+        });
+    }
+    if (arsenalSearchClear) {
+        arsenalSearchClear.addEventListener('click', () => {
+            currentArsenalKeyword = '';
+            if (arsenalSearchInput) arsenalSearchInput.value = '';
+            arsenalSearchClear.classList.add('hidden');
+            renderArsenalGrid();
+            if (arsenalSearchInput) arsenalSearchInput.focus();
+        });
+    }
+
+    // Empty-state "清空搜索" link (delegated, as the button is re-rendered)
+    if (gridContainer) {
+        gridContainer.addEventListener('click', (e) => {
+            if (e.target.closest('[data-action="arsenal-clear-search"]')) {
+                currentArsenalKeyword = '';
+                if (arsenalSearchInput) arsenalSearchInput.value = '';
+                if (arsenalSearchClear) arsenalSearchClear.classList.add('hidden');
+                renderArsenalGrid();
+                if (arsenalSearchInput) arsenalSearchInput.focus();
+            }
+        });
+    }
 
     // 2. Global handlers for Modal
     window.openSandbox = function(key) {
@@ -1558,12 +1883,15 @@ function openCaseModal(cardElement) {
         const cmCodeContent = document.getElementById('cm-code-content');
 
         if(cmTitle) cmTitle.innerText = title;
+        syncCaseModalBookmarkBtn();
         if(cmBefore) cmBefore.innerText = details.before;
         if(cmAfter) cmAfter.innerText = details.after;
         if(cmRoi) cmRoi.innerText = roi;
         if(cmTags) cmTags.innerHTML = tagsHTML;
         if(cmCodeTitle) cmCodeTitle.innerText = details.codeTitle;
         if(cmCodeContent) cmCodeContent.innerText = details.code;
+        const copyCodeBtn = document.querySelector('[data-action="copy-case-code"]');
+        if (copyCodeBtn) copyCodeBtn.innerText = '复制代码';
 
         const cmBlueprintContainer = document.getElementById('cm-blueprint-container');
         if(cmBlueprintContainer && details.blueprint) {
@@ -1604,10 +1932,17 @@ function openCaseModal(cardElement) {
         if (latencyBeforeEl) latencyBeforeEl.innerText = metrics.latencyBefore;
         if (latencyAfterEl) latencyAfterEl.innerText = metrics.latencyAfter;
 
+        // 同行业相关案例推荐（点击切换）
+        renderRelatedCases(title, category);
+
         // Reset console log trigger state
         currentCaseTitleForLogs = '';
         const logsContainer = document.getElementById('cm-console-logs');
         if (logsContainer) logsContainer.innerText = '';
+
+        // 案例可分享链接：把当前案例标题写进地址栏 hash，复制即可分享
+        currentCaseTitle = title;
+        setCaseHash(title);
 
         // Reset to first tab
         switchCaseTab('topology');
@@ -1640,9 +1975,66 @@ function openCaseModal(cardElement) {
     }
 }
 
+// 案例详情抽屉：渲染同行业相关案例（排除当前案例，最多 3 个，点击切换）
+function renderRelatedCases(currentTitle, category) {
+    const container = document.getElementById('cm-related');
+    if (!container) return;
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const cards = Array.from(document.querySelectorAll('#case-grid .case-card'))
+        .filter(card => card.getAttribute('data-category') === category)
+        .filter(card => {
+            const h = card.querySelector('h3');
+            return h && h.innerText.trim() !== String(currentTitle).trim();
+        })
+        .slice(0, 3);
+    if (cards.length === 0) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        return;
+    }
+    container.classList.remove('hidden');
+    container.innerHTML = `
+        <h4 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+            <span class="w-1 h-4 bg-purple-500 rounded-full inline-block"></span>同行业相关案例
+        </h4>
+        <div class="space-y-3">
+            ${cards.map(card => {
+                const t = card.querySelector('h3');
+                const d = card.querySelector('p');
+                const roi = card.querySelector('.flex.items-center.justify-between span:last-child');
+                return `
+                <div data-related-title="${esc(t ? t.innerText.trim() : '')}" class="group flex items-start justify-between gap-4 p-4 rounded-xl bg-slate-800/40 border border-slate-700/50 hover:border-purple-500/50 cursor-pointer transition-all hover:-translate-y-0.5">
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-white group-hover:text-purple-400 transition-colors truncate">${esc(t ? t.innerText.trim() : '')}</p>
+                        <p class="text-xs text-slate-400 mt-1 line-clamp-1">${esc(d ? d.innerText.trim() : '')}</p>
+                    </div>
+                    ${roi ? `<span class="shrink-0 text-[11px] font-mono font-bold text-purple-400 bg-purple-950/50 px-2 py-1 rounded whitespace-nowrap">${esc(roi.innerText.trim())}</span>` : ''}
+                </div>`;
+            }).join('')}
+        </div>`;
+    // 点击推荐行：切换到该案例抽屉，并回到顶部
+    container.onclick = (e) => {
+        const row = e.target.closest('[data-related-title]');
+        if (!row) return;
+        const title = row.getAttribute('data-related-title');
+        const card = Array.from(document.querySelectorAll('#case-grid .case-card')).find(c => {
+            const h = c.querySelector('h3');
+            return h && h.innerText.trim() === title;
+        });
+        if (!card) return;
+        openCaseModal(card);
+        const body = document.querySelector('#case-modal-content .overflow-y-auto');
+        if (body) body.scrollTop = 0;
+    };
+}
+
 function closeCaseModal() {
     const modal = document.getElementById('case-modal');
     const content = document.getElementById('case-modal-content');
+
+    // 关闭弹窗时清除案例分享链接 hash
+    currentCaseTitle = '';
+    clearCaseHash();
 
     modal.classList.remove('opacity-100');
     modal.classList.add('opacity-0');
@@ -1655,6 +2047,94 @@ function closeCaseModal() {
         document.body.style.overflow = '';
     }, 300);
 }
+
+// ---- 案例可分享链接：地址栏 #case=<案例标题> ----
+// 打开案例抽屉时写 hash，关闭时清除；带 hash 打开本站会直接定位到对应案例。
+let currentCaseTitle = '';
+
+function setCaseHash(title) {
+    try {
+        if (title) history.replaceState(null, '', '#case=' + encodeURIComponent(title));
+    } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+}
+
+function clearCaseHash() {
+    try {
+        if (location.hash.indexOf('#case=') === 0) {
+            history.replaceState(null, '', location.pathname + location.search);
+        }
+    } catch (e) { /* ignore */ }
+}
+
+function getCaseTitleFromHash() {
+    if (location.hash.indexOf('#case=') !== 0) return '';
+    try { return decodeURIComponent(location.hash.slice(6)); } catch (e) { return ''; }
+}
+
+function findCaseCardByTitle(title) {
+    const cards = document.querySelectorAll('.case-card');
+    for (let i = 0; i < cards.length; i++) {
+        const h = cards[i].querySelector('h3');
+        if (h && h.innerText.trim() === title) return cards[i];
+    }
+    return null;
+}
+
+function openCaseFromHash() {
+    const title = getCaseTitleFromHash();
+    if (!title || title === currentCaseTitle) return;
+    // 案例卡片由 partials 异步注入，轮询等待其出现（最多约 6 秒）
+    let attempts = 0;
+    const timer = setInterval(() => {
+        attempts++;
+        const card = findCaseCardByTitle(title);
+        if (card) {
+            clearInterval(timer);
+            if (typeof Handlers !== 'undefined' && Handlers.switchView) Handlers.switchView('cases');
+            openCaseModal(card);
+        } else if (attempts >= 24) {
+            clearInterval(timer); // 无效链接：静默放弃，不报错
+        }
+    }, 250);
+}
+
+// 复制当前案例的分享链接（地址栏 URL 已含 #case= 标题）
+function copyCaseLink(btn) {
+    const url = location.href;
+    const labelEl = btn ? btn.querySelector('[data-copy-label]') : null;
+    const showFeedback = (msg) => {
+        if (!labelEl) return;
+        const original = labelEl.innerText;
+        labelEl.innerText = msg;
+        btn.disabled = true;
+        setTimeout(() => { labelEl.innerText = original; btn.disabled = false; }, 2000);
+    };
+    const done = () => showFeedback('已复制 ✓');
+    const failed = () => showFeedback('复制失败');
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url).then(done, () => {
+            copyTextFallback(url) ? done() : failed();
+        });
+    } else {
+        copyTextFallback(url) ? done() : failed();
+    }
+}
+
+function copyTextFallback(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
+    document.body.removeChild(textarea);
+    return ok;
+}
+
+document.addEventListener('DOMContentLoaded', openCaseFromHash);
+window.addEventListener('hashchange', openCaseFromHash);
 
 function submitCaseLead(e) {
     e.preventDefault();
@@ -2005,7 +2485,8 @@ function startAIRadar() {
 
         // Draw Chart
         window.radarHasRun = true;
-        updateRadarChart();
+        // 图表依赖 Chart.js CDN：离线时 drawRadarChart 会抛错，finally 保证诊断记录仍被保存
+        try { updateRadarChart(); } finally { saveRadarHistory(); }
     }
 
     printNextLine();
@@ -2070,6 +2551,181 @@ function resetAIRadar() {
 
     const toolsList = document.getElementById('radar-tools-list');
     if (toolsList) toolsList.innerHTML = '';
+
+    // 从分享链接打开后点「重置诊断选项」，清掉地址栏的 #radar=，避免刷新后又自动重跑
+    if (location.hash.indexOf('#radar=') === 0) {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+    }
+}
+
+// 复制文本：优先用 Clipboard API，失败时回退到 textarea + execCommand
+async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* 回退到兼容方案 */ }
+    }
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+    } catch (e) {
+        return false;
+    }
+}
+
+// 一键复制 AI 雷达体检报告：把当前诊断结果拼成一段可粘贴文本
+async function copyRadarReport() {
+    const btn = document.getElementById('radar-copy-btn');
+    const textOf = (id) => { const el = document.getElementById(id); return el ? el.innerText.trim() : ''; };
+    const tools = Array.from(document.querySelectorAll('#radar-tools-list span')).map(el => el.innerText.trim()).filter(Boolean);
+
+    const lines = [
+        '【麻升智能 · AI 自动化体检报告】',
+        `AI 自动化渗透率预估：${textOf('radar-score-text') || '-'}`,
+        `SOP 标准化：${textOf('score-sop') || '-'}`,
+        `场景适配度：${textOf('score-scene') || '-'}`,
+        `数字底座：${textOf('score-system') || '-'}`,
+        `ROI 可行性：${textOf('score-roi') || '-'}`,
+        `每月节约工时：${textOf('radar-roi-hours') || '-'}`,
+        `预估提效系数：${textOf('radar-roi-factor') || '-'}`,
+        `实施交付周期：${textOf('radar-roi-timeline') || '-'}`,
+        `优先切入场景：${textOf('radar-scenario-text') || '-'}`,
+        `实施路径建议：${textOf('radar-advice-text') || '-'}`,
+    ];
+    if (tools.length) lines.push(`推荐工具集成节点：${tools.join('、')}`);
+    lines.push('—— 麻升智能 msznsi.com');
+
+    const done = await copyTextToClipboard(lines.join('\n'));
+    if (btn) {
+        const originalLabel = '📋 复制诊断报告';
+        btn.innerText = done ? '✓ 已复制到剪贴板' : '复制失败，请手动选择复制';
+        setTimeout(() => { btn.innerText = originalLabel; }, 2000);
+    }
+}
+
+// ======================= AI 雷达诊断历史（localStorage，最近 5 条） =======================
+const RADAR_HISTORY_KEY = 'mszn_radar_history';
+const RADAR_HISTORY_MAX = 5;
+
+function loadRadarHistory() {
+    try {
+        const raw = localStorage.getItem(RADAR_HISTORY_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+}
+
+function storeRadarHistory(arr) {
+    try { localStorage.setItem(RADAR_HISTORY_KEY, JSON.stringify(arr)); } catch (e) { /* 存储不可用时静默跳过 */ }
+}
+
+// 诊断完成时自动保存一条记录；与最新一条选项相同则不重复保存
+function saveRadarHistory() {
+    const answers = {
+        q1: document.querySelector('input[name="radar-q1"]:checked')?.value || 'high',
+        q2: document.querySelector('input[name="radar-q2"]:checked')?.value || 'data',
+        q3: document.querySelector('input[name="radar-q3"]:checked')?.value || 'saas',
+        q4: document.querySelector('input[name="radar-q4"]:checked')?.value || 'high'
+    };
+    const textOf = (id) => { const el = document.getElementById(id); return el ? el.innerText.trim() : ''; };
+    const record = {
+        ts: Date.now(),
+        ...answers,
+        score: textOf('radar-score-text'),
+        scenario: textOf('radar-scenario-text'),
+        hours: textOf('radar-roi-hours'),
+        factor: textOf('radar-roi-factor'),
+        timeline: textOf('radar-roi-timeline')
+    };
+    const items = loadRadarHistory();
+    const prev = items[0];
+    if (prev && prev.q1 === record.q1 && prev.q2 === record.q2 && prev.q3 === record.q3 && prev.q4 === record.q4) return;
+    items.unshift(record);
+    storeRadarHistory(items.slice(0, RADAR_HISTORY_MAX));
+    renderRadarHistory();
+}
+
+function renderRadarHistory() {
+    const box = document.getElementById('radar-history');
+    const list = document.getElementById('radar-history-list');
+    if (!box || !list) return;
+    const items = loadRadarHistory();
+    if (!items.length) {
+        box.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+    }
+    box.classList.remove('hidden');
+    list.innerHTML = items.map((it, i) => {
+        const time = new Date(it.ts).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const scenario = (it.scenario || '').replace(/^【|】$/g, '');
+        return `<li class="flex items-center gap-3 rounded-xl border border-slate-700/50 bg-slate-900/60 px-4 py-3">
+            <button type="button" data-restore="${i}" class="flex-1 min-w-0 text-left hover:opacity-80 transition-opacity">
+                <span class="block truncate text-sm text-slate-200">渗透率 <span class="text-cyan-400 font-mono font-bold">${it.score || '-'}</span> · ${scenario || '未记录场景'}</span>
+                <span class="block text-xs text-slate-500 mt-0.5">月省 ${it.hours || '-'} · 提效 ${it.factor || '-'} · 交付 ${it.timeline || '-'} · ${time}</span>
+            </button>
+            <button type="button" data-delete="${i}" aria-label="删除这条记录" class="shrink-0 w-7 h-7 rounded-lg text-slate-500 hover:text-white hover:bg-slate-700/60 transition-colors">×</button>
+        </li>`;
+    }).join('');
+}
+
+// 点击历史条目：恢复当时的四个选项并重新出结果
+function restoreRadarHistory(item) {
+    if (!item) return;
+    ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+        const input = document.querySelector(`input[name="radar-${q}"][value="${item[q]}"]`);
+        if (input) input.checked = true;
+    });
+    const chartWrapper = document.getElementById('radar-chart-wrapper');
+    const resultDetails = document.getElementById('radar-result-details');
+    const scannerWrapper = document.getElementById('radar-scanner-wrapper');
+    const terminalWrapper = document.getElementById('radar-terminal-wrapper');
+    const scannerInfo = document.getElementById('radar-scanner-info');
+    const idleDetails = document.getElementById('radar-idle-details');
+    if (chartWrapper) chartWrapper.classList.remove('hidden');
+    if (resultDetails) resultDetails.classList.remove('hidden');
+    if (scannerWrapper) scannerWrapper.classList.add('hidden');
+    if (terminalWrapper) terminalWrapper.classList.add('hidden');
+    if (scannerInfo) scannerInfo.classList.add('hidden');
+    if (idleDetails) idleDetails.classList.add('hidden');
+    window.radarHasRun = true;
+    updateRadarChart();
+    const section = document.getElementById('ai-radar-section');
+    if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function initRadarHistory() {
+    renderRadarHistory();
+    const clearBtn = document.getElementById('radar-history-clear');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            storeRadarHistory([]);
+            renderRadarHistory();
+        });
+    }
+    const list = document.getElementById('radar-history-list');
+    if (list) {
+        list.addEventListener('click', (e) => {
+            const delBtn = e.target.closest('[data-delete]');
+            if (delBtn) {
+                const items = loadRadarHistory();
+                items.splice(parseInt(delBtn.getAttribute('data-delete'), 10), 1);
+                storeRadarHistory(items);
+                renderRadarHistory();
+                return;
+            }
+            const restoreBtn = e.target.closest('[data-restore]');
+            if (restoreBtn) {
+                restoreRadarHistory(loadRadarHistory()[parseInt(restoreBtn.getAttribute('data-restore'), 10)]);
+            }
+        });
+    }
 }
 
 function initRadarListeners() {
@@ -2081,8 +2737,101 @@ function initRadarListeners() {
             }
         });
     });
+
+    // ---- 体检结果分享链接：#radar=<q1>,<q2>,<q3>,<q4> ----
+    // 点「复制体检结果链接」把当前四组答案写进地址栏 hash 并复制整条 URL；
+    // 打开带该 hash 的链接时还原答案并自动跑一次诊断（非法值静默忽略）。
+    const RADAR_ANSWERS = {
+        q1: ['high', 'med', 'low'],
+        q2: ['data', 'service', 'content'],
+        q3: ['saas', 'excel', 'chat'],
+        q4: ['high', 'med', 'low']
+    };
+    const RADAR_KEYS = ['q1', 'q2', 'q3', 'q4'];
+
+    function readRadarHash() {
+        if (location.hash.indexOf('#radar=') !== 0) return null;
+        const parts = location.hash.slice(7).split(',');
+        if (parts.length !== 4) return null;
+        const answers = {};
+        for (let i = 0; i < 4; i++) {
+            if (RADAR_ANSWERS[RADAR_KEYS[i]].indexOf(parts[i]) === -1) return null;
+            answers[RADAR_KEYS[i]] = parts[i];
+        }
+        return answers;
+    }
+
+    function currentRadarAnswers() {
+        const answers = {};
+        RADAR_KEYS.forEach(q => {
+            answers[q] = document.querySelector('input[name="radar-' + q + '"]:checked')?.value || RADAR_ANSWERS[q][0];
+        });
+        return answers;
+    }
+
+    function applyRadarHash(scroll) {
+        const answers = readRadarHash();
+        if (!answers) return false;
+        RADAR_KEYS.forEach(q => {
+            const input = document.querySelector('input[name="radar-' + q + '"][value="' + answers[q] + '"]');
+            if (input) input.checked = true;
+        });
+        if (scroll) {
+            const section = document.getElementById('ai-radar-section');
+            if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        startAIRadar();
+        return true;
+    }
+
+    function copyTextFallback(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
+        document.body.removeChild(textarea);
+        return ok;
+    }
+
+    const radarShareBtn = document.getElementById('radar-share-btn');
+    if (radarShareBtn) {
+        radarShareBtn.addEventListener('click', () => {
+            const a = currentRadarAnswers();
+            const hash = '#radar=' + a.q1 + ',' + a.q2 + ',' + a.q3 + ',' + a.q4;
+            try { history.replaceState(null, '', hash); } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+            const url = location.href;
+            const labelEl = radarShareBtn.querySelector('[data-copy-label]');
+            const showFeedback = (msg) => {
+                if (!labelEl) return;
+                const original = labelEl.innerText;
+                labelEl.innerText = msg;
+                radarShareBtn.disabled = true;
+                setTimeout(() => { labelEl.innerText = original; radarShareBtn.disabled = false; }, 2000);
+            };
+            const done = () => showFeedback('已复制 ✓');
+            const failed = () => showFeedback('复制失败');
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url).then(done, () => {
+                    copyTextFallback(url) ? done() : failed();
+                });
+            } else {
+                copyTextFallback(url) ? done() : failed();
+            }
+        });
+    }
+
+    // 带 #radar= 链接打开时还原答案并自动跑一次诊断
+    applyRadarHash(true);
+    window.addEventListener('hashchange', () => applyRadarHash(true));
+
     // Start recent reports live feed scrolling
     startLiveFeedSimulation();
+    // Render radar diagnosis history from localStorage
+    initRadarHistory();
 }
 
 
@@ -2091,23 +2840,131 @@ function initROICalculator() {
     const teamSizeInput = document.getElementById('roi-team-size');
     const dailyHoursInput = document.getElementById('roi-daily-hours');
     const avgSalaryInput = document.getElementById('roi-avg-salary');
-    
+
     const teamSizeVal = document.getElementById('roi-team-size-val');
     const dailyHoursVal = document.getElementById('roi-daily-hours-val');
     const avgSalaryVal = document.getElementById('roi-avg-salary-val');
-    
+
     const outMonthlySaved = document.getElementById('roi-monthly-saved');
     const outAnnualSaved = document.getElementById('roi-annual-saved');
     const outHoursFreed = document.getElementById('roi-hours-freed');
-    
+
     if (!teamSizeInput || !dailyHoursInput || !avgSalaryInput) return;
 
     const formatCurrency = (num) => new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 }).format(num);
+
+    const presetBtns = document.querySelectorAll('#roi-presets .roi-preset-btn');
+    const presetActiveClasses = ['border-cyan-500/50', 'text-cyan-300', 'bg-cyan-950/50'];
+    const presetInactiveClasses = ['border-slate-700', 'text-slate-400'];
+    function clearPresetActive() {
+        presetBtns.forEach(b => {
+            b.classList.remove(...presetActiveClasses);
+            b.classList.add(...presetInactiveClasses);
+        });
+    }
+    // ---- 测算历史（localStorage，最近 5 条） ----
+    const HISTORY_KEY = 'mszn_roi_history';
+    const HISTORY_MAX = 5;
+    const historyBox = document.getElementById('roi-history');
+    const historyList = document.getElementById('roi-history-list');
+    const saveBtn = document.getElementById('roi-save-btn');
+    const saveTip = document.getElementById('roi-save-tip');
+    const clearBtn = document.getElementById('roi-history-clear');
+    let lastResult = null;
+
+    function loadHistory() {
+        try {
+            const raw = localStorage.getItem(HISTORY_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+    }
+
+    function storeHistory(arr) {
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); } catch (e) { /* 存储不可用时静默跳过 */ }
+    }
+
+    function renderHistory() {
+        if (!historyBox || !historyList) return;
+        const items = loadHistory();
+        if (!items.length) {
+            historyBox.classList.add('hidden');
+            historyList.innerHTML = '';
+            return;
+        }
+        historyBox.classList.remove('hidden');
+        historyList.innerHTML = items.map((it, i) => {
+            const time = new Date(it.ts).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+            return `<li class="flex items-center gap-3 rounded-xl border border-slate-700/50 bg-slate-900/60 px-4 py-3">
+                <button type="button" data-restore="${i}" class="flex-1 min-w-0 text-left hover:opacity-80 transition-opacity">
+                    <span class="block truncate text-sm text-slate-200">${it.teamSize} 人 · ${it.dailyHours} 小时/天 · 月薪 ¥${formatCurrency(it.avgSalary)}</span>
+                    <span class="block text-xs text-slate-500 mt-0.5">每月节省 <span class="text-cyan-400 font-mono font-bold">¥${formatCurrency(it.monthly)}</span> · 每年 ¥${formatCurrency(it.annual)} · ${time}</span>
+                </button>
+                <button type="button" data-delete="${i}" aria-label="删除这条记录" class="shrink-0 w-7 h-7 rounded-lg text-slate-500 hover:text-white hover:bg-slate-700/60 transition-colors">×</button>
+            </li>`;
+        }).join('');
+    }
+
+    function flashSavedTip() {
+        if (!saveTip) return;
+        saveTip.classList.remove('hidden');
+        setTimeout(() => saveTip.classList.add('hidden'), 2000);
+    }
+
+    if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+            if (!lastResult) return;
+            const items = loadHistory();
+            const prev = items[0];
+            // 与最新一条参数相同则不重复保存
+            if (prev && prev.teamSize === lastResult.teamSize && prev.dailyHours === lastResult.dailyHours && prev.avgSalary === lastResult.avgSalary) {
+                flashSavedTip();
+                return;
+            }
+            items.unshift({ ...lastResult, ts: Date.now() });
+            storeHistory(items.slice(0, HISTORY_MAX));
+            renderHistory();
+            flashSavedTip();
+        });
+    }
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            storeHistory([]);
+            renderHistory();
+        });
+    }
+
+    if (historyList) {
+        historyList.addEventListener('click', (e) => {
+            const delBtn = e.target.closest('[data-delete]');
+            if (delBtn) {
+                const items = loadHistory();
+                items.splice(parseInt(delBtn.getAttribute('data-delete'), 10), 1);
+                storeHistory(items);
+                renderHistory();
+                return;
+            }
+            const restoreBtn = e.target.closest('[data-restore]');
+            if (restoreBtn) {
+                const item = loadHistory()[parseInt(restoreBtn.getAttribute('data-restore'), 10)];
+                if (!item) return;
+                teamSizeInput.value = item.teamSize;
+                dailyHoursInput.value = item.dailyHours;
+                avgSalaryInput.value = item.avgSalary;
+                updateCalculator();
+            }
+        });
+    }
 
     function updateCalculator() {
         const teamSize = parseInt(teamSizeInput.value);
         const dailyHours = parseFloat(dailyHoursInput.value);
         const avgSalary = parseInt(avgSalaryInput.value);
+
+        // 手动拖动滑块后，当前数值不再对应任一预设，取消预设高亮
+        // （预设点击时先派发 input 再由调用方重新点亮，故此处先清后亮）
+        clearPresetActive();
 
         // 更新显示值
         teamSizeVal.innerText = `${teamSize} 人`;
@@ -2118,21 +2975,23 @@ function initROICalculator() {
         const automationRate = 0.8;
         const workingDaysPerMonth = 22;
         const standardHoursPerDay = 8;
-        
+
         // 释放时间：人数 * 每天耗时 * 22天 * 80%
         const hoursFreedMonthly = teamSize * dailyHours * workingDaysPerMonth * automationRate;
-        
+
         // 每月节省：(人数 * (每天耗时 / 8小时标准) * 员工月薪) * 80%
         const monthlyCostSaved = teamSize * (dailyHours / standardHoursPerDay) * avgSalary * automationRate;
-        
+
         // 每年节省
         const annualCostSaved = monthlyCostSaved * 12;
+
+        lastResult = { teamSize, dailyHours, avgSalary, monthly: monthlyCostSaved, annual: annualCostSaved, hours: hoursFreedMonthly };
 
         // 动画更新 DOM (使用平滑计数或直接更新)
         outMonthlySaved.innerText = formatCurrency(monthlyCostSaved);
         outAnnualSaved.innerText = formatCurrency(annualCostSaved);
         outHoursFreed.innerText = formatCurrency(hoursFreedMonthly);
-        
+
         // 触发一个极简的颜色闪烁特效
         outMonthlySaved.classList.add('scale-105', 'opacity-80');
         setTimeout(() => outMonthlySaved.classList.remove('scale-105', 'opacity-80'), 150);
@@ -2142,10 +3001,143 @@ function initROICalculator() {
     teamSizeInput.addEventListener('input', updateCalculator);
     dailyHoursInput.addEventListener('input', updateCalculator);
     avgSalaryInput.addEventListener('input', updateCalculator);
+
+    // 一键复制测算结果：把当前输入与测算输出拼成一段可粘贴文本
+    const copyBtn = document.getElementById('roi-copy-btn');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+            const text = [
+                '【麻升智能 · 自动化回报率测算】',
+                `业务团队人数：${teamSizeInput.value} 人`,
+                `单人每日重复劳动耗时：${dailyHoursInput.value} 小时`,
+                `员工平均月薪：${formatCurrency(parseInt(avgSalaryInput.value))} 元`,
+                `每月预计直接节省成本：¥${outMonthlySaved.innerText}`,
+                `每月释放创作/战略时间：${outHoursFreed.innerText} 小时`,
+                `每年累计节约开支：¥${outAnnualSaved.innerText}`,
+                '（按接管 80% 重复性劳动、每月 22 个工作日估算）',
+                'msznsi.com'
+            ].join('\n');
+            const done = await copyTextToClipboard(text);
+            const originalLabel = '复制测算结果';
+            copyBtn.innerText = done ? '✓ 已复制到剪贴板' : '复制失败，请手动选择复制';
+            setTimeout(() => { copyBtn.innerText = originalLabel; }, 2000);
+        });
+    }
+
+    renderHistory();
+
+    // 快捷场景：一键填入三组滑块值并触发重算
+    presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            teamSizeInput.value = btn.getAttribute('data-team');
+            dailyHoursInput.value = btn.getAttribute('data-hours');
+            avgSalaryInput.value = btn.getAttribute('data-salary');
+            // 派发 input 触发 updateCalculator（其内部会先清掉预设高亮）
+            teamSizeInput.dispatchEvent(new Event('input', { bubbles: true }));
+            dailyHoursInput.dispatchEvent(new Event('input', { bubbles: true }));
+            avgSalaryInput.dispatchEvent(new Event('input', { bubbles: true }));
+            btn.classList.remove(...presetInactiveClasses);
+            btn.classList.add(...presetActiveClasses);
+        });
+    });
     
+    // ---- 测算分享链接：#roi=<人数>,<小时>,<月薪> ----
+    // 点「复制测算链接」把当前三组滑块值写进地址栏 hash 并复制整条 URL；
+    // 打开带该 hash 的链接时还原参数并定位到计算器（非法值按滑块范围钳制，非法 hash 静默忽略）。
+    const shareBtn = document.getElementById('roi-share-btn');
+    const clampNum = (v, min, max) => Math.min(max, Math.max(min, v));
+
+    function readRoiHash() {
+        if (location.hash.indexOf('#roi=') !== 0) return null;
+        const parts = location.hash.slice(5).split(',');
+        if (parts.length !== 3) return null;
+        const team = parseInt(parts[0], 10);
+        const hours = parseFloat(parts[1]);
+        const salary = parseInt(parts[2], 10);
+        if ([team, hours, salary].some(v => Number.isNaN(v))) return null;
+        return {
+            team: clampNum(team, parseInt(teamSizeInput.min, 10), parseInt(teamSizeInput.max, 10)),
+            hours: clampNum(hours, parseFloat(dailyHoursInput.min), parseFloat(dailyHoursInput.max)),
+            salary: clampNum(salary, parseInt(avgSalaryInput.min, 10), parseInt(avgSalaryInput.max, 10))
+        };
+    }
+
+    function applyRoiHash(scroll) {
+        const params = readRoiHash();
+        if (!params) return false;
+        teamSizeInput.value = params.team;
+        dailyHoursInput.value = params.hours;
+        avgSalaryInput.value = params.salary;
+        updateCalculator();
+        if (scroll) {
+            const card = teamSizeInput.closest('.glass-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return true;
+    }
+
+    function copyTextFallback(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
+        document.body.removeChild(textarea);
+        return ok;
+    }
+
+    if (shareBtn) {
+        shareBtn.addEventListener('click', () => {
+            const hash = '#roi=' + teamSizeInput.value + ',' + dailyHoursInput.value + ',' + avgSalaryInput.value;
+            try { history.replaceState(null, '', hash); } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+            const url = location.href;
+            const labelEl = shareBtn.querySelector('[data-copy-label]');
+            const showFeedback = (msg) => {
+                if (!labelEl) return;
+                const original = labelEl.innerText;
+                labelEl.innerText = msg;
+                shareBtn.disabled = true;
+                setTimeout(() => { labelEl.innerText = original; shareBtn.disabled = false; }, 2000);
+            };
+            const done = () => showFeedback('已复制 ✓');
+            const failed = () => showFeedback('复制失败');
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url).then(done, () => {
+                    copyTextFallback(url) ? done() : failed();
+                });
+            } else {
+                copyTextFallback(url) ? done() : failed();
+            }
+        });
+    }
+
     // 初始化计算一次
     updateCalculator();
+    // 带 #roi= 链接打开时还原参数并定位到计算器
+    applyRoiHash(true);
+    window.addEventListener('hashchange', () => applyRoiHash(true));
 }
 
-// 挂载到 DOMContentLoaded
-document.addEventListener('DOMContentLoaded', initROICalculator);
+// 复制文本：优先用 Clipboard API，失败时回退到 textarea + execCommand
+async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* 回退到兼容方案 */ }
+    }
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+    } catch (e) {
+        return false;
+    }
+}
