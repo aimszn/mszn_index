@@ -787,6 +787,19 @@ const Handlers = {
         }
     },
     toggleMobileMenu: function (show) { const drawer = document.getElementById('mobile-drawer'); if (drawer) drawer.classList.toggle('-translate-x-full', !show); },
+    toggleAllFaq: function () {
+        const items = document.querySelectorAll('#faq-list details');
+        if (!items.length) return;
+        const allOpen = Array.from(items).every(d => d.open);
+        items.forEach(d => { d.open = !allOpen; });
+        Handlers.syncFaqToggleLabel();
+    },
+    syncFaqToggleLabel: function () {
+        const btn = document.getElementById('faq-toggle-all');
+        const items = document.querySelectorAll('#faq-list details');
+        if (!btn || !items.length) return;
+        btn.textContent = Array.from(items).every(d => d.open) ? '全部收起' : '全部展开';
+    },
     openDiagnosis: function (type = "申请提效诊断") {
         const el = document.getElementById('diagnosis-input-modal');
         if (el) {
@@ -1977,6 +1990,7 @@ document.addEventListener('click', function (e) {
     }
     else if (action === 'close-agent') { e.preventDefault(); Handlers.closeAgent(); }
     else if (action === 'toggle-mobile') { e.preventDefault(); Handlers.toggleMobileMenu(target.getAttribute('data-state') === 'true'); }
+    else if (action === 'toggle-all-faq') { e.preventDefault(); Handlers.toggleAllFaq(); }
     else if (action === 'open-music') { e.preventDefault(); Handlers.openMusic(); }
     else if (action === 'close-music') { e.preventDefault(); Handlers.closeMusic(); }
     else if (action === 'toggle-audio') { e.preventDefault(); Handlers.toggleAudio(); }
@@ -2023,6 +2037,10 @@ document.addEventListener('input', function (e) {
 document.addEventListener('change', function (e) {
     if (e.target.id === 'blog-sort') { currentBlogSort = e.target.value; Renderers.renderBlogPosts(currentBlogCategory); }
 });
+// FAQ 手动展开/收起单个条目时，同步“全部展开/收起”按钮文案（toggle 事件不冒泡，需捕获）
+document.addEventListener('toggle', function (e) {
+    if (e.target && e.target.closest && e.target.closest('#faq-list')) Handlers.syncFaqToggleLabel();
+}, true);
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains('ind-btn')) {
         document.querySelectorAll('#roi-industry .ind-btn').forEach(b => {
