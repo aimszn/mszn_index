@@ -32,6 +32,7 @@ let currentGalleryId = null;
 let currentGalleryCat = '全部';
 let currentBlogId = null;
 let currentBlogCat = '全部';
+let currentBlogSort = 'default';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -468,6 +469,21 @@ const Renderers = {
         } else {
         grid.innerHTML = filtered.map((b, index) => {
             const isFeatured = currentBlogCategory === '全部' && !q && b.featured && index === 0;
+        if (category) currentBlogCategory = category;
+        const filtered = currentBlogCategory === '全部' ? SITE_CONFIG_DATA.blogs : SITE_CONFIG_DATA.blogs.filter(b => b.category === currentBlogCategory);
+
+        const readMinutes = (b) => parseInt(String(b.readTime || '').replace(/\D/g, ''), 10) || 0;
+        const sorted = [...filtered];
+        if (currentBlogSort === 'date-desc') sorted.sort((a, b) => new Date(b.date) - new Date(a.date));
+        else if (currentBlogSort === 'date-asc') sorted.sort((a, b) => new Date(a.date) - new Date(b.date));
+        else if (currentBlogSort === 'time-asc') sorted.sort((a, b) => readMinutes(a) - readMinutes(b));
+        else if (currentBlogSort === 'time-desc') sorted.sort((a, b) => readMinutes(b) - readMinutes(a));
+
+        const countEl = document.getElementById('blog-count');
+        if (countEl) countEl.textContent = `共 ${sorted.length} 篇`;
+
+        grid.innerHTML = sorted.map((b, index) => {
+            const isFeatured = currentBlogCategory === '全部' && b.featured && index === 0;
             const gridClass = isFeatured ? 'md:col-span-2 lg:col-span-2 xl:col-span-2 row-span-2' : 'col-span-1';
             const flexClass = isFeatured ? 'flex-col md:flex-row' : 'flex-col';
             const imgWrapperClass = isFeatured ? 'w-full md:w-1/2 relative min-h-[240px] md:min-h-[auto] shrink-0' : 'w-full relative h-48 sm:h-56 shrink-0';
@@ -1847,6 +1863,9 @@ document.addEventListener('input', function (e) {
         if (clearBtn) clearBtn.classList.toggle('hidden', e.target.value.trim() === '');
         Renderers.renderBlogPosts(undefined, e.target.value);
     }
+});
+document.addEventListener('change', function (e) {
+    if (e.target.id === 'blog-sort') { currentBlogSort = e.target.value; Renderers.renderBlogPosts(currentBlogCategory); }
 });
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains('ind-btn')) {

@@ -4475,6 +4475,19 @@ details > summary::-webkit-details-marker {
             </div>
             <p id="blog-search-meta" class="hidden text-center text-xs text-slate-500 mb-10 font-mono"></p>
             <div id="blog-filters" class="flex flex-wrap justify-center gap-3 mb-16"></div>
+            <div id="blog-filters" class="flex flex-wrap justify-center gap-3 mb-6"></div>
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-12">
+                <label for="blog-sort" class="text-xs text-slate-500 font-bold uppercase tracking-widest">排序</label>
+                <select id="blog-sort"
+                    class="bg-slate-900 border border-slate-700 text-slate-300 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full outline-none focus:border-cyan-500/50 cursor-pointer">
+                    <option value="default">默认排序</option>
+                    <option value="date-desc">最新发布</option>
+                    <option value="date-asc">最早发布</option>
+                    <option value="time-asc">阅读时长最短</option>
+                    <option value="time-desc">阅读时长最长</option>
+                </select>
+                <span id="blog-count" class="text-xs text-slate-500 font-mono"></span>
+            </div>
             <div id="blog-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"></div>
             <div id="blog-empty" class="hidden text-center py-20">
                 <p class="text-4xl mb-6">🔍</p>
@@ -6570,6 +6583,7 @@ let currentGalleryId = null;
 let currentGalleryCat = '全部';
 let currentBlogId = null;
 let currentBlogCat = '全部';
+let currentBlogSort = 'default';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -7006,6 +7020,21 @@ const Renderers = {
         } else {
         grid.innerHTML = filtered.map((b, index) => {
             const isFeatured = currentBlogCategory === '全部' && !q && b.featured && index === 0;
+        if (category) currentBlogCategory = category;
+        const filtered = currentBlogCategory === '全部' ? SITE_CONFIG_DATA.blogs : SITE_CONFIG_DATA.blogs.filter(b => b.category === currentBlogCategory);
+
+        const readMinutes = (b) => parseInt(String(b.readTime || '').replace(/\D/g, ''), 10) || 0;
+        const sorted = [...filtered];
+        if (currentBlogSort === 'date-desc') sorted.sort((a, b) => new Date(b.date) - new Date(a.date));
+        else if (currentBlogSort === 'date-asc') sorted.sort((a, b) => new Date(a.date) - new Date(b.date));
+        else if (currentBlogSort === 'time-asc') sorted.sort((a, b) => readMinutes(a) - readMinutes(b));
+        else if (currentBlogSort === 'time-desc') sorted.sort((a, b) => readMinutes(b) - readMinutes(a));
+
+        const countEl = document.getElementById('blog-count');
+        if (countEl) countEl.textContent = `共 ${sorted.length} 篇`;
+
+        grid.innerHTML = sorted.map((b, index) => {
+            const isFeatured = currentBlogCategory === '全部' && b.featured && index === 0;
             const gridClass = isFeatured ? 'md:col-span-2 lg:col-span-2 xl:col-span-2 row-span-2' : 'col-span-1';
             const flexClass = isFeatured ? 'flex-col md:flex-row' : 'flex-col';
             const imgWrapperClass = isFeatured ? 'w-full md:w-1/2 relative min-h-[240px] md:min-h-[auto] shrink-0' : 'w-full relative h-48 sm:h-56 shrink-0';
@@ -8385,6 +8414,9 @@ document.addEventListener('input', function (e) {
         if (clearBtn) clearBtn.classList.toggle('hidden', e.target.value.trim() === '');
         Renderers.renderBlogPosts(undefined, e.target.value);
     }
+});
+document.addEventListener('change', function (e) {
+    if (e.target.id === 'blog-sort') { currentBlogSort = e.target.value; Renderers.renderBlogPosts(currentBlogCategory); }
 });
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains('ind-btn')) {
