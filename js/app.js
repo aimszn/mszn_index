@@ -1693,6 +1693,11 @@ const Handlers = {
         const loader = document.getElementById('contact-btn-loader');
         const msgBox = document.getElementById('contact-msg');
 
+        // 生成本次提交的需求编号：MSZN-YYYYMMDD-XXXX，随 webhook 一并发送，成功后展示给客户留存
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+        const refNo = `MSZN-${dateStr}-${Math.floor(1000 + Math.random() * 9000)}`;
+
         // Fallback to n8n webhook if site config doesn't have it defined
         const webhookUrl = window.MSZN_GLOBAL_CONFIG?.api?.n8nWebhook || SITE_CONFIG_DATA.api.n8nWebhook || 'http://192.168.1.58:5678/webhook/efficiency-diagnosis';
 
@@ -1712,6 +1717,8 @@ const Handlers = {
                 form_budget: budget || '未填写',
                 form_timeline: timeline || '未填写',
                 form_desc: `[${metaParts.join(' | ')}] ${desc}`
+                form_ref: refNo,
+                form_desc: `[${type}] ${desc}`
             };
 
             let timeoutId;
@@ -1722,10 +1729,10 @@ const Handlers = {
 
             if (response && response.ok) {
                 if (msgBox) {
-                    msgBox.innerHTML = "✅ 合作需求已成功提交，AI终端正在处理，主理人将尽快与您联系。";
+                    // 成功提示常驻显示（不再 8 秒后自动隐藏），让客户有时间复制需求编号
+                    msgBox.innerHTML = `✅ 合作需求已成功提交，AI终端正在处理，主理人将尽快与您联系。<br><span class="inline-flex items-center gap-2 mt-3 flex-wrap justify-center">您的需求编号：<span class="font-mono tracking-wider text-white bg-slate-900/80 border border-green-500/40 rounded-lg px-3 py-1">${refNo}</span><button type="button" data-action="copy-contact-ref" data-ref="${refNo}" class="px-3 py-1 rounded-lg bg-green-500/20 border border-green-500/40 text-green-300 text-xs font-bold hover:bg-green-500/30 transition-colors">复制编号</button></span><br><span class="block mt-2 font-normal text-green-300/80">请保存此编号，添加微信沟通时提供可快速定位您的需求。</span>`;
                     msgBox.className = "text-sm text-center mt-6 font-bold p-4 rounded-xl bg-green-500/20 text-green-400 border border-green-500/30 block";
                     msgBox.classList.remove('hidden');
-                    setTimeout(() => msgBox.classList.add('hidden'), 8000);
                 }
                 e.target.reset();
                 try { localStorage.removeItem('mszn_contact_draft'); } catch (err) { /* ignore */ }
@@ -1844,6 +1851,15 @@ const Handlers = {
         if (industryEl) industryEl.selectedIndex = 0;
         const hint = document.getElementById('diagnosis-draft-hint');
         if (hint) hint.classList.add('hidden');
+    fallbackCopyText: function (text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try { document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
+        document.body.removeChild(textarea);
     },
     submitToN8n: async function (e) {
         e.preventDefault();
@@ -2281,6 +2297,21 @@ document.addEventListener('click', function (e) {
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'copy-gallery-prompt') { e.preventDefault(); Handlers.copyGalleryPrompt(target); }
     else if (action === 'copy-case-code') { e.preventDefault(); Handlers.copyCaseCode(target); }
+    else if (action === 'copy-contact-ref') {
+        e.preventDefault();
+        const ref = target.getAttribute('data-ref') || '';
+        const done = () => {
+            const original = target.innerText;
+            target.innerText = '已复制 ✓';
+            setTimeout(() => { target.innerText = original; }, 2000);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(ref).then(done).catch(() => { Handlers.fallbackCopyText(ref); done(); });
+        } else {
+            Handlers.fallbackCopyText(ref);
+            done();
+        }
+    }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-demand') { e.preventDefault(); Renderers.renderDemands(target.getAttribute('data-type')); }
     else if (action === 'filter-resources') { e.preventDefault(); Renderers.renderResources(target.getAttribute('data-type')); }
