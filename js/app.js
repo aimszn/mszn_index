@@ -36,6 +36,7 @@ let currentBlogSort = 'default';
 let contactDraftTimer = null;
 let diagnosisDraftTimer = null;
 let currentDemandQuery = '';
+let dashboardViewMode = 'chart';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -582,6 +583,35 @@ const Renderers = {
         const diagModal = document.getElementById('diagnosis-modal');
         if (diagModal) { diagModal.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
     },
+    renderDashboardTables: function () {
+        if (typeof DASHBOARD_DATA === 'undefined') return;
+        const data = DASHBOARD_DATA[currentDashboardCat] || DASHBOARD_DATA.all;
+        const revWrap = document.getElementById('chart-rev-table-wrap');
+        const allocWrap = document.getElementById('chart-alloc-table-wrap');
+        if (revWrap && data.rev) {
+            const head = '<tr><th class="px-3 py-2.5 text-left font-bold text-slate-300">月份</th>' +
+                data.rev.datasets.map(ds => `<th class="px-3 py-2.5 text-right font-bold text-slate-300">${ds.label}</th>`).join('') +
+                '<th class="px-3 py-2.5 text-right font-bold text-cyan-300">合计</th></tr>';
+            const rows = data.rev.labels.map((label, i) => {
+                const total = data.rev.datasets.reduce((s, ds) => s + (Number(ds.data[i]) || 0), 0);
+                return '<tr class="border-t border-slate-800/80 hover:bg-slate-800/40">' +
+                    `<td class="px-3 py-2.5 text-left font-mono text-slate-300">${label}</td>` +
+                    data.rev.datasets.map(ds => `<td class="px-3 py-2.5 text-right font-mono text-slate-400">${(Number(ds.data[i]) || 0).toLocaleString('en-US')}</td>`).join('') +
+                    `<td class="px-3 py-2.5 text-right font-mono font-bold text-cyan-300">${total.toLocaleString('en-US')}</td></tr>`;
+            }).join('');
+            revWrap.innerHTML = `<table class="w-full text-xs sm:text-sm border-collapse"><thead class="sticky top-0 bg-slate-900">${head}</thead><tbody>${rows}</tbody></table>`;
+        }
+        if (allocWrap && data.alloc) {
+            const rows = data.alloc.labels.map((label, i) => {
+                const val = Number(data.alloc.data[i]) || 0;
+                const color = (data.alloc.colors && data.alloc.colors[i]) || '#06b6d4';
+                return '<tr class="border-t border-slate-800/80 hover:bg-slate-800/40">' +
+                    `<td class="px-3 py-2.5 text-left text-slate-300"><span class="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style="background-color:${color}"></span>${label}</td>` +
+                    `<td class="px-3 py-2.5 text-right font-mono font-bold text-cyan-300">${val}%</td></tr>`;
+            }).join('');
+            allocWrap.innerHTML = `<table class="w-full text-xs sm:text-sm border-collapse"><thead class="sticky top-0 bg-slate-900"><tr><th class="px-3 py-2.5 text-left font-bold text-slate-300">业务场景</th><th class="px-3 py-2.5 text-right font-bold text-cyan-300">占比</th></tr></thead><tbody>${rows}</tbody></table>`;
+        }
+    },
     initCharts: function () {
         if (typeof Chart === 'undefined') return;
         const ctxRev = document.getElementById('chart-rev'); const ctxAlloc = document.getElementById('chart-alloc');
@@ -799,6 +829,33 @@ const Handlers = {
         } else {
             // Fallback if chart instances are not initialized yet
             Renderers.initCharts();
+        }
+        // 表格视图下切换行业视角时，表格须同步刷新为新分类数据
+        if (dashboardViewMode === 'table') Renderers.renderDashboardTables();
+    },
+    toggleDashboardView: function (mode) {
+        if (mode !== 'chart' && mode !== 'table') return;
+        dashboardViewMode = mode;
+        document.querySelectorAll('#dashboard-view-toggle .db-view-btn').forEach(btn => {
+            const active = btn.getAttribute('data-mode') === mode;
+            btn.className = active
+                ? 'db-view-btn active px-4 py-2 rounded-lg border border-cyan-500/50 text-cyan-300 bg-cyan-950/50 text-xs font-bold transition-all shadow-[0_0_15px_rgba(6,182,212,0.3)] focus:outline-none'
+                : 'db-view-btn px-4 py-2 rounded-lg border border-slate-700 text-slate-400 hover:text-cyan-400 hover:border-cyan-500/50 bg-slate-900/50 text-xs font-bold transition-all focus:outline-none';
+        });
+        const showTable = mode === 'table';
+        [['chart-rev-wrap', 'chart-rev-table-wrap'], ['chart-alloc-wrap', 'chart-alloc-table-wrap']].forEach(pair => {
+            const chartEl = document.getElementById(pair[0]);
+            const tableEl = document.getElementById(pair[1]);
+            // 用内联 display 而非 Tailwind hidden 类：CDN 不可用时 hidden 类无对应规则，切换会失效
+            if (chartEl) chartEl.style.display = showTable ? 'none' : '';
+            if (tableEl) tableEl.style.display = showTable ? '' : 'none';
+        });
+        if (showTable) {
+            Renderers.renderDashboardTables();
+        } else if (chartRevInstance && chartAllocInstance) {
+            // 画布由 display:none 恢复后需重算尺寸，否则图表可能保持 0 宽高
+            chartRevInstance.resize();
+            chartAllocInstance.resize();
         }
     },
     exportChart: function (chartKey, btn) {
@@ -2068,6 +2125,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'clear-demand-search') { e.preventDefault(); Handlers.clearDemandSearch(); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'export-chart') { e.preventDefault(); Handlers.exportChart(target.getAttribute('data-chart'), target); }
+    else if (action === 'toggle-dashboard-view') { e.preventDefault(); Handlers.toggleDashboardView(target.getAttribute('data-mode')); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'open-qrcode') { e.preventDefault(); Handlers.openQRCode(target.getAttribute('data-platform')); }
