@@ -1610,6 +1610,8 @@ function openCaseModal(cardElement) {
         if(cmTags) cmTags.innerHTML = tagsHTML;
         if(cmCodeTitle) cmCodeTitle.innerText = details.codeTitle;
         if(cmCodeContent) cmCodeContent.innerText = details.code;
+        const copyCodeBtn = document.querySelector('[data-action="copy-case-code"]');
+        if (copyCodeBtn) copyCodeBtn.innerText = '复制代码';
 
         const cmBlueprintContainer = document.getElementById('cm-blueprint-container');
         if(cmBlueprintContainer && details.blueprint) {

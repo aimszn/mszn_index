@@ -971,6 +971,32 @@ const Handlers = {
         if (target) Handlers.openGallery(target.id);
     },
     closeGallery: function () { const m = document.getElementById('gallery-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } },
+    copyCaseCode: function (btn) {
+        const codeEl = document.getElementById('cm-code-content');
+        if (!codeEl || !codeEl.innerText) return;
+        const done = function (ok) {
+            if (!btn) return;
+            btn.innerText = ok ? '已复制 ✓' : '复制失败，请重试';
+            setTimeout(function () { btn.innerText = '复制代码'; }, 2000);
+        };
+        const fallbackCopy = function () {
+            // 兼容旧浏览器 / 剪贴板被拒：textarea 兜底
+            const ta = document.createElement('textarea');
+            ta.value = codeEl.innerText;
+            ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            done(ok);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codeEl.innerText).then(function () { done(true); }, function () { fallbackCopy(); });
+        } else {
+            fallbackCopy();
+        }
+    },
     openQRCode: function (platform) {
         if (!SITE_CONFIG_DATA.media || !SITE_CONFIG_DATA.media.social) return;
         const data = SITE_CONFIG_DATA.media.social[platform];
@@ -1681,6 +1707,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'gallery-next') { e.preventDefault(); Handlers.navGallery(1); }
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'copy-gallery-prompt') { e.preventDefault(); Handlers.copyGalleryPrompt(target); }
+    else if (action === 'copy-case-code') { e.preventDefault(); Handlers.copyCaseCode(target); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'clear-blog-search') { e.preventDefault(); Handlers.clearBlogSearch(); }
