@@ -33,6 +33,7 @@ let currentGalleryCat = '全部';
 let currentBlogId = null;
 let currentBlogCat = '全部';
 let currentBlogSort = 'default';
+let contactDraftTimer = null;
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -1396,6 +1397,9 @@ const Handlers = {
                     setTimeout(() => msgBox.classList.add('hidden'), 8000);
                 }
                 e.target.reset();
+                try { localStorage.removeItem('mszn_contact_draft'); } catch (err) { /* ignore */ }
+                const draftHint = document.getElementById('contact-draft-hint');
+                if (draftHint) draftHint.classList.add('hidden');
             } else {
                 throw new Error('API Error');
             }
@@ -1410,6 +1414,55 @@ const Handlers = {
             if (btnText) btnText.innerText = "发送合作意向";
             if (loader) loader.classList.add('hidden');
         }
+    },
+    // 联系表单草稿自动保存（localStorage，刷新不丢失，提交成功后清除）
+    saveContactDraft: function () {
+        try {
+            const name = document.getElementById('contact-name');
+            const contact = document.getElementById('contact-contact');
+            const type = document.getElementById('contact-type');
+            const desc = document.getElementById('contact-desc');
+            if (!name || !contact || !type || !desc) return;
+            const draft = { name: name.value, contact: contact.value, type: type.value, desc: desc.value };
+            if (!draft.name && !draft.contact && !draft.desc) {
+                localStorage.removeItem('mszn_contact_draft');
+            } else {
+                localStorage.setItem('mszn_contact_draft', JSON.stringify(draft));
+            }
+        } catch (e) { /* 草稿保存失败不影响表单使用 */ }
+    },
+    restoreContactDraft: function () {
+        try {
+            const raw = localStorage.getItem('mszn_contact_draft');
+            if (!raw) return false;
+            const draft = JSON.parse(raw);
+            if (!draft || typeof draft !== 'object') return false;
+            let restored = false;
+            const setVal = (id, v) => {
+                const el = document.getElementById(id);
+                if (el && typeof v === 'string' && v) { el.value = v; restored = true; }
+            };
+            setVal('contact-name', draft.name);
+            setVal('contact-contact', draft.contact);
+            setVal('contact-type', draft.type);
+            setVal('contact-desc', draft.desc);
+            if (restored) {
+                const hint = document.getElementById('contact-draft-hint');
+                if (hint) hint.classList.remove('hidden');
+            }
+            return restored;
+        } catch (e) { return false; }
+    },
+    clearContactDraft: function () {
+        try { localStorage.removeItem('mszn_contact_draft'); } catch (e) { /* ignore */ }
+        ['contact-name', 'contact-contact', 'contact-desc'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        const typeEl = document.getElementById('contact-type');
+        if (typeEl) typeEl.selectedIndex = 0;
+        const hint = document.getElementById('contact-draft-hint');
+        if (hint) hint.classList.add('hidden');
     },
     submitToN8n: async function (e) {
         e.preventDefault();
@@ -1852,6 +1905,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'open-qrcode') { e.preventDefault(); Handlers.openQRCode(target.getAttribute('data-platform')); }
     else if (action === 'close-qrcode') { e.preventDefault(); Handlers.closeQRCode(); }
+    else if (action === 'clear-contact-draft') { e.preventDefault(); Handlers.clearContactDraft(); }
     else if (action === 'print') { e.preventDefault(); window.print(); }
 });
 
@@ -1881,6 +1935,16 @@ document.addEventListener('click', function (e) {
 
 const contactForm = document.getElementById('contact-form');
 if (contactForm) contactForm.addEventListener('submit', Handlers.handleGeneralContact);
+if (contactForm) {
+    // 联系表单草稿自动保存：输入/切换后 300ms 防抖写入，加载时恢复上次草稿
+    const scheduleDraftSave = () => {
+        if (contactDraftTimer) clearTimeout(contactDraftTimer);
+        contactDraftTimer = setTimeout(() => Handlers.saveContactDraft(), 300);
+    };
+    contactForm.addEventListener('input', scheduleDraftSave);
+    contactForm.addEventListener('change', scheduleDraftSave);
+    Handlers.restoreContactDraft();
+}
 
 const diagForm = document.getElementById('diagnosis-form');
 if (diagForm) diagForm.addEventListener('submit', Handlers.submitToN8n);
