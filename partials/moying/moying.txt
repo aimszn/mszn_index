@@ -184,6 +184,23 @@
             </div>
 
             <div class="flex flex-wrap gap-3 justify-between items-end mb-6 border-t border-slate-800 pt-10">
+            <!-- 沙盒生成历史 -->
+            <div id="sandbox-history" class="mb-16">
+                <div class="flex justify-between items-end mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">沙盒生成历史</h3>
+                        <p class="text-xs text-slate-500">最近 5 次生成记录保存在本机浏览器，点击可一键恢复当时的意象与光影</p>
+                    </div>
+                    <button type="button" data-action="sandbox-history-clear" id="sandbox-history-clear"
+                        class="hidden text-xs text-slate-500 hover:text-pink-300 transition-colors shrink-0 ml-4">清空全部</button>
+                </div>
+                <div id="sandbox-history-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <p id="sandbox-history-empty"
+                    class="text-sm text-slate-600 font-mono tracking-widest py-6 text-center border border-dashed border-slate-800 rounded-2xl">
+                    暂无生成记录 — 在上方选择意象与光影，生成第一幅作品吧</p>
+            </div>
+
+            <div class="flex justify-between items-end mb-6 border-t border-slate-800 pt-10">
                 <div>
                     <h3 class="text-lg font-bold text-white mb-1">过往生成档案</h3>
                     <p class="text-xs text-slate-500">点击图鉴查看 Agent 逆向工程解析的详细参数</p>
