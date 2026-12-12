@@ -20,6 +20,8 @@ let SITE_CONFIG_DATA = null;
 let chartRevInstance = null;
 let chartAllocInstance = null;
 let currentDashboardCat = 'all';
+let currentBlogCategory = '全部';
+let currentBlogQuery = '';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -351,13 +353,40 @@ const Renderers = {
             <button data-action="filter-blog" data-cat="${cat}" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${cat === '全部' ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}">${cat}</button>
         `).join('');
     },
-    renderBlogPosts: function (category) {
+    renderBlogPosts: function (category, query) {
         const grid = document.getElementById('blog-grid');
         if (!grid || !SITE_CONFIG_DATA.blogs) return;
-        const filtered = category === '全部' ? SITE_CONFIG_DATA.blogs : SITE_CONFIG_DATA.blogs.filter(b => b.category === category);
+        if (typeof category === 'string') currentBlogCategory = category;
+        if (typeof query === 'string') currentBlogQuery = query;
+        const q = currentBlogQuery.trim().toLowerCase();
+        let filtered = currentBlogCategory === '全部' ? SITE_CONFIG_DATA.blogs : SITE_CONFIG_DATA.blogs.filter(b => b.category === currentBlogCategory);
+        if (q) {
+            filtered = filtered.filter(b => (b.title + ' ' + b.summary + ' ' + b.category).toLowerCase().includes(q));
+        }
+
+        // 搜索结果提示 + 无结果空态
+        const meta = document.getElementById('blog-search-meta');
+        const empty = document.getElementById('blog-empty');
+        const emptyHint = document.getElementById('blog-empty-hint');
+        if (meta) {
+            if (q || currentBlogCategory !== '全部') {
+                meta.classList.remove('hidden');
+                meta.innerText = `找到 ${filtered.length} 篇文章` + (q ? ` · 关键词「${currentBlogQuery.trim()}」` : '') + (currentBlogCategory !== '全部' ? ` · 分类「${currentBlogCategory}」` : '');
+            } else {
+                meta.classList.add('hidden');
+            }
+        }
+        if (empty) {
+            if (filtered.length === 0) {
+                empty.classList.remove('hidden');
+                if (emptyHint) emptyHint.innerText = q ? `换个关键词试试，或清除搜索查看全部 ${SITE_CONFIG_DATA.blogs.length} 篇文章。` : `「${currentBlogCategory}」分类下暂无文章。`;
+            } else {
+                empty.classList.add('hidden');
+            }
+        }
 
         grid.innerHTML = filtered.map((b, index) => {
-            const isFeatured = category === '全部' && b.featured && index === 0;
+            const isFeatured = currentBlogCategory === '全部' && !q && b.featured && index === 0;
             const gridClass = isFeatured ? 'md:col-span-2 lg:col-span-2 xl:col-span-2 row-span-2' : 'col-span-1';
             const flexClass = isFeatured ? 'flex-col md:flex-row' : 'flex-col';
             const imgWrapperClass = isFeatured ? 'w-full md:w-1/2 relative min-h-[240px] md:min-h-[auto] shrink-0' : 'w-full relative h-48 sm:h-56 shrink-0';
@@ -396,7 +425,7 @@ const Renderers = {
 
         document.querySelectorAll('#blog-filters .filter-btn').forEach(function (el) {
             const c = el.getAttribute('data-cat');
-            el.className = `filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${c === category ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}`;
+            el.className = `filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${c === currentBlogCategory ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}`;
         });
     },
     renderDiagnosisModal: function (data, type = "申请提效诊断") {
@@ -728,6 +757,14 @@ const Handlers = {
         const modal = document.getElementById('blog-modal'); if (modal) { modal.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
     },
     closeBlog: function () { const m = document.getElementById('blog-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } },
+    clearBlogSearch: function () {
+        const input = document.getElementById('blog-search');
+        if (input) input.value = '';
+        const clearBtn = document.getElementById('blog-search-clear');
+        if (clearBtn) clearBtn.classList.add('hidden');
+        Renderers.renderBlogPosts('全部', '');
+        if (input) input.focus();
+    },
     openPolicy: function (type) {
         const policy = SITE_CONFIG_DATA.policies && SITE_CONFIG_DATA.policies[type];
         if (!policy) return;
@@ -1383,6 +1420,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
+    else if (action === 'clear-blog-search') { e.preventDefault(); Handlers.clearBlogSearch(); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
@@ -1394,6 +1432,11 @@ document.addEventListener('click', function (e) {
 document.addEventListener('input', function (e) {
     if (e.target.id === 'roi-emp' || e.target.id === 'roi-sal') { Handlers.calculateROI(); }
     if (e.target.id === 'roi-c-count' || e.target.id === 'roi-c-cost') { Handlers.calculateROIC(); }
+    if (e.target.id === 'blog-search') {
+        const clearBtn = document.getElementById('blog-search-clear');
+        if (clearBtn) clearBtn.classList.toggle('hidden', e.target.value.trim() === '');
+        Renderers.renderBlogPosts(undefined, e.target.value);
+    }
 });
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains('ind-btn')) {
