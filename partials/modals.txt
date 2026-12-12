@@ -758,3 +758,25 @@
     </div>
 
 </div>
+
+<!-- 全站搜索（Ctrl/⌘+K 命令面板）：跨博客 / 数字员工 / 资源 / 画廊 / FAQ / 需求等统一检索 -->
+<div id="global-search-modal" class="fixed inset-0 z-[9990] hidden items-start justify-center px-4 pt-[10vh] pb-6"
+    role="dialog" aria-modal="true" aria-label="全站搜索">
+    <div class="gs-backdrop absolute inset-0 bg-slate-950/80 backdrop-blur-sm" data-action="close-global-search"></div>
+    <div class="global-search-panel relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.6)] overflow-hidden">
+        <div class="gs-head flex items-center gap-3 px-5 sm:px-6 py-4 border-b border-slate-800">
+            <svg class="gs-icon w-5 h-5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
+            <input id="global-search-input" type="search" autocomplete="off"
+                placeholder="搜索文章、数字员工、资源、作品、常见问题…"
+                aria-label="全站搜索关键词"
+                class="gs-input flex-1 min-w-0 bg-transparent text-white text-base sm:text-lg font-bold placeholder-slate-500 focus:outline-none">
+            <button type="button" data-action="close-global-search" aria-label="关闭全站搜索"
+                class="shrink-0 text-[10px] font-mono text-slate-400 border border-slate-700 rounded-lg px-2 py-1 hover:text-white hover:border-slate-500 transition-colors focus:outline-none">ESC</button>
+        </div>
+        <p id="global-search-meta" class="px-5 sm:px-6 pt-3 text-[11px] font-mono text-slate-500"></p>
+        <div id="global-search-results" class="gs-results max-h-[52vh] overflow-y-auto px-3 sm:px-4 py-3" role="listbox" aria-label="搜索结果"></div>
+        <div class="gs-foot flex flex-wrap items-center gap-x-4 gap-y-1 px-5 sm:px-6 py-3 border-t border-slate-800 text-[11px] text-slate-500 font-mono">
+            <span>↑↓ 选择</span><span>Enter 打开</span><span>Esc 关闭</span><span>Ctrl/⌘ + K 随时唤起</span>
+        </div>
+    </div>
+</div>
