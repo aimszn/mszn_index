@@ -7,16 +7,70 @@
 输出：dist/index.html
 """
 
+import json
 import os
 import re
 import shutil
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
+from xml.sax.saxutils import escape as xml_escape
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(ROOT, 'dist')
+SITE_URL = 'https://msznsi.com'
 
 def read_file(path):
     with open(path, 'r', encoding='utf-8') as f:
         return f.read()
+
+def build_feed_xml():
+    """由页面同源 data/blogs.json 生成博客 RSS 2.0 订阅源 feed.xml。
+
+    真人可用阅读器订阅，智能体可按标准格式获取文章标题/日期/分类/摘要；
+    条目链接使用站内已支持的 #blog=<id> 直达阅读器。内容与页面同源，
+    不手工维护第二份。根目录与 dist/ 各写一份：前者供本地开发服务直接
+    访问，后者供 Cloudflare Pages 部署。
+    """
+    blogs = json.loads(read_file(os.path.join(ROOT, 'data/blogs.json')))
+    items = sorted(blogs, key=lambda b: (b['date'], b['id']), reverse=True)
+    tz = timezone(timedelta(hours=8))  # Asia/Shanghai
+
+    def rfc822(date_str):
+        dt = datetime.strptime(date_str, '%Y-%m-%d').replace(tzinfo=tz)
+        return format_datetime(dt)
+
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+        '  <channel>',
+        '    <title>麻升智能工作室博客</title>',
+        f'    <link>{SITE_URL}/</link>',
+        '    <description>深度解析 Multi-Agent 架构与 AGI 落地实践，'
+        '含架构前沿、同城实体、自媒体IP、学术科研、职场效能分类文章。</description>',
+        '    <language>zh-CN</language>',
+        f'    <atom:link href="{SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>',
+    ]
+    if items:
+        lines.append(f'    <lastBuildDate>{rfc822(items[0]["date"])}</lastBuildDate>')
+    for b in items:
+        link = f'{SITE_URL}/#blog={b["id"]}'
+        lines += [
+            '    <item>',
+            f'      <title>{xml_escape(b["title"])}</title>',
+            f'      <link>{xml_escape(link)}</link>',
+            f'      <guid isPermaLink="true">{xml_escape(link)}</guid>',
+            f'      <pubDate>{rfc822(b["date"])}</pubDate>',
+            f'      <category>{xml_escape(b["category"])}</category>',
+            f'      <description>{xml_escape(b["summary"])}</description>',
+            '    </item>',
+        ]
+    lines += ['  </channel>', '</rss>', '']
+    feed = '\n'.join(lines)
+
+    for out in (os.path.join(ROOT, 'feed.xml'), os.path.join(DIST, 'feed.xml')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(feed)
+    print(f'  [OK] data/blogs.json -> feed.xml + dist/feed.xml ({len(items)} 篇)')
 
 def build():
     # 1. 读取 index.html 骨架
@@ -193,6 +247,9 @@ def build():
             print(f'  [OK] {seo_file} -> dist/{seo_file}')
         else:
             print(f'  [WARN] 文件不存在: {seo_file}')
+
+    # 生成博客 RSS 订阅源（真人订阅 + 智能体标准格式获取文章讯息）
+    build_feed_xml()
 
     size_kb = os.path.getsize(out_path) / 1024
     print(f'\n构建完成: {out_path} ({size_kb:.0f} KB)')
