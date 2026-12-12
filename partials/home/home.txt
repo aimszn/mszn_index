@@ -613,6 +613,9 @@
                         <p id="roi-save-tip" class="mt-2 text-center text-xs text-slate-500 hidden">已保存到测算历史</p>
                     </div>
                 </div>
+                <!-- 测算分享链接：复制带三组滑块参数的链接，打开即还原本次测算 -->
+                <button id="roi-share-btn" type="button" class="mt-8 w-full py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 text-sm font-medium hover:bg-cyan-500/20 transition-colors"><span data-copy-label>复制测算链接</span></button>
+                <p class="mt-2 text-center text-xs text-slate-500">把链接发给客户，对方打开即可看到同一组测算参数与结果</p>
             </div>
             <!-- 测算历史：本地保存最近 5 次，点击恢复对应参数 -->
             <div id="roi-history" class="mt-6 hidden">
