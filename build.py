@@ -186,13 +186,22 @@ def build():
         shutil.copytree(assets_src, assets_dst)
 
     # 复制 SEO 与智能体入口文件到 dist/（Cloudflare Pages 需直接 serving）
-    for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt'):
+    for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', '_headers'):
         seo_src = os.path.join(ROOT, seo_file)
         if os.path.exists(seo_src):
             shutil.copy2(seo_src, os.path.join(DIST, seo_file))
             print(f'  [OK] {seo_file} -> dist/{seo_file}')
         else:
             print(f'  [WARN] 文件不存在: {seo_file}')
+
+    # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
+    security_src = os.path.join(ROOT, '.well-known', 'security.txt')
+    if os.path.exists(security_src):
+        os.makedirs(os.path.join(DIST, '.well-known'), exist_ok=True)
+        shutil.copy2(security_src, os.path.join(DIST, '.well-known', 'security.txt'))
+        print('  [OK] .well-known/security.txt -> dist/.well-known/security.txt')
+    else:
+        print('  [WARN] 文件不存在: .well-known/security.txt')
 
     size_kb = os.path.getsize(out_path) / 1024
     print(f'\n构建完成: {out_path} ({size_kb:.0f} KB)')
