@@ -23,6 +23,9 @@ let currentDashboardCat = 'all';
 let currentBlogCategory = '全部';
 let currentBlogQuery = '';
 let currentBlogId = null;
+// 博客阅读器字号档位：小 / 中（默认）/ 大，偏好记入 localStorage
+const BLOG_FONT_SIZES = ['0.875rem', '1rem', '1.125rem'];
+const BLOG_FONT_SIZE_KEY = 'mszn-blog-font-size';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -758,6 +761,7 @@ const Handlers = {
         const content = document.getElementById('blog-modal-content'); if (content) content.innerHTML = b.content;
         const scroll = document.getElementById('blog-modal-scroll'); if (scroll) scroll.scrollTop = 0;
         Handlers.updateBlogNav();
+        Handlers.applyBlogFontSize();
         const modal = document.getElementById('blog-modal'); if (modal) { modal.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
         const scroller = document.getElementById('blog-modal-scroll');
         if (scroller) {
@@ -808,6 +812,23 @@ const Handlers = {
         if (clearBtn) clearBtn.classList.add('hidden');
         Renderers.renderBlogPosts('全部', '');
         if (input) input.focus();
+    getBlogFontSizeIndex: function () {
+        try { const i = parseInt(localStorage.getItem(BLOG_FONT_SIZE_KEY), 10); return [0, 1, 2].includes(i) ? i : 1; } catch (e) { return 1; }
+    },
+    applyBlogFontSize: function () {
+        const content = document.getElementById('blog-modal-content');
+        if (!content) return;
+        const idx = Handlers.getBlogFontSizeIndex();
+        content.style.setProperty('--blog-font-size', BLOG_FONT_SIZES[idx]);
+        const smaller = document.querySelector('[data-action="blog-font-smaller"]');
+        const larger = document.querySelector('[data-action="blog-font-larger"]');
+        if (smaller) smaller.disabled = idx === 0;
+        if (larger) larger.disabled = idx === BLOG_FONT_SIZES.length - 1;
+    },
+    adjustBlogFontSize: function (delta) {
+        const next = Math.max(0, Math.min(BLOG_FONT_SIZES.length - 1, Handlers.getBlogFontSizeIndex() + delta));
+        try { localStorage.setItem(BLOG_FONT_SIZE_KEY, String(next)); } catch (e) { /* 隐私模式下仅本次生效 */ }
+        Handlers.applyBlogFontSize();
     },
     openPolicy: function (type) {
         const policy = SITE_CONFIG_DATA.policies && SITE_CONFIG_DATA.policies[type];
@@ -1497,6 +1518,8 @@ document.addEventListener('click', function (e) {
     else if (action === 'blog-prev') { e.preventDefault(); Handlers.navBlog(-1); }
     else if (action === 'blog-next') { e.preventDefault(); Handlers.navBlog(1); }
     else if (action === 'close-blog') { e.preventDefault(); Handlers.closeBlog(); }
+    else if (action === 'blog-font-smaller') { e.preventDefault(); Handlers.adjustBlogFontSize(-1); }
+    else if (action === 'blog-font-larger') { e.preventDefault(); Handlers.adjustBlogFontSize(1); }
     else if (action === 'open-policy') { e.preventDefault(); Handlers.openPolicy(target.getAttribute('data-policy')); }
     else if (action === 'close-policy') { e.preventDefault(); Handlers.closePolicy(); }
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }
