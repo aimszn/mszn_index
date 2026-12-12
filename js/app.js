@@ -26,6 +26,7 @@ let currentBlogId = null;
 // 博客阅读器字号档位：小 / 中（默认）/ 大，偏好记入 localStorage
 const BLOG_FONT_SIZES = ['0.875rem', '1rem', '1.125rem'];
 const BLOG_FONT_SIZE_KEY = 'mszn-blog-font-size';
+let currentGalleryId = null;
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -842,6 +843,8 @@ const Handlers = {
         if (!SITE_CONFIG_DATA.gallery) return;
         const item = SITE_CONFIG_DATA.gallery.find(i => i.id === id);
         if (!item) return;
+        currentGalleryId = id;
+        const copyBtn = document.querySelector('[data-action="copy-gallery-prompt"]'); if (copyBtn) copyBtn.innerText = '复制提示词';
         const imgEl = document.getElementById('gallery-modal-img'); if (imgEl) imgEl.src = item.image;
         const catEl = document.getElementById('gallery-modal-category'); if (catEl) catEl.innerText = item.category;
         const engEl = document.getElementById('gallery-modal-engine'); if (engEl) engEl.innerText = item.engine;
@@ -850,7 +853,34 @@ const Handlers = {
         const paramsEl = document.getElementById('gallery-modal-params'); if (paramsEl) paramsEl.innerText = item.params;
         const modalEl = document.getElementById('gallery-modal'); if (modalEl) { modalEl.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
     },
-    closeGallery: function () { const m = document.getElementById('gallery-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } },
+    closeGallery: function () { const m = document.getElementById('gallery-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } currentGalleryId = null; },
+    copyGalleryPrompt: function (btn) {
+        if (!SITE_CONFIG_DATA.gallery || currentGalleryId === null) return;
+        const item = SITE_CONFIG_DATA.gallery.find(i => i.id === currentGalleryId);
+        if (!item || !item.prompt) return;
+        const done = function (ok) {
+            if (!btn) return;
+            btn.innerText = ok ? '已复制 ✓' : '复制失败，请重试';
+            setTimeout(function () { btn.innerText = '复制提示词'; }, 2000);
+        };
+        const fallbackCopy = function () {
+            // 兼容旧浏览器 / 剪贴板被拒：textarea 兜底
+            const ta = document.createElement('textarea');
+            ta.value = item.prompt;
+            ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            done(ok);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(item.prompt).then(function () { done(true); }, function () { fallbackCopy(); });
+        } else {
+            fallbackCopy();
+        }
+    },
     openQRCode: function (platform) {
         if (!SITE_CONFIG_DATA.media || !SITE_CONFIG_DATA.media.social) return;
         const data = SITE_CONFIG_DATA.media.social[platform];
@@ -1524,6 +1554,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'close-policy') { e.preventDefault(); Handlers.closePolicy(); }
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
+    else if (action === 'copy-gallery-prompt') { e.preventDefault(); Handlers.copyGalleryPrompt(target); }
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'clear-blog-search') { e.preventDefault(); Handlers.clearBlogSearch(); }
