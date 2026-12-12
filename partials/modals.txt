@@ -98,6 +98,12 @@
                     </svg>
                 </button>
             </form>
+            <div id="diagnosis-draft-hint"
+                class="hidden mt-4 flex items-center justify-between gap-4 text-xs text-slate-400">
+                <span>已恢复上次未发送的草稿，输入内容会自动保存。</span>
+                <button type="button" data-action="clear-diagnosis-draft"
+                    class="text-cyan-400 hover:text-cyan-300 font-bold flex-shrink-0 focus:outline-none">清除草稿</button>
+            </div>
             <div id="diag-msg" class="hidden mt-4 transition-all duration-300"></div>
         </div>
     </div>
