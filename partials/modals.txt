@@ -226,6 +226,8 @@
                     <button type="button" data-action="blog-font-larger" aria-label="增大字号"
                         class="w-8 h-8 rounded-full text-slate-400 hover:text-white hover:bg-slate-700 flex items-center justify-center transition-colors focus:outline-none text-sm font-black disabled:opacity-40 disabled:cursor-not-allowed">A+</button>
                 </div>
+                <button type="button" data-action="copy-blog-link" aria-label="复制文章链接"
+                    class="h-10 px-4 rounded-full bg-slate-800 text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors focus:outline-none"><span data-copy-label>🔗 复制链接</span></button>
                 <button type="button" data-action="close-blog" aria-label="关闭文章"
                     class="w-10 h-10 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors focus:outline-none">✕</button>
             </div>

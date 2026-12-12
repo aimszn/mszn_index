@@ -27,6 +27,7 @@ let currentBlogId = null;
 const BLOG_FONT_SIZES = ['0.875rem', '1rem', '1.125rem'];
 const BLOG_FONT_SIZE_KEY = 'mszn-blog-font-size';
 let currentGalleryId = null;
+let currentBlogId = 0;
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -753,6 +754,9 @@ const Handlers = {
         const b = SITE_CONFIG_DATA.blogs.find(x => x.id === id);
         if (!b) return;
         currentBlogId = id;
+        // 博客可分享链接：把当前文章 id 写进地址栏 hash，复制即可分享
+        currentBlogId = id;
+        setBlogHash(id);
         const img = document.getElementById('blog-modal-img'); if (img) img.src = b.image;
         const cat = document.getElementById('blog-modal-category'); if (cat) cat.innerText = b.category;
         const dt = document.getElementById('blog-modal-date'); if (dt) dt.innerText = b.date;
@@ -830,6 +834,37 @@ const Handlers = {
         const next = Math.max(0, Math.min(BLOG_FONT_SIZES.length - 1, Handlers.getBlogFontSizeIndex() + delta));
         try { localStorage.setItem(BLOG_FONT_SIZE_KEY, String(next)); } catch (e) { /* 隐私模式下仅本次生效 */ }
         Handlers.applyBlogFontSize();
+    closeBlog: function () { const m = document.getElementById('blog-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } currentBlogId = 0; clearBlogHash(); },
+    copyBlogLink: function (btn) {
+        // 复制当前文章的分享链接（地址栏 URL 已含 #blog= id）
+        const url = location.href;
+        const labelEl = btn ? btn.querySelector('[data-copy-label]') : null;
+        const showFeedback = (msg) => {
+            if (!labelEl) return;
+            const original = labelEl.innerText;
+            labelEl.innerText = msg;
+            btn.disabled = true;
+            setTimeout(() => { labelEl.innerText = original; btn.disabled = false; }, 2000);
+        };
+        const done = () => showFeedback('已复制 ✓');
+        const failed = () => showFeedback('复制失败');
+        const fallback = () => {
+            const textarea = document.createElement('textarea');
+            textarea.value = url;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (err) { /* 复制不可用时静默失败 */ }
+            document.body.removeChild(textarea);
+            return ok;
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(url).then(done, () => { fallback() ? done() : failed(); });
+        } else {
+            fallback() ? done() : failed();
+        }
     },
     openPolicy: function (type) {
         const policy = SITE_CONFIG_DATA.policies && SITE_CONFIG_DATA.policies[type];
@@ -1469,6 +1504,39 @@ const Handlers = {
     }
 };
 
+// ---- 博客可分享链接：地址栏 #blog=<文章 id> ----
+// 打开阅读器时写 hash，关闭时清除；带 hash 打开本站会直接定位到对应文章。
+function setBlogHash(id) {
+    try {
+        history.replaceState(null, '', '#blog=' + id);
+    } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+}
+
+function clearBlogHash() {
+    try {
+        if (location.hash.indexOf('#blog=') === 0) {
+            history.replaceState(null, '', location.pathname + location.search);
+        }
+    } catch (e) { /* ignore */ }
+}
+
+function getBlogIdFromHash() {
+    if (location.hash.indexOf('#blog=') !== 0) return 0;
+    const id = parseInt(location.hash.slice(6), 10);
+    return isNaN(id) ? 0 : id;
+}
+
+function openBlogFromHash() {
+    const id = getBlogIdFromHash();
+    if (!id || id === currentBlogId) return;
+    if (!SITE_CONFIG_DATA || !SITE_CONFIG_DATA.blogs) return;
+    if (!SITE_CONFIG_DATA.blogs.some(x => x.id === id)) return; // 无效链接：静默放弃，不报错
+    Handlers.switchView('blog');
+    Handlers.openBlog(id);
+}
+
+window.addEventListener('hashchange', openBlogFromHash);
+
 // ----------------------------------------------------------------------
 // 7. 事件代理绑定
 // ----------------------------------------------------------------------
@@ -1550,6 +1618,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'close-blog') { e.preventDefault(); Handlers.closeBlog(); }
     else if (action === 'blog-font-smaller') { e.preventDefault(); Handlers.adjustBlogFontSize(-1); }
     else if (action === 'blog-font-larger') { e.preventDefault(); Handlers.adjustBlogFontSize(1); }
+    else if (action === 'copy-blog-link') { e.preventDefault(); Handlers.copyBlogLink(target); }
     else if (action === 'open-policy') { e.preventDefault(); Handlers.openPolicy(target.getAttribute('data-policy')); }
     else if (action === 'close-policy') { e.preventDefault(); Handlers.closePolicy(); }
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }
@@ -1758,6 +1827,8 @@ async function bootstrap() {
                 Handlers.closeTopmostOverlay();
             }
         });
+        // 带 #blog=<id> 打开本站时，直达对应文章的阅读器
+        openBlogFromHash();
     } catch (e) {
         triggerErrorBoundary(e);
     }
