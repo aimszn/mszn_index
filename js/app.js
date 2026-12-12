@@ -280,6 +280,7 @@ const Renderers = {
         if (filterCategory) currentGalleryCat = filterCategory;
         const cat = currentGalleryCat;
         const keyword = currentGalleryKeyword.trim().toLowerCase();
+        Renderers._galleryCategory = cat;
         const grid = document.getElementById('gallery-grid');
         if (!grid || !SITE_CONFIG_DATA.gallery) return;
         const filteredItems = SITE_CONFIG_DATA.gallery.filter(item => {
@@ -1552,6 +1553,17 @@ const Handlers = {
         setGalleryBookmarked(id, !isGalleryBookmarked(id));
         Renderers.renderGallery();
         Handlers.syncGalleryModalBookmark();
+    openRandomGallery: function () {
+        if (!SITE_CONFIG_DATA.gallery || !SITE_CONFIG_DATA.gallery.length) return;
+        const cat = Renderers._galleryCategory || '全部';
+        const pool = cat === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(item => item.category === cat);
+        if (!pool.length) return;
+        let item = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && item.id === Handlers._lastRandomGalleryId) {
+            item = pool[(pool.indexOf(item) + 1) % pool.length];
+        }
+        Handlers._lastRandomGalleryId = item.id;
+        Handlers.openGallery(item.id);
     },
     openQRCode: function (platform) {
         if (!SITE_CONFIG_DATA.media || !SITE_CONFIG_DATA.media.social) return;
@@ -2513,6 +2525,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'gallery-prev') { e.preventDefault(); Handlers.navGallery(-1); }
     else if (action === 'gallery-next') { e.preventDefault(); Handlers.navGallery(1); }
+    else if (action === 'random-gallery') { e.preventDefault(); Handlers.openRandomGallery(); }
     else if (action === 'close-gallery') { e.preventDefault(); Handlers.closeGallery(); }
     else if (action === 'copy-gallery-prompt') { e.preventDefault(); Handlers.copyGalleryPrompt(target); }
     else if (action === 'copy-case-code') { e.preventDefault(); Handlers.copyCaseCode(target); }
