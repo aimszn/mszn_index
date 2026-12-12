@@ -571,6 +571,57 @@ document.addEventListener('DOMContentLoaded', async () => {
             hydrateSolution(tab.getAttribute('data-sol'));
         });
     });
+
+    // 一键复制当前行业方案简报
+    const copySolBriefBtn = document.getElementById('copy-solution-brief-btn');
+    function fallbackCopyText(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try { document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
+        document.body.removeChild(textarea);
+    }
+    function copySolutionBrief() {
+        const data = solutionsData[currentSolKey || 'ecommerce'];
+        if (!data) return;
+        const emps = solRoiEmp ? parseInt(solRoiEmp.value) : data.defaultEmp;
+        const sal = solRoiSal ? parseInt(solRoiSal.value) : data.defaultSal;
+        const savings = solRoiResult ? solRoiResult.textContent.trim() : '';
+        const lines = [
+            '【麻升智能 · 行业解决方案】',
+            `方案：${data.title}`,
+            `简介：${data.desc}`,
+            '',
+            '传统痛点：',
+            ...data.pains.map(p => `- ${p}`),
+            '',
+            '麻升解法：',
+            ...data.solutions.map(s => `- ${s}`),
+            '',
+            `场景化 ROI 测算（${emps} 人 × ¥${formatCurrency(sal)}/月，提效 ${Math.round(data.roiMultiplier * 100)}%）：预估每年节省 ${savings}`,
+            '',
+            '—— 麻升智能工作室 msznsi.com'
+        ];
+        const text = lines.join('\n');
+        const done = () => {
+            if (!copySolBriefBtn) return;
+            const orig = copySolBriefBtn.innerText;
+            copySolBriefBtn.innerText = '已复制 ✓';
+            setTimeout(() => { copySolBriefBtn.innerText = orig; }, 2000);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done).catch(() => { fallbackCopyText(text); done(); });
+        } else {
+            fallbackCopyText(text);
+            done();
+        }
+    }
+    if (copySolBriefBtn) {
+        copySolBriefBtn.addEventListener('click', copySolutionBrief);
+    }
     
     // Initial Hydration
     hydrateSolution('ecommerce');
