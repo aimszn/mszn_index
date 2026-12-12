@@ -2497,12 +2497,19 @@ details > summary::-webkit-details-marker {
                 </div>
             </div>
 
-            <div class="flex justify-between items-end mb-6 border-t border-slate-800 pt-10">
+            <div class="flex flex-wrap gap-3 justify-between items-end mb-6 border-t border-slate-800 pt-10">
                 <div>
                     <h3 class="text-lg font-bold text-white mb-1">过往生成档案</h3>
                     <p class="text-xs text-slate-500">点击图鉴查看 Agent 逆向工程解析的详细参数</p>
                 </div>
-                <div id="gallery-filters" class="hidden sm:flex gap-2"></div>
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <div class="relative w-full sm:w-64">
+                        <input id="gallery-search" type="search" placeholder="搜索标题 / 分类 / 引擎 / 提示词…" aria-label="搜索画廊作品" class="w-full bg-slate-900/80 border border-slate-700 rounded-full pl-9 pr-8 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pink-500/60 focus:ring-1 focus:ring-pink-500/40 transition-colors">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm pointer-events-none">🔍</span>
+                        <button id="gallery-search-clear" data-action="clear-gallery-search" class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-700 text-slate-300 text-[10px] leading-none hidden items-center justify-center hover:bg-slate-600 focus:outline-none" aria-label="清空搜索">✕</button>
+                    </div>
+                    <div id="gallery-filters" class="hidden sm:flex gap-2"></div>
+                </div>
             </div>
             <div id="gallery-grid"
                 class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 auto-rows-[120px] sm:auto-rows-[160px]"></div>
@@ -6784,6 +6791,8 @@ function clearResourcesSearch() {
     Renderers.renderResources();
     if (input) input.focus();
 }
+let currentGalleryCat = '全部';
+let currentGalleryKeyword = '';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -6984,10 +6993,18 @@ const Renderers = {
     renderGallery: (filterCategory) => {
         const cat = filterCategory || '全部';
         currentGalleryCat = cat;
+        if (filterCategory) currentGalleryCat = filterCategory;
+        const cat = currentGalleryCat;
+        const keyword = currentGalleryKeyword.trim().toLowerCase();
         const grid = document.getElementById('gallery-grid');
         if (!grid || !SITE_CONFIG_DATA.gallery) return;
-        const filteredItems = cat === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(item => item.category === cat);
-        grid.innerHTML = filteredItems.map(item => {
+        const filteredItems = SITE_CONFIG_DATA.gallery.filter(item => {
+            if (cat !== '全部' && item.category !== cat) return false;
+            if (!keyword) return true;
+            const haystack = [item.title, item.category, item.engine, item.prompt].join(' ').toLowerCase();
+            return haystack.includes(keyword);
+        });
+        grid.innerHTML = filteredItems.length ? filteredItems.map(item => {
             const colClass = item.colSpan === 2 ? 'col-span-2' : 'col-span-1';
             const rowClass = item.rowSpan === 2 ? 'row-span-2' : 'row-span-1';
             const heightClass = item.rowSpan === 2 ? 'h-[250px] sm:h-[330px]' : 'h-[120px] sm:h-[160px]';
@@ -7001,7 +7018,19 @@ const Renderers = {
                     <img src="${item.image}" loading="lazy" decoding="async" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700 ease-out" alt="${item.title}">
                 </button>
             `;
-        }).join('');
+        }).join('') : `
+            <div class="col-span-2 md:col-span-4 text-center py-16 px-6 glass-card rounded-3xl border border-slate-800">
+                <p class="text-3xl mb-4">🖼️</p>
+                <p class="text-white font-bold mb-2">没有找到匹配的作品</p>
+                <p class="text-xs text-slate-500 mb-6">换个关键词试试，或清空搜索查看全部作品</p>
+                <button data-action="clear-gallery-search" class="px-6 py-2.5 rounded-full border border-pink-500/50 text-pink-300 bg-pink-950/50 text-xs font-bold hover:bg-pink-900/50 transition-colors focus:outline-none">清空搜索</button>
+            </div>
+        `;
+        const clearBtn = document.getElementById('gallery-search-clear');
+        if (clearBtn) {
+            clearBtn.classList.toggle('hidden', !currentGalleryKeyword);
+            clearBtn.classList.toggle('flex', !!currentGalleryKeyword);
+        }
         const filterContainer = document.getElementById('gallery-filters');
         if (filterContainer) {
             const categories = ['全部', ...new Set(SITE_CONFIG_DATA.gallery.map(b => b.category))];
@@ -9100,6 +9129,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'filter-gallery') { e.preventDefault(); Renderers.renderGallery(target.getAttribute('data-cat')); }
     else if (action === 'filter-demand') { e.preventDefault(); Renderers.renderDemands(target.getAttribute('data-type')); }
     else if (action === 'filter-resources') { e.preventDefault(); Renderers.renderResources(target.getAttribute('data-type')); }
+    else if (action === 'clear-gallery-search') { e.preventDefault(); const s = document.getElementById('gallery-search'); if (s) s.value = ''; currentGalleryKeyword = ''; Renderers.renderGallery(); }
     else if (action === 'filter-blog') { e.preventDefault(); Renderers.renderBlogPosts(target.getAttribute('data-cat')); }
     else if (action === 'clear-blog-search') { e.preventDefault(); Handlers.clearBlogSearch(); }
     else if (action === 'clear-demand-search') { e.preventDefault(); Handlers.clearDemandSearch(); }
@@ -9132,6 +9162,7 @@ document.addEventListener('input', function (e) {
         if (clearBtn) clearBtn.classList.toggle('hidden', e.target.value.trim() === '');
         Renderers.renderDemandList(e.target.value);
     }
+    if (e.target.id === 'gallery-search') { currentGalleryKeyword = e.target.value; Renderers.renderGallery(); }
 });
 document.addEventListener('change', function (e) {
     if (e.target.id === 'blog-sort') { currentBlogSort = e.target.value; Renderers.renderBlogPosts(currentBlogCategory); }
