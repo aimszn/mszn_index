@@ -2238,10 +2238,59 @@ function initROICalculator() {
     teamSizeInput.addEventListener('input', updateCalculator);
     dailyHoursInput.addEventListener('input', updateCalculator);
     avgSalaryInput.addEventListener('input', updateCalculator);
-    
+
+    // 一键复制测算结果：把当前输入与测算输出拼成一段可粘贴文本
+    const copyBtn = document.getElementById('roi-copy-btn');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+            const text = [
+                '【麻升智能 · 自动化回报率测算】',
+                `业务团队人数：${teamSizeInput.value} 人`,
+                `单人每日重复劳动耗时：${dailyHoursInput.value} 小时`,
+                `员工平均月薪：${formatCurrency(parseInt(avgSalaryInput.value))} 元`,
+                `每月预计直接节省成本：¥${outMonthlySaved.innerText}`,
+                `每月释放创作/战略时间：${outHoursFreed.innerText} 小时`,
+                `每年累计节约开支：¥${outAnnualSaved.innerText}`,
+                '（按接管 80% 重复性劳动、每月 22 个工作日估算）',
+                'msznsi.com'
+            ].join('\n');
+            const done = await copyTextToClipboard(text);
+            const originalLabel = '复制测算结果';
+            copyBtn.innerText = done ? '✓ 已复制到剪贴板' : '复制失败，请手动选择复制';
+            setTimeout(() => { copyBtn.innerText = originalLabel; }, 2000);
+        });
+    }
+
     // 初始化计算一次
     updateCalculator();
 }
 
-// 挂载到 DOMContentLoaded
-document.addEventListener('DOMContentLoaded', initROICalculator);
+// 复制文本：优先用 Clipboard API，失败时回退到 textarea + execCommand
+async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* 回退到兼容方案 */ }
+    }
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+    } catch (e) {
+        return false;
+    }
+}
+
+// 挂载到 DOMContentLoaded：须等 partials 注入后再初始化，
+// 否则 ROI 输入框尚不在 DOM 中，initROICalculator 会因守卫条件直接返回。
+document.addEventListener('DOMContentLoaded', async () => {
+    if (window.loadPartials) {
+        await window.loadPartials();
+    }
+    initROICalculator();
+});
