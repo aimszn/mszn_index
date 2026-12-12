@@ -1157,6 +1157,44 @@ details > summary::-webkit-details-marker {
 }
 .testimonial-fade { animation: testimonialFade .5s ease both; }
 
+/* 全站搜索命令面板 */
+#global-search-modal.is-open { display: flex; }
+.global-search-panel { animation: globalSearchIn .22s ease both; }
+@keyframes globalSearchIn {
+    from { opacity: 0; transform: translateY(-10px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.global-search-item {
+    display: flex; align-items: flex-start; gap: .75rem; width: 100%;
+    text-align: left; padding: .8rem .9rem; border-radius: 1rem;
+    border: 1px solid transparent; background: transparent; cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.global-search-item:hover, .global-search-item.is-active {
+    background: rgba(8, 47, 73, .45); border-color: rgba(6, 182, 212, .35);
+}
+.global-search-item:focus-visible { outline: 2px solid rgba(6, 182, 212, .6); outline-offset: 1px; }
+.global-search-item mark { background: rgba(245, 158, 11, .35); color: #fde68a; border-radius: .25rem; padding: 0 .1rem; }
+@media (prefers-reduced-motion: reduce) {
+    .global-search-panel { animation: none; }
+    .global-search-item { transition: none; }
+}
+/* 全站搜索关键布局兜底：Tailwind CDN 不可用时面板仍可用（与 Tailwind 类取值一致） */
+#global-search-modal { display: none; position: fixed; inset: 0; z-index: 9990; align-items: flex-start; justify-content: center; padding: 10vh 1rem 1.5rem; box-sizing: border-box; }
+#global-search-modal .gs-backdrop { position: absolute; inset: 0; background: rgba(2, 6, 23, .8); }
+#global-search-modal .global-search-panel { position: relative; width: 100%; max-width: 42rem; margin: 0 auto; background: #0f172a; border: 1px solid rgba(51, 65, 85, .8); border-radius: 1.5rem; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+#global-search-modal .gs-head { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.5rem; border-bottom: 1px solid #1e293b; }
+#global-search-modal .gs-icon { width: 1.25rem; height: 1.25rem; color: #22d3ee; flex-shrink: 0; }
+#global-search-modal .gs-input { flex: 1; min-width: 0; background: transparent; border: none; color: #fff; font-size: 1.05rem; font-weight: 700; outline: none; }
+#global-search-modal .gs-input::placeholder { color: #64748b; }
+#global-search-modal #global-search-meta { padding: .75rem 1.5rem 0; font-size: 11px; color: #64748b; margin: 0; }
+#global-search-modal .gs-results { max-height: 52vh; overflow-y: auto; padding: .75rem 1rem; }
+#global-search-modal .gs-foot { display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding: .75rem 1.5rem; border-top: 1px solid #1e293b; font-size: 11px; color: #64748b; }
+.global-search-item > span:first-child { flex-shrink: 0; font-size: 10px; font-weight: 800; color: #67e8f9; background: rgba(8, 47, 73, .5); border: 1px solid rgba(6, 182, 212, .3); border-radius: .5rem; padding: .25rem .5rem; white-space: nowrap; }
+.global-search-item > span:last-child { min-width: 0; }
+.global-search-item > span:last-child > span:first-child { display: block; font-size: .875rem; font-weight: 700; color: #fff; line-height: 1.4; }
+.global-search-item > span:last-child > span + span { display: block; font-size: .75rem; color: #94a3b8; line-height: 1.6; margin-top: .25rem; }
+
 /* ============================================
    案例页专属样式
    ============================================ */
@@ -1249,11 +1287,23 @@ details > summary::-webkit-details-marker {
                     class="nav-link text-base font-bold text-cyan-400 hover:text-cyan-300 transition-colors flex items-center gap-1"
                     data-view="dashboard"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
                     监控大盘</button>
+                <button type="button" data-action="open-global-search" aria-label="全站搜索"
+                    class="flex items-center gap-2 px-4 py-2.5 rounded-full border border-slate-700/80 bg-slate-900/60 text-slate-400 text-sm font-bold hover:text-white hover:border-cyan-500/50 transition-all shrink-0 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-cyan-500/50">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
+                    <span>全站搜索</span>
+                    <kbd class="text-[10px] font-mono text-slate-500 border border-slate-700 rounded px-1.5 py-0.5">⌘K</kbd>
+                </button>
                 <button type="button" data-action="scroll-contact"
                     class="px-6 py-2.5 rounded-full bg-white text-slate-950 text-sm font-black shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:scale-105 transition-all shrink-0 whitespace-nowrap">合作咨询</button>
             </div>
 
-            <div class="xl:hidden">
+            <div class="xl:hidden flex items-center gap-1">
+                <button type="button" data-action="open-global-search"
+                    class="p-2 text-slate-300 hover:text-white transition-colors" aria-label="全站搜索"><svg
+                        class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+                    </svg></button>
                 <button type="button" data-action="toggle-mobile" data-state="true"
                     class="p-2 text-slate-300 hover:text-white transition-colors" aria-label="打开移动端菜单"><svg
                         class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -6791,6 +6841,28 @@ details > summary::-webkit-details-marker {
 
 </div>
 
+<!-- 全站搜索（Ctrl/⌘+K 命令面板）：跨博客 / 数字员工 / 资源 / 画廊 / FAQ / 需求等统一检索 -->
+<div id="global-search-modal" class="fixed inset-0 z-[9990] hidden items-start justify-center px-4 pt-[10vh] pb-6"
+    role="dialog" aria-modal="true" aria-label="全站搜索">
+    <div class="gs-backdrop absolute inset-0 bg-slate-950/80 backdrop-blur-sm" data-action="close-global-search"></div>
+    <div class="global-search-panel relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.6)] overflow-hidden">
+        <div class="gs-head flex items-center gap-3 px-5 sm:px-6 py-4 border-b border-slate-800">
+            <svg class="gs-icon w-5 h-5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
+            <input id="global-search-input" type="search" autocomplete="off"
+                placeholder="搜索文章、数字员工、资源、作品、常见问题…"
+                aria-label="全站搜索关键词"
+                class="gs-input flex-1 min-w-0 bg-transparent text-white text-base sm:text-lg font-bold placeholder-slate-500 focus:outline-none">
+            <button type="button" data-action="close-global-search" aria-label="关闭全站搜索"
+                class="shrink-0 text-[10px] font-mono text-slate-400 border border-slate-700 rounded-lg px-2 py-1 hover:text-white hover:border-slate-500 transition-colors focus:outline-none">ESC</button>
+        </div>
+        <p id="global-search-meta" class="px-5 sm:px-6 pt-3 text-[11px] font-mono text-slate-500"></p>
+        <div id="global-search-results" class="gs-results max-h-[52vh] overflow-y-auto px-3 sm:px-4 py-3" role="listbox" aria-label="搜索结果"></div>
+        <div class="gs-foot flex flex-wrap items-center gap-x-4 gap-y-1 px-5 sm:px-6 py-3 border-t border-slate-800 text-[11px] text-slate-500 font-mono">
+            <span>↑↓ 选择</span><span>Enter 打开</span><span>Esc 关闭</span><span>Ctrl/⌘ + K 随时唤起</span>
+        </div>
+    </div>
+</div>
+
 
     <!-- JavaScript 模块 -->
     <script>window.MSZN_GLOBAL_CONFIG = {"base": {"brand": "麻升智能工作室", "brandEn": "AIMSZN Studio", "logo": "assets/images/aimszn_studio_logo.png", "email": "mszn@msznsi.com", "wechat": "AIMSZN", "copyrightYear": "2026"}, "media": {"demoAudio": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", "videoB_Url": "https://www.w3schools.com/html/mov_bbb.mp4", "videoB_Poster": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=800", "videoC_Url": "https://www.w3schools.com/html/mov_bbb.mp4", "videoC_Poster": "https://images.unsplash.com/photo-1618331835717-801e976710b2?q=80&w=800", "wechatQrCode": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=200&auto=format&fit=crop", "social": {"wechat": {"title": "主理人微信", "desc": "扫码添加主理人，获取一对一架构咨询", "icon": "💬", "colorClass": "text-[#07C160]", "bgClass": "bg-[#07C160]/10", "borderClass": "border-[#07C160]/30", "qrUrl": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=400&auto=format&fit=crop"}, "videoChannel": {"title": "微信视频号", "desc": "扫码关注视频号，获取 AI 实战视频教学", "icon": "🎬", "colorClass": "text-[#E6A23C]", "bgClass": "bg-[#E6A23C]/10", "borderClass": "border-[#E6A23C]/30", "qrUrl": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=400&auto=format&fit=crop"}, "xiaohongshu": {"title": "小红书主页", "desc": "扫码关注小红书，看一人公司成长日记", "icon": "📕", "colorClass": "text-[#ff2442]", "bgClass": "bg-[#ff2442]/10", "borderClass": "border-[#ff2442]/30", "qrUrl": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=400&auto=format&fit=crop"}, "douyin": {"title": "抖音主页", "desc": "扫码关注抖音，围观 AI 自动化搞钱玩法", "icon": "🎵", "colorClass": "text-[#00f2fe]", "bgClass": "bg-[#00f2fe]/10", "borderClass": "border-[#00f2fe]/30", "qrUrl": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=400&auto=format&fit=crop"}}}, "api": {"n8nWebhook": "http://192.168.1.58:5678/webhook-test/efficiency-diagnosis", "newsletterWebhook": "https://your-n8n-instance.com/webhook/newsletter-subscribe"}, "difyChatbot": {"baseUrl": "https://dify.cursormax.fun", "token": "p8rzCN5Yl0JnX2GJ", "inputs": {"current_page": "麻升智能工作室-官网交互终端"}}, "agents": {"floatingCs": "https://udify.app/chat/YOUR_DIFY_CS_TOKEN", "booking": "https://your-n8n-instance.com/webhook/chat/YOUR_BOOKING_TOKEN", "credit": "https://udify.app/chat/YOUR_CREDIT_TOKEN", "copywriter": "https://your-n8n-instance.com/webhook/chat/YOUR_COPY_TOKEN", "localStore": "https://udify.app/chat/YOUR_LOCALSTORE_TOKEN", "digitalHuman": "https://udify.app/chat/YOUR_HUMAN_TOKEN", "poet": "https://udify.app/chat/YOUR_POET_TOKEN", "qinhuai": "https://your-n8n-instance.com/webhook/chat/YOUR_QINHUAI_TOKEN", "script": "https://udify.app/chat/YOUR_SCRIPT_TOKEN", "tarot": "https://udify.app/chat/YOUR_TAROT_TOKEN", "gameDM": "https://udify.app/chat/YOUR_GAMEDM_TOKEN", "ipClone": "https://udify.app/chat/YOUR_IPCLONE_TOKEN", "workplace": "https://udify.app/chat/YOUR_WORKPLACE_TOKEN", "tutor": "https://udify.app/chat/YOUR_TUTOR_TOKEN", "localPromo": "https://udify.app/chat/YOUR_PROMO_TOKEN", "blogRag": "http://192.168.1.58:5678/webhook/ai-insight-retrieval"}};</script>
@@ -8520,6 +8592,7 @@ const Handlers = {
     // closeCaseModal / closeSandbox 在 cases.js 中定义为全局函数，需做存在性守卫。
     closeTopmostOverlay: function () {
         const overlays = [
+            { id: 'global-search-modal', close: function () { GlobalSearch.close(); } },
             { id: 'view-workspace', close: function () { if (window.WorkspaceUI) window.WorkspaceUI.close(); } },
             { id: 'case-modal', close: function () { if (typeof closeCaseModal === 'function') closeCaseModal(); } },
             { id: 'sandbox-modal', close: function () { if (typeof window.closeSandbox === 'function') window.closeSandbox(); } },
@@ -9447,11 +9520,181 @@ function openBlogFromHash() {
 
 window.addEventListener('hashchange', openBlogFromHash);
 
+// ---- 全站搜索（Ctrl/⌘+K 命令面板）----
+// 索引在打开时按当前 SITE_CONFIG_DATA 现场组装，数据更新后无需维护第二份清单。
+const GlobalSearch = {
+    results: [],
+    activeIdx: 0,
+    escapeHtml: function (s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    },
+    highlight: function (text, kw) {
+        const safe = GlobalSearch.escapeHtml(text);
+        if (!kw) return safe;
+        const idx = safe.toLowerCase().indexOf(GlobalSearch.escapeHtml(kw).toLowerCase());
+        if (idx === -1) return safe;
+        const len = GlobalSearch.escapeHtml(kw).length;
+        return safe.slice(0, idx) + '<mark>' + safe.slice(idx, idx + len) + '</mark>' + safe.slice(idx + len);
+    },
+    buildIndex: function () {
+        const d = SITE_CONFIG_DATA || {};
+        const c = d.content || {};
+        const items = [];
+        (d.blogs || []).forEach(b => items.push({ kind: 'blog', type: '📖 AI 洞察', title: b.title, desc: b.summary || '', extra: [b.category, b.date, b.readTime].join(' '), id: b.id, featured: !!b.featured }));
+        (c.digitalEmployees || []).forEach(e => items.push({ kind: 'employee', type: '🤖 数字员工', title: e.title, desc: e.desc || '', extra: [e.metric].concat(e.tags || []).join(' ') }));
+        (c.dailyAgents || []).forEach(a => items.push({ kind: 'agent', type: '⭐ 日常智能体', title: a.title, desc: a.desc || '', extra: [a.target].concat(a.tags || []).join(' ') }));
+        (c.resources || []).forEach(r => items.push({ kind: 'resource', type: '📦 资源库', title: r.title, desc: r.desc || '', extra: r.type || '' }));
+        (d.gallery || []).forEach(g => items.push({ kind: 'gallery', type: '🎨 数字画廊', title: g.title, desc: g.prompt || '', extra: [g.category, g.engine].join(' '), id: g.id }));
+        (c.blueprints || []).forEach(b => items.push({ kind: 'blueprint-b', type: '🧩 工作流蓝图', title: b.title, desc: b.desc || '', extra: [b.roi].concat((b.nodes || []).map(n => n.name)).join(' ') }));
+        (c.cBlueprints || []).forEach(b => items.push({ kind: 'blueprint-c', type: '🧩 工作流蓝图', title: b.title, desc: b.desc || '', extra: [b.roi].concat((b.nodes || []).map(n => n.name)).join(' ') }));
+        Object.keys(c.pricing || {}).forEach(key => {
+            const p = c.pricing[key];
+            items.push({ kind: key.indexOf('c_') === 0 ? 'pricing-c' : 'pricing-b', type: '💰 定价方案', title: p.title, desc: (p.features || []).join('、'), extra: '¥' + p.price + ' ' + (p.desc || '') });
+        });
+        (d.demands || []).forEach(x => items.push({ kind: 'demand', type: '📊 需求动态', title: x.title, desc: x.req || '', extra: [x.client, x.label].concat(x.tags || []).join(' '), id: x.id }));
+        (c.faqs || []).forEach(f => items.push({ kind: 'faq', type: '❓ 常见问题', title: f.q, desc: f.a || '', extra: '' }));
+        return items;
+    },
+    search: function (kw) {
+        const q = (kw || '').trim().toLowerCase();
+        const index = GlobalSearch.buildIndex();
+        if (!q) {
+            // 空关键词：先推精选文章，再补数字员工，给用户一个可点的起点
+            const featured = index.filter(x => x.kind === 'blog' && x.featured);
+            const employees = index.filter(x => x.kind === 'employee');
+            const agents = index.filter(x => x.kind === 'agent');
+            const resources = index.filter(x => x.kind === 'resource');
+            return { list: featured.concat(employees, agents, resources).slice(0, 8), total: index.length, recommended: true };
+        }
+        const scored = [];
+        index.forEach(item => {
+            const title = item.title.toLowerCase();
+            const hay = (item.title + ' ' + item.desc + ' ' + item.extra).toLowerCase();
+            if (hay.indexOf(q) === -1) return;
+            // 标题命中优先，其次标题开头命中，最后正文命中
+            const score = title.indexOf(q) === 0 ? 0 : (title.indexOf(q) !== -1 ? 1 : 2);
+            scored.push({ item: item, score: score });
+        });
+        scored.sort((a, b) => a.score - b.score);
+        return { list: scored.slice(0, 12).map(x => x.item), total: scored.length, recommended: false };
+    },
+    render: function () {
+        const input = document.getElementById('global-search-input');
+        const box = document.getElementById('global-search-results');
+        const meta = document.getElementById('global-search-meta');
+        if (!input || !box) return;
+        const kw = input.value.trim();
+        const found = GlobalSearch.search(kw);
+        GlobalSearch.results = found.list;
+        GlobalSearch.activeIdx = 0;
+        if (meta) {
+            meta.textContent = found.recommended
+                ? '推荐内容 · 全站共 ' + found.total + ' 条可检索（文章 / 数字员工 / 资源 / 作品 / 蓝图 / 定价 / 需求 / FAQ）'
+                : (found.total ? '找到 ' + found.total + ' 条结果' + (found.total > found.list.length ? '，显示前 ' + found.list.length + ' 条' : '') : '');
+        }
+        if (!found.list.length) {
+            box.innerHTML = '<div class="text-center py-12 px-6">'
+                + '<p class="text-3xl mb-3">🔍</p>'
+                + '<p class="text-white font-bold mb-1">没有找到与「' + GlobalSearch.escapeHtml(kw) + '」相关的内容</p>'
+                + '<p class="text-xs text-slate-500">换个关键词试试，例如：n8n、小红书、私域、交付周期</p></div>';
+            return;
+        }
+        box.innerHTML = found.list.map((item, idx) =>
+            '<button type="button" role="option" data-action="global-search-result" data-idx="' + idx + '"'
+            + ' class="global-search-item' + (idx === GlobalSearch.activeIdx ? ' is-active' : '') + '"'
+            + ' aria-selected="' + (idx === GlobalSearch.activeIdx) + '">'
+            + '<span class="shrink-0 text-[10px] font-black tracking-wider text-cyan-300 bg-cyan-950/50 border border-cyan-500/30 rounded-lg px-2 py-1 mt-0.5 whitespace-nowrap">' + GlobalSearch.escapeHtml(item.type) + '</span>'
+            + '<span class="min-w-0"><span class="block text-sm font-bold text-white leading-snug">' + GlobalSearch.highlight(item.title, kw) + '</span>'
+            + (item.desc ? '<span class="block text-xs text-slate-400 leading-relaxed mt-1 line-clamp-2">' + GlobalSearch.highlight(item.desc, kw) + '</span>' : '')
+            + '</span></button>'
+        ).join('');
+    },
+    setActive: function (idx) {
+        const box = document.getElementById('global-search-results');
+        if (!box || !GlobalSearch.results.length) return;
+        GlobalSearch.activeIdx = (idx + GlobalSearch.results.length) % GlobalSearch.results.length;
+        box.querySelectorAll('.global-search-item').forEach((el, i) => {
+            el.classList.toggle('is-active', i === GlobalSearch.activeIdx);
+            el.setAttribute('aria-selected', i === GlobalSearch.activeIdx ? 'true' : 'false');
+            if (i === GlobalSearch.activeIdx) el.scrollIntoView({ block: 'nearest' });
+        });
+    },
+    open: function () {
+        const modal = document.getElementById('global-search-modal');
+        const input = document.getElementById('global-search-input');
+        if (!modal) return;
+        Handlers.toggleMobileMenu(false);
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        GlobalSearch.render();
+        if (input) { input.focus(); input.select(); }
+    },
+    close: function () {
+        const modal = document.getElementById('global-search-modal');
+        if (!modal) return;
+        modal.style.display = 'none';
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+    },
+    scrollToEl: function (id) {
+        // switchView 会平滑滚回顶部，等它结束再滚到目标区块，避免两次滚动打架
+        setTimeout(() => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const navH = document.getElementById('main-nav') ? document.getElementById('main-nav').offsetHeight : 80;
+            const top = el.getBoundingClientRect().top + window.scrollY - navH - 16;
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
+        }, 480);
+    },
+    prefillSearch: function (inputId, value) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+    go: function (idx) {
+        const item = GlobalSearch.results[idx];
+        if (!item) return;
+        const kw = (document.getElementById('global-search-input') || {}).value || '';
+        GlobalSearch.close();
+        if (item.kind === 'blog') { Handlers.switchView('blog'); Handlers.openBlog(item.id); }
+        else if (item.kind === 'gallery') { Handlers.switchView('moying'); Handlers.openGallery(item.id); }
+        else if (item.kind === 'demand') { Handlers.switchView('dashboard'); Handlers.showSolution(item.id); GlobalSearch.scrollToEl('demand-list'); }
+        else if (item.kind === 'employee') { Handlers.switchView('masheng'); GlobalSearch.prefillSearch('digital-employee-search', item.title); GlobalSearch.scrollToEl('digital-employees-grid'); }
+        else if (item.kind === 'agent') { Handlers.switchView('moying'); GlobalSearch.scrollToEl('daily-agents-grid'); }
+        else if (item.kind === 'resource') { Handlers.switchView('blog'); GlobalSearch.prefillSearch('resources-search', item.title); GlobalSearch.scrollToEl('resources-grid'); }
+        else if (item.kind === 'blueprint-b') { Handlers.switchView('masheng'); GlobalSearch.scrollToEl('workflow-blueprints-grid'); }
+        else if (item.kind === 'blueprint-c') { Handlers.switchView('moying'); GlobalSearch.scrollToEl('workflow-blueprints-c-grid'); }
+        else if (item.kind === 'pricing-b') { Handlers.switchView('masheng'); GlobalSearch.scrollToEl('pricing-b-grid'); }
+        else if (item.kind === 'pricing-c') { Handlers.switchView('moying'); GlobalSearch.scrollToEl('pricing-c-grid'); }
+        else if (item.kind === 'faq') { GlobalSearch.prefillSearch('faq-search', kw.trim() || item.title); GlobalSearch.scrollToEl('faq-list'); }
+    }
+};
+
+// Ctrl/⌘+K 唤起全站搜索；面板内 ↑↓ 选择、Enter 打开（Esc 由既有 closeTopmostOverlay 处理）
+document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        const modal = document.getElementById('global-search-modal');
+        if (modal && Handlers.isOverlayOpen(modal)) GlobalSearch.close();
+        else GlobalSearch.open();
+        return;
+    }
+    const input = document.getElementById('global-search-input');
+    if (!input || document.activeElement !== input) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); GlobalSearch.setActive(GlobalSearch.activeIdx + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); GlobalSearch.setActive(GlobalSearch.activeIdx - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); GlobalSearch.go(GlobalSearch.activeIdx); }
+});
+
 // ----------------------------------------------------------------------
 // 7. 事件代理绑定
 // ----------------------------------------------------------------------
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains('fixed') && e.target.classList.contains('inset-0')) {
+        GlobalSearch.close();
         Handlers.closeDiagnosisInputModal();
         Handlers.closeDiagnosisResult();
         Handlers.closeAgent();
@@ -9601,9 +9844,13 @@ document.addEventListener('click', function (e) {
     else if (action === 'sandbox-history-delete') { e.preventDefault(); Handlers.deleteSandboxHistory(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'sandbox-history-clear') { e.preventDefault(); Handlers.clearSandboxHistory(); }
     else if (action === 'print') { e.preventDefault(); window.print(); }
+    else if (action === 'open-global-search') { e.preventDefault(); GlobalSearch.open(); }
+    else if (action === 'close-global-search') { e.preventDefault(); GlobalSearch.close(); }
+    else if (action === 'global-search-result') { e.preventDefault(); GlobalSearch.go(parseInt(target.getAttribute('data-idx'))); }
 });
 
 document.addEventListener('input', function (e) {
+    if (e.target.id === 'global-search-input') { GlobalSearch.render(); }
     if (e.target.id === 'roi-emp' || e.target.id === 'roi-sal') { Handlers.calculateROI(); }
     if (e.target.id === 'roi-c-count' || e.target.id === 'roi-c-cost') { Handlers.calculateROIC(); }
     if (e.target.id === 'digital-employee-search') { Renderers.renderDigitalEmployees(e.target.value); }

@@ -1683,6 +1683,7 @@ const Handlers = {
     // closeCaseModal / closeSandbox 在 cases.js 中定义为全局函数，需做存在性守卫。
     closeTopmostOverlay: function () {
         const overlays = [
+            { id: 'global-search-modal', close: function () { GlobalSearch.close(); } },
             { id: 'view-workspace', close: function () { if (window.WorkspaceUI) window.WorkspaceUI.close(); } },
             { id: 'case-modal', close: function () { if (typeof closeCaseModal === 'function') closeCaseModal(); } },
             { id: 'sandbox-modal', close: function () { if (typeof window.closeSandbox === 'function') window.closeSandbox(); } },
@@ -2610,11 +2611,181 @@ function openBlogFromHash() {
 
 window.addEventListener('hashchange', openBlogFromHash);
 
+// ---- 全站搜索（Ctrl/⌘+K 命令面板）----
+// 索引在打开时按当前 SITE_CONFIG_DATA 现场组装，数据更新后无需维护第二份清单。
+const GlobalSearch = {
+    results: [],
+    activeIdx: 0,
+    escapeHtml: function (s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    },
+    highlight: function (text, kw) {
+        const safe = GlobalSearch.escapeHtml(text);
+        if (!kw) return safe;
+        const idx = safe.toLowerCase().indexOf(GlobalSearch.escapeHtml(kw).toLowerCase());
+        if (idx === -1) return safe;
+        const len = GlobalSearch.escapeHtml(kw).length;
+        return safe.slice(0, idx) + '<mark>' + safe.slice(idx, idx + len) + '</mark>' + safe.slice(idx + len);
+    },
+    buildIndex: function () {
+        const d = SITE_CONFIG_DATA || {};
+        const c = d.content || {};
+        const items = [];
+        (d.blogs || []).forEach(b => items.push({ kind: 'blog', type: '📖 AI 洞察', title: b.title, desc: b.summary || '', extra: [b.category, b.date, b.readTime].join(' '), id: b.id, featured: !!b.featured }));
+        (c.digitalEmployees || []).forEach(e => items.push({ kind: 'employee', type: '🤖 数字员工', title: e.title, desc: e.desc || '', extra: [e.metric].concat(e.tags || []).join(' ') }));
+        (c.dailyAgents || []).forEach(a => items.push({ kind: 'agent', type: '⭐ 日常智能体', title: a.title, desc: a.desc || '', extra: [a.target].concat(a.tags || []).join(' ') }));
+        (c.resources || []).forEach(r => items.push({ kind: 'resource', type: '📦 资源库', title: r.title, desc: r.desc || '', extra: r.type || '' }));
+        (d.gallery || []).forEach(g => items.push({ kind: 'gallery', type: '🎨 数字画廊', title: g.title, desc: g.prompt || '', extra: [g.category, g.engine].join(' '), id: g.id }));
+        (c.blueprints || []).forEach(b => items.push({ kind: 'blueprint-b', type: '🧩 工作流蓝图', title: b.title, desc: b.desc || '', extra: [b.roi].concat((b.nodes || []).map(n => n.name)).join(' ') }));
+        (c.cBlueprints || []).forEach(b => items.push({ kind: 'blueprint-c', type: '🧩 工作流蓝图', title: b.title, desc: b.desc || '', extra: [b.roi].concat((b.nodes || []).map(n => n.name)).join(' ') }));
+        Object.keys(c.pricing || {}).forEach(key => {
+            const p = c.pricing[key];
+            items.push({ kind: key.indexOf('c_') === 0 ? 'pricing-c' : 'pricing-b', type: '💰 定价方案', title: p.title, desc: (p.features || []).join('、'), extra: '¥' + p.price + ' ' + (p.desc || '') });
+        });
+        (d.demands || []).forEach(x => items.push({ kind: 'demand', type: '📊 需求动态', title: x.title, desc: x.req || '', extra: [x.client, x.label].concat(x.tags || []).join(' '), id: x.id }));
+        (c.faqs || []).forEach(f => items.push({ kind: 'faq', type: '❓ 常见问题', title: f.q, desc: f.a || '', extra: '' }));
+        return items;
+    },
+    search: function (kw) {
+        const q = (kw || '').trim().toLowerCase();
+        const index = GlobalSearch.buildIndex();
+        if (!q) {
+            // 空关键词：先推精选文章，再补数字员工，给用户一个可点的起点
+            const featured = index.filter(x => x.kind === 'blog' && x.featured);
+            const employees = index.filter(x => x.kind === 'employee');
+            const agents = index.filter(x => x.kind === 'agent');
+            const resources = index.filter(x => x.kind === 'resource');
+            return { list: featured.concat(employees, agents, resources).slice(0, 8), total: index.length, recommended: true };
+        }
+        const scored = [];
+        index.forEach(item => {
+            const title = item.title.toLowerCase();
+            const hay = (item.title + ' ' + item.desc + ' ' + item.extra).toLowerCase();
+            if (hay.indexOf(q) === -1) return;
+            // 标题命中优先，其次标题开头命中，最后正文命中
+            const score = title.indexOf(q) === 0 ? 0 : (title.indexOf(q) !== -1 ? 1 : 2);
+            scored.push({ item: item, score: score });
+        });
+        scored.sort((a, b) => a.score - b.score);
+        return { list: scored.slice(0, 12).map(x => x.item), total: scored.length, recommended: false };
+    },
+    render: function () {
+        const input = document.getElementById('global-search-input');
+        const box = document.getElementById('global-search-results');
+        const meta = document.getElementById('global-search-meta');
+        if (!input || !box) return;
+        const kw = input.value.trim();
+        const found = GlobalSearch.search(kw);
+        GlobalSearch.results = found.list;
+        GlobalSearch.activeIdx = 0;
+        if (meta) {
+            meta.textContent = found.recommended
+                ? '推荐内容 · 全站共 ' + found.total + ' 条可检索（文章 / 数字员工 / 资源 / 作品 / 蓝图 / 定价 / 需求 / FAQ）'
+                : (found.total ? '找到 ' + found.total + ' 条结果' + (found.total > found.list.length ? '，显示前 ' + found.list.length + ' 条' : '') : '');
+        }
+        if (!found.list.length) {
+            box.innerHTML = '<div class="text-center py-12 px-6">'
+                + '<p class="text-3xl mb-3">🔍</p>'
+                + '<p class="text-white font-bold mb-1">没有找到与「' + GlobalSearch.escapeHtml(kw) + '」相关的内容</p>'
+                + '<p class="text-xs text-slate-500">换个关键词试试，例如：n8n、小红书、私域、交付周期</p></div>';
+            return;
+        }
+        box.innerHTML = found.list.map((item, idx) =>
+            '<button type="button" role="option" data-action="global-search-result" data-idx="' + idx + '"'
+            + ' class="global-search-item' + (idx === GlobalSearch.activeIdx ? ' is-active' : '') + '"'
+            + ' aria-selected="' + (idx === GlobalSearch.activeIdx) + '">'
+            + '<span class="shrink-0 text-[10px] font-black tracking-wider text-cyan-300 bg-cyan-950/50 border border-cyan-500/30 rounded-lg px-2 py-1 mt-0.5 whitespace-nowrap">' + GlobalSearch.escapeHtml(item.type) + '</span>'
+            + '<span class="min-w-0"><span class="block text-sm font-bold text-white leading-snug">' + GlobalSearch.highlight(item.title, kw) + '</span>'
+            + (item.desc ? '<span class="block text-xs text-slate-400 leading-relaxed mt-1 line-clamp-2">' + GlobalSearch.highlight(item.desc, kw) + '</span>' : '')
+            + '</span></button>'
+        ).join('');
+    },
+    setActive: function (idx) {
+        const box = document.getElementById('global-search-results');
+        if (!box || !GlobalSearch.results.length) return;
+        GlobalSearch.activeIdx = (idx + GlobalSearch.results.length) % GlobalSearch.results.length;
+        box.querySelectorAll('.global-search-item').forEach((el, i) => {
+            el.classList.toggle('is-active', i === GlobalSearch.activeIdx);
+            el.setAttribute('aria-selected', i === GlobalSearch.activeIdx ? 'true' : 'false');
+            if (i === GlobalSearch.activeIdx) el.scrollIntoView({ block: 'nearest' });
+        });
+    },
+    open: function () {
+        const modal = document.getElementById('global-search-modal');
+        const input = document.getElementById('global-search-input');
+        if (!modal) return;
+        Handlers.toggleMobileMenu(false);
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        GlobalSearch.render();
+        if (input) { input.focus(); input.select(); }
+    },
+    close: function () {
+        const modal = document.getElementById('global-search-modal');
+        if (!modal) return;
+        modal.style.display = 'none';
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+    },
+    scrollToEl: function (id) {
+        // switchView 会平滑滚回顶部，等它结束再滚到目标区块，避免两次滚动打架
+        setTimeout(() => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const navH = document.getElementById('main-nav') ? document.getElementById('main-nav').offsetHeight : 80;
+            const top = el.getBoundingClientRect().top + window.scrollY - navH - 16;
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
+        }, 480);
+    },
+    prefillSearch: function (inputId, value) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+    go: function (idx) {
+        const item = GlobalSearch.results[idx];
+        if (!item) return;
+        const kw = (document.getElementById('global-search-input') || {}).value || '';
+        GlobalSearch.close();
+        if (item.kind === 'blog') { Handlers.switchView('blog'); Handlers.openBlog(item.id); }
+        else if (item.kind === 'gallery') { Handlers.switchView('moying'); Handlers.openGallery(item.id); }
+        else if (item.kind === 'demand') { Handlers.switchView('dashboard'); Handlers.showSolution(item.id); GlobalSearch.scrollToEl('demand-list'); }
+        else if (item.kind === 'employee') { Handlers.switchView('masheng'); GlobalSearch.prefillSearch('digital-employee-search', item.title); GlobalSearch.scrollToEl('digital-employees-grid'); }
+        else if (item.kind === 'agent') { Handlers.switchView('moying'); GlobalSearch.scrollToEl('daily-agents-grid'); }
+        else if (item.kind === 'resource') { Handlers.switchView('blog'); GlobalSearch.prefillSearch('resources-search', item.title); GlobalSearch.scrollToEl('resources-grid'); }
+        else if (item.kind === 'blueprint-b') { Handlers.switchView('masheng'); GlobalSearch.scrollToEl('workflow-blueprints-grid'); }
+        else if (item.kind === 'blueprint-c') { Handlers.switchView('moying'); GlobalSearch.scrollToEl('workflow-blueprints-c-grid'); }
+        else if (item.kind === 'pricing-b') { Handlers.switchView('masheng'); GlobalSearch.scrollToEl('pricing-b-grid'); }
+        else if (item.kind === 'pricing-c') { Handlers.switchView('moying'); GlobalSearch.scrollToEl('pricing-c-grid'); }
+        else if (item.kind === 'faq') { GlobalSearch.prefillSearch('faq-search', kw.trim() || item.title); GlobalSearch.scrollToEl('faq-list'); }
+    }
+};
+
+// Ctrl/⌘+K 唤起全站搜索；面板内 ↑↓ 选择、Enter 打开（Esc 由既有 closeTopmostOverlay 处理）
+document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        const modal = document.getElementById('global-search-modal');
+        if (modal && Handlers.isOverlayOpen(modal)) GlobalSearch.close();
+        else GlobalSearch.open();
+        return;
+    }
+    const input = document.getElementById('global-search-input');
+    if (!input || document.activeElement !== input) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); GlobalSearch.setActive(GlobalSearch.activeIdx + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); GlobalSearch.setActive(GlobalSearch.activeIdx - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); GlobalSearch.go(GlobalSearch.activeIdx); }
+});
+
 // ----------------------------------------------------------------------
 // 7. 事件代理绑定
 // ----------------------------------------------------------------------
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains('fixed') && e.target.classList.contains('inset-0')) {
+        GlobalSearch.close();
         Handlers.closeDiagnosisInputModal();
         Handlers.closeDiagnosisResult();
         Handlers.closeAgent();
@@ -2764,9 +2935,13 @@ document.addEventListener('click', function (e) {
     else if (action === 'sandbox-history-delete') { e.preventDefault(); Handlers.deleteSandboxHistory(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'sandbox-history-clear') { e.preventDefault(); Handlers.clearSandboxHistory(); }
     else if (action === 'print') { e.preventDefault(); window.print(); }
+    else if (action === 'open-global-search') { e.preventDefault(); GlobalSearch.open(); }
+    else if (action === 'close-global-search') { e.preventDefault(); GlobalSearch.close(); }
+    else if (action === 'global-search-result') { e.preventDefault(); GlobalSearch.go(parseInt(target.getAttribute('data-idx'))); }
 });
 
 document.addEventListener('input', function (e) {
+    if (e.target.id === 'global-search-input') { GlobalSearch.render(); }
     if (e.target.id === 'roi-emp' || e.target.id === 'roi-sal') { Handlers.calculateROI(); }
     if (e.target.id === 'roi-c-count' || e.target.id === 'roi-c-cost') { Handlers.calculateROIC(); }
     if (e.target.id === 'digital-employee-search') { Renderers.renderDigitalEmployees(e.target.value); }
