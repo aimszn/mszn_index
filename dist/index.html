@@ -4608,6 +4608,8 @@ details > summary::-webkit-details-marker {
                 </select>
                 <span id="blog-count" class="text-xs text-slate-500 font-mono"></span>
             </div>
+            <div id="blog-filters" class="flex flex-wrap justify-center gap-3 mb-6"></div>
+            <div id="blog-readtime-filters" class="flex flex-wrap justify-center gap-3 mb-16"></div>
             <div id="blog-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"></div>
             <div id="blog-empty" class="hidden text-center py-20">
                 <p class="text-4xl mb-6">🔍</p>
@@ -6927,6 +6929,7 @@ const BlogReadStore = {
         if (ids.indexOf(id) === -1) { ids.push(id); try { localStorage.setItem(this.key, JSON.stringify(ids)); } catch (e) { /* 存储不可用时静默跳过 */ } }
     }
 };
+let currentBlogReadTime = '全部时长';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -7558,6 +7561,51 @@ const Renderers = {
         } else {
         grid.innerHTML = filtered.map((b, index) => {
             const isFeatured = currentBlogCat === '全部' && b.featured && index === 0;
+    renderBlogReadTimeFilters: function () {
+        const container = document.getElementById('blog-readtime-filters');
+        if (!container || !SITE_CONFIG_DATA.blogs) return;
+        const ranges = [
+            { label: '全部时长', min: 0, max: Infinity },
+            { label: '≤ 5 分钟', min: 0, max: 5 },
+            { label: '6–8 分钟', min: 6, max: 8 },
+            { label: '9 分钟以上', min: 9, max: Infinity },
+        ];
+        container.innerHTML = ranges.map(r => {
+            const count = r.label === '全部时长' ? SITE_CONFIG_DATA.blogs.length : SITE_CONFIG_DATA.blogs.filter(b => {
+                const m = parseInt(b.readTime, 10) || 5;
+                return m >= r.min && m <= r.max;
+            }).length;
+            const active = r.label === currentBlogReadTime;
+            return `<button data-action="filter-blog-readtime" data-range="${r.label}" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${active ? 'border-amber-500/50 text-amber-300 bg-amber-950/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}">${r.label}（${count}）</button>`;
+        }).join('');
+    },
+    renderBlogPosts: function (category, readTimeRange) {
+        const grid = document.getElementById('blog-grid');
+        if (!grid || !SITE_CONFIG_DATA.blogs) return;
+        if (typeof category === 'string') currentBlogCategory = category;
+        if (typeof readTimeRange === 'string') currentBlogReadTime = readTimeRange;
+        const inRange = (b) => {
+            if (currentBlogReadTime === '全部时长') return true;
+            const m = parseInt(b.readTime, 10) || 5;
+            if (currentBlogReadTime === '≤ 5 分钟') return m <= 5;
+            if (currentBlogReadTime === '6–8 分钟') return m >= 6 && m <= 8;
+            if (currentBlogReadTime === '9 分钟以上') return m >= 9;
+            return true;
+        };
+        const filtered = SITE_CONFIG_DATA.blogs.filter(b =>
+            (currentBlogCategory === '全部' || b.category === currentBlogCategory) && inRange(b));
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `
+                <div class="col-span-full text-center py-20 reveal-on-scroll">
+                    <div class="text-5xl mb-6">🔍</div>
+                    <h4 class="text-xl font-bold text-white mb-3 tracking-tight">该组合下暂无文章</h4>
+                    <p class="text-slate-400 text-sm mb-8 font-light">「${currentBlogCategory}」分类中没有${currentBlogReadTime}的文章，试试放宽时长或切换其他分类。</p>
+                    <button data-action="reset-blog-filters" class="px-8 py-3 rounded-full border border-amber-500/50 text-amber-300 bg-amber-950/50 text-sm font-bold transition-all duration-300 hover:bg-amber-900/50 focus:outline-none">查看全部 ${SITE_CONFIG_DATA.blogs.length} 篇文章</button>
+                </div>`;
+        } else {
+            grid.innerHTML = filtered.map((b, index) => {
+            const isFeatured = currentBlogCategory === '全部' && currentBlogReadTime === '全部时长' && b.featured && index === 0;
             const gridClass = isFeatured ? 'md:col-span-2 lg:col-span-2 xl:col-span-2 row-span-2' : 'col-span-1';
             const flexClass = isFeatured ? 'flex-col md:flex-row' : 'flex-col';
             const imgWrapperClass = isFeatured ? 'w-full md:w-1/2 relative min-h-[240px] md:min-h-[auto] shrink-0' : 'w-full relative h-48 sm:h-56 shrink-0';
@@ -7601,6 +7649,10 @@ const Renderers = {
             const c = el.getAttribute('data-cat');
             el.className = `filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${c === currentBlogCategory ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}`;
             el.className = `filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${c === currentBlogCat ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}`;
+        });
+        document.querySelectorAll('#blog-readtime-filters .filter-btn').forEach(function (el) {
+            const r = el.getAttribute('data-range');
+            el.className = `filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${r === currentBlogReadTime ? 'border-amber-500/50 text-amber-300 bg-amber-950/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}`;
         });
     },
     renderDiagnosisModal: function (data, type = "申请提效诊断") {
@@ -9586,6 +9638,8 @@ document.addEventListener('click', function (e) {
     else if (action === 'clear-demand-search') { e.preventDefault(); Handlers.clearDemandSearch(); }
     else if (action === 'resources-clear-search') { e.preventDefault(); clearResourcesSearch(); }
     else if (action === 'toggle-blog-unread') { e.preventDefault(); blogUnreadOnly = !blogUnreadOnly; Renderers.renderBlogFilters(); Renderers.renderBlogPosts(currentBlogCat); }
+    else if (action === 'filter-blog-readtime') { e.preventDefault(); Renderers.renderBlogPosts(null, target.getAttribute('data-range')); }
+    else if (action === 'reset-blog-filters') { e.preventDefault(); Renderers.renderBlogPosts('全部', '全部时长'); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'export-chart') { e.preventDefault(); Handlers.exportChart(target.getAttribute('data-chart'), target); }
     else if (action === 'toggle-dashboard-view') { e.preventDefault(); Handlers.toggleDashboardView(target.getAttribute('data-mode')); }
@@ -9731,6 +9785,7 @@ async function bootstrap() {
         Renderers.renderDigitalEmployees();
         Renderers.renderHomeContent();
         Renderers.renderBlogFilters();
+        Renderers.renderBlogReadTimeFilters();
         Renderers.renderBlogPosts('全部');
         Renderers.renderFounderAndSecurity();
         Renderers.renderGallery();
