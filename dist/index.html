@@ -2782,6 +2782,9 @@ details > summary::-webkit-details-marker {
                     class="filter-btn active px-6 py-2.5 rounded-full text-sm font-bold border border-purple-500/50 bg-purple-500/20 text-white transition-all shadow-[0_0_15px_rgba(168,85,247,0.3)] hover:scale-105"
                     data-filter="all">全域案例</button>
                 <button
+                    class="filter-btn px-6 py-2.5 rounded-full text-sm font-bold border border-slate-700 bg-slate-800 text-slate-400 hover:text-white hover:border-amber-400/50 transition-all hover:scale-105"
+                    data-filter="bookmarks">★ 我的收藏</button>
+                <button
                     class="filter-btn px-6 py-2.5 rounded-full text-sm font-bold border border-slate-700 bg-slate-800 text-slate-400 hover:text-white hover:border-purple-400/50 transition-all hover:scale-105"
                     data-filter="ecommerce">跨境电商</button>
                 <button
@@ -3983,6 +3986,13 @@ details > summary::-webkit-details-marker {
                 <p id="case-empty-hint" class="text-sm text-slate-400 mb-8 font-light"></p>
                 <button type="button" id="case-empty-clear"
                     class="px-6 py-3 rounded-full border border-purple-500/50 text-purple-300 bg-purple-950/50 text-sm font-bold hover:bg-purple-900/50 transition-colors focus:outline-none">清除搜索，查看全部案例</button>
+            <!-- Bookmarks Empty State -->
+            <div id="case-bookmarks-empty" class="hidden text-center py-16">
+                <div class="text-5xl mb-4">☆</div>
+                <p class="text-lg text-slate-300 font-bold mb-2">还没有收藏的案例</p>
+                <p class="text-sm text-slate-500 mb-6">点击案例卡片右上角的 ☆ 即可收藏，方便下次回来细看。</p>
+                <button onclick="document.querySelector('#case-filters .filter-btn[data-filter=all]').click()"
+                    class="px-6 py-2.5 rounded-full text-sm font-bold border border-purple-500/50 bg-purple-500/20 text-white transition-all hover:scale-105">查看全部案例</button>
             </div>
 
             <!-- Testimonial Slider -->
@@ -6430,13 +6440,18 @@ details > summary::-webkit-details-marker {
                     <h3 id="cm-title" class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
                     </h3>
                 </div>
-                <button onclick="closeCaseModal()"
-                    class="text-slate-500 hover:text-white bg-slate-800/50 hover:bg-slate-700 p-2 rounded-full transition-colors shrink-0">
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="cm-bookmark-btn" onclick="toggleCurrentCaseBookmark()" aria-pressed="false"
+                        class="px-3 py-2 rounded-full text-sm font-bold border border-slate-700 bg-slate-800/50 text-slate-400 hover:text-white hover:border-amber-400/50 transition-colors">☆
+                        收藏</button>
+                    <button onclick="closeCaseModal()"
+                        class="text-slate-500 hover:text-white bg-slate-800/50 hover:bg-slate-700 p-2 rounded-full transition-colors shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
                         </path>
                     </svg>
-                </button>
+                    </button>
+                </div>
             </div>
 
             <!-- Modal Body (Scrollable) -->
@@ -13664,6 +13679,81 @@ function generateDynamicFallback(title, fallbackDesc) {
 }
 
 // ============================================
+// 交付案例收藏：localStorage 持久化，键为案例标题（与 CASE_DETAILS_DATA 同键）
+// ============================================
+const CASE_BOOKMARKS_KEY = 'mszn_case_bookmarks';
+let caseBookmarksMemory = [];
+function loadCaseBookmarks() {
+    try {
+        const raw = localStorage.getItem(CASE_BOOKMARKS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter(t => typeof t === 'string') : [];
+    } catch (e) {
+        return caseBookmarksMemory;
+    }
+}
+function saveCaseBookmarks(list) {
+    caseBookmarksMemory = list;
+    try { localStorage.setItem(CASE_BOOKMARKS_KEY, JSON.stringify(list)); } catch (e) { /* 隐私模式等不可用时仅内存保存 */ }
+}
+let caseBookmarks = loadCaseBookmarks();
+let currentCaseFilter = 'all';
+function getCaseTitle(card) {
+    const h = card.querySelector('h3');
+    return h ? h.innerText.trim() : '';
+}
+function isCaseBookmarked(title) {
+    return !!title && caseBookmarks.includes(title);
+}
+const CASE_BOOKMARK_BTN_BASE = 'case-bookmark-btn absolute top-4 right-4 z-20 w-9 h-9 rounded-full flex items-center justify-center text-lg border backdrop-blur-sm transition-all hover:scale-110 ';
+function syncCaseBookmarkUI() {
+    document.querySelectorAll('#case-grid .case-card').forEach(card => {
+        const btn = card.querySelector('.case-bookmark-btn');
+        if (!btn) return;
+        const marked = isCaseBookmarked(getCaseTitle(card));
+        btn.textContent = marked ? '★' : '☆';
+        btn.setAttribute('aria-pressed', String(marked));
+        btn.setAttribute('aria-label', marked ? '取消收藏该案例' : '收藏该案例');
+        btn.className = CASE_BOOKMARK_BTN_BASE + (marked
+            ? 'text-amber-400 border-amber-400/50 bg-amber-500/20 shadow-[0_0_15px_rgba(245,158,11,0.3)]'
+            : 'text-white/70 border-white/20 bg-slate-900/50');
+    });
+    syncCaseModalBookmarkBtn();
+}
+function syncCaseModalBookmarkBtn() {
+    const btn = document.getElementById('cm-bookmark-btn');
+    if (!btn) return;
+    const titleEl = document.getElementById('cm-title');
+    const title = titleEl ? titleEl.innerText.trim() : '';
+    const marked = isCaseBookmarked(title);
+    btn.textContent = marked ? '★ 已收藏' : '☆ 收藏';
+    btn.setAttribute('aria-pressed', String(marked));
+    btn.className = 'px-3 py-2 rounded-full text-sm font-bold border transition-colors ' + (marked
+        ? 'border-amber-400/50 bg-amber-500/20 text-amber-400'
+        : 'border-slate-700 bg-slate-800/50 text-slate-400 hover:text-white hover:border-amber-400/50');
+}
+function toggleCaseBookmark(title) {
+    if (!title) return false;
+    const i = caseBookmarks.indexOf(title);
+    const added = i === -1;
+    if (added) caseBookmarks.push(title); else caseBookmarks.splice(i, 1);
+    saveCaseBookmarks(caseBookmarks);
+    syncCaseBookmarkUI();
+    return added;
+}
+function toggleCurrentCaseBookmark() {
+    const titleEl = document.getElementById('cm-title');
+    if (!titleEl) return;
+    toggleCaseBookmark(titleEl.innerText.trim());
+}
+function updateCaseBookmarksEmpty() {
+    const empty = document.getElementById('case-bookmarks-empty');
+    if (!empty) return;
+    empty.classList.toggle('hidden', !(currentCaseFilter === 'bookmarks' && caseBookmarks.length === 0));
+}
+
+// ============================================
 // 麻升智能工作室 - 案例与解决方案
 // 案例过滤、方案切换、仪表盘图表、详情数据
 // ============================================
@@ -13732,6 +13822,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (caseSearchInput) caseSearchInput.focus();
     }
 
+    function setCaseCardVisible(card, visible) {
+        if (card.filterTimeout) clearTimeout(card.filterTimeout);
+        if (visible) {
+            card.style.display = 'block';
+            void card.offsetWidth; // Force reflow
+            card.style.opacity = '1';
+        } else {
+            card.style.opacity = '0';
+            card.filterTimeout = setTimeout(() => card.style.display = 'none', 300);
+        }
+    }
+
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             // 样式切换
@@ -13787,6 +13889,40 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         });
     }
+            // 过滤卡片
+            const filter = btn.getAttribute('data-filter');
+            currentCaseFilter = filter;
+            caseCards.forEach(card => {
+                const visible = filter === 'bookmarks'
+                    ? isCaseBookmarked(getCaseTitle(card))
+                    : (filter === 'all' || card.getAttribute('data-category') === filter);
+                setCaseCardVisible(card, visible);
+            });
+            updateCaseBookmarksEmpty();
+        });
+    });
+
+    // 交付案例收藏按钮：每张卡片右上角一个，运行时生成，避免 36 处重复 HTML
+    // 注意：创建时就要带上 case-bookmark-btn 类，syncCaseBookmarkUI 靠这个类找到按钮
+    caseCards.forEach(card => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = CASE_BOOKMARK_BTN_BASE + 'text-white/70 border-white/20 bg-slate-900/50';
+        btn.textContent = '☆';
+        btn.setAttribute('aria-pressed', 'false');
+        btn.setAttribute('aria-label', '收藏该案例');
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation(); // 不触发卡片的 openCaseModal
+            const added = toggleCaseBookmark(getCaseTitle(card));
+            // 收藏视图下取消收藏：卡片淡出移出列表
+            if (!added && currentCaseFilter === 'bookmarks') {
+                setCaseCardVisible(card, false);
+                updateCaseBookmarksEmpty();
+            }
+        });
+        card.appendChild(btn);
+    });
+    syncCaseBookmarkUI();
     // 行业方案逻辑
     const generateNode = (text, color, icon = '') => `
         <div class="relative group z-10">
@@ -15303,6 +15439,7 @@ function openCaseModal(cardElement) {
         const cmCodeContent = document.getElementById('cm-code-content');
 
         if(cmTitle) cmTitle.innerText = title;
+        syncCaseModalBookmarkBtn();
         if(cmBefore) cmBefore.innerText = details.before;
         if(cmAfter) cmAfter.innerText = details.after;
         if(cmRoi) cmRoi.innerText = roi;
