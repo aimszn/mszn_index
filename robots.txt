@@ -1,6 +1,7 @@
 # 麻升智能工作室 https://msznsi.com/
 # 本站目标用户包括真人用户与智能体，欢迎抓取公开内容。
 # 智能体入口文件: https://msznsi.com/llms.txt
+# 博客 RSS 订阅源: https://msznsi.com/feed.xml
 
 User-agent: *
 Allow: /
