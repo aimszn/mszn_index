@@ -704,12 +704,35 @@ let currentArsenal = 'seo';
     const sandboxModalContent = document.getElementById('sandbox-modal-content');
 
     // 1. Render Grid dynamically
-    function renderArsenalGrid(filterCategory = 'all') {
+    let currentArsenalCategory = 'all';
+    let currentArsenalKeyword = '';
+    function renderArsenalGrid() {
         if(!gridContainer) return;
-        
+
+        const keyword = currentArsenalKeyword.trim().toLowerCase();
         const filteredData = Object.entries(arsenalData).filter(([key, data]) => {
-            return filterCategory === 'all' || data.category === filterCategory;
+            if (currentArsenalCategory !== 'all' && data.category !== currentArsenalCategory) return false;
+            if (!keyword) return true;
+            const haystack = `${data.title} ${data.desc} ${data.tag} ${data.endpoint}`.toLowerCase();
+            return haystack.includes(keyword);
         });
+
+        const countEl = document.getElementById('arsenal-search-count');
+        if (countEl) {
+            countEl.textContent = keyword
+                ? `找到 ${filteredData.length} 件武器（共 ${Object.keys(arsenalData).length} 件）`
+                : `共 ${Object.keys(arsenalData).length} 件武器`;
+        }
+
+        if (filteredData.length === 0) {
+            gridContainer.innerHTML = `
+            <div class="col-span-full text-center py-16">
+                <div class="text-5xl mb-4">🔍</div>
+                <p class="text-lg font-bold text-white mb-2">未找到匹配的武器</p>
+                <p class="text-sm text-slate-400">换个关键词试试，或<button type="button" data-action="arsenal-clear-search" class="text-pink-400 hover:text-pink-300 font-bold underline underline-offset-2">清空搜索</button>查看全部武器。</p>
+            </div>`;
+            return;
+        }
 
         gridContainer.innerHTML = filteredData.map(([key, data]) => `
             <div class="arsenal-card relative group cursor-pointer h-full transition-all duration-500 transform" onclick="openSandbox('${key}')" style="opacity: 0; transform: translateY(20px);">
@@ -794,9 +817,43 @@ let currentArsenal = 'seo';
             btn.classList.add('border-pink-500/50', 'bg-pink-500/20', 'text-white', 'shadow-[0_0_15px_rgba(236,72,153,0.3)]');
             
             // Render
-            renderArsenalGrid(btn.getAttribute('data-filter'));
+            currentArsenalCategory = btn.getAttribute('data-filter');
+            renderArsenalGrid();
         });
     });
+
+    // Keyword search: filters by title / desc / tag / endpoint, combined with category filter
+    const arsenalSearchInput = document.getElementById('arsenal-search');
+    const arsenalSearchClear = document.getElementById('arsenal-search-clear');
+    if (arsenalSearchInput) {
+        arsenalSearchInput.addEventListener('input', () => {
+            currentArsenalKeyword = arsenalSearchInput.value;
+            if (arsenalSearchClear) arsenalSearchClear.classList.toggle('hidden', !arsenalSearchInput.value);
+            renderArsenalGrid();
+        });
+    }
+    if (arsenalSearchClear) {
+        arsenalSearchClear.addEventListener('click', () => {
+            currentArsenalKeyword = '';
+            if (arsenalSearchInput) arsenalSearchInput.value = '';
+            arsenalSearchClear.classList.add('hidden');
+            renderArsenalGrid();
+            if (arsenalSearchInput) arsenalSearchInput.focus();
+        });
+    }
+
+    // Empty-state "清空搜索" link (delegated, as the button is re-rendered)
+    if (gridContainer) {
+        gridContainer.addEventListener('click', (e) => {
+            if (e.target.closest('[data-action="arsenal-clear-search"]')) {
+                currentArsenalKeyword = '';
+                if (arsenalSearchInput) arsenalSearchInput.value = '';
+                if (arsenalSearchClear) arsenalSearchClear.classList.add('hidden');
+                renderArsenalGrid();
+                if (arsenalSearchInput) arsenalSearchInput.focus();
+            }
+        });
+    }
 
     // 2. Global handlers for Modal
     window.openSandbox = function(key) {
