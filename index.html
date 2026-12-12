@@ -8,6 +8,7 @@
 
     <meta name="description" content="麻升智能工作室：提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风）。">
     <link rel="canonical" href="https://msznsi.com/">
+    <link rel="alternate" type="text/plain" href="https://msznsi.com/llms.txt" title="llms.txt（智能体入口）">
     <meta property="og:title" content="一人公司：麻升智能工作室 | 自动化与数字人文">
     <meta property="og:description" content="左脑构建自动化提效齿轮，右脑创作视听数字艺术。提供创始人级别的端到端交付。">
     <meta property="og:url" content="https://msznsi.com/">
@@ -17,16 +18,165 @@
     <meta name="twitter:description" content="左脑构建自动化提效齿轮，右脑创作视听数字艺术。提供创始人级别的端到端交付。">
     <meta name="twitter:image" content="https://msznsi.com/assets/images/aimszn_studio_logo.png">
 
-    <!-- SEO JSON-LD -->
+    <!-- SEO / 智能体结构化数据 JSON-LD：与 data/pricing.json、data/faqs.json、data/profile.json、data/config.json 保持一致 -->
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
       "@type": "ProfessionalService",
+      "@id": "https://msznsi.com/#studio",
       "name": "麻升智能工作室",
+      "alternateName": "AIMSZN Studio",
       "image": "https://msznsi.com/assets/images/aimszn_studio_logo.png",
       "description": "提供基于 OpenClaw 与 n8n 的企业级 AI 智能体工作流定制与数字人文资产创作",
-      "url": "https://msznsi.com"
+      "url": "https://msznsi.com/",
+      "email": "mszn@msznsi.com",
+      "founder": {
+        "@id": "https://msznsi.com/#founder"
+      },
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "sales",
+          "email": "sales@msznsi.com"
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "support@msznsi.com"
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "education",
+          "email": "course@msznsi.com"
+        }
+      ],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "服务与定价",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "name": "云端敏捷工作流",
+            "description": "Dify / n8n 云端轻量部署；锁定 3 个核心平台抓取；专属 Prompt 业务打磨；单节点自动化流闭环（/ 一次性交付）",
+            "price": "2999",
+            "priceCurrency": "CNY",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "云端敏捷工作流",
+              "provider": {
+                "@id": "https://msznsi.com/#studio"
+              }
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "OpenClaw 私有化",
+            "description": "服务器本地隔离部署；赋予宿主机文件/系统权限；企业级混合 RAG 知识库；多智能体 (Multi-Agent) 协同（+ ¥899/月 运维）",
+            "price": "8999",
+            "priceCurrency": "CNY",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "OpenClaw 私有化",
+              "provider": {
+                "@id": "https://msznsi.com/#studio"
+              }
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "单源视听概念",
+            "description": "1对1分镜共创支持；MJ/Runway 高清源文件；非商用授权限制（/ 首支定制）",
+            "price": "199",
+            "priceCurrency": "CNY",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "单源视听概念",
+              "provider": {
+                "@id": "https://msznsi.com/#studio"
+              }
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "历史 IP 全案复刻",
+            "description": "百万字古籍知识库精调；专属声纹情感克隆 (TTS)；多模态完整视听作品交付（/ 终身商用）",
+            "price": "1999",
+            "priceCurrency": "CNY",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "历史 IP 全案复刻",
+              "provider": {
+                "@id": "https://msznsi.com/#studio"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://msznsi.com/#founder",
+      "name": "IronEngine",
+      "jobTitle": "全栈自动化架构师 / 独立主理人",
+      "description": "在这个算力不再稀缺的时代，真正稀缺的是将前沿技术转化为真实利润的『工程判断力』。我坚信小团队+极客工具将战胜臃肿的传统架构。",
+      "image": "https://msznsi.com/assets/images/aimszn_studio_logo.png",
+      "worksFor": {
+        "@id": "https://msznsi.com/#studio"
+      },
+      "knowsAbout": [
+        "OpenClaw",
+        "n8n Workflow",
+        "Dify LLMOps",
+        "Python",
+        "LangChain",
+        "Feishu API",
+        "Midjourney V6"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://msznsi.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "采用 OpenClaw 私有化部署和普通的 Dify 机器人有什么区别？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "普通大模型被困在聊天框中，只能输出建议；而基于 OpenClaw 部署的「数字员工」拥有系统的执行权限。它可以真正帮您自动操作本地文件、读写企业内部数据库、运行脚本，是真正能干活的自动化引擎。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "一人公司交付周期大概是多久？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "这取决于业务复杂度。通常轻量级的敏捷自动化工作流 (n8n+Dify) MVP 交付仅需 3-5 个工作日；而涉及本地部署及多 Agent 协同的架构需要 2-3 周。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "我完全不懂代码，能接手这些系统吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "完全可以！我们的设计模式遵循“人类在环 (Human-in-the-Loop)”。交付给您的是已经配置好的飞书表格面板或微信机器人，您只需要在审批环节点击“同意”，底层所有复杂的运行都会自动完成。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://msznsi.com/#website",
+      "name": "麻升智能工作室",
+      "url": "https://msznsi.com/",
+      "inLanguage": "zh-CN",
+      "publisher": {
+        "@id": "https://msznsi.com/#studio"
+      }
     }
+  ]
+}
     </script>
 
     <!-- 高级字体系统注入 -->

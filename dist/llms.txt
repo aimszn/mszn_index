@@ -1,4 +1,4 @@
-# 麻升智能工作室 (MSZN Studio)
+# 麻升智能工作室 (AIMSZN Studio)
 
 > 一人公司：麻升智能工作室。提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风），创始人级别端到端交付。左脑构建自动化提效齿轮，右脑创作视听数字艺术。
 
@@ -6,7 +6,7 @@
 
 ## 工作室概况
 
-- 名称：麻升智能工作室（MSZN Studio）
+- 名称：麻升智能工作室（AIMSZN Studio）
 - 定位：企业级 AI 自动化工作流定制与数字人文视听资产创作，一人公司，创始人级别端到端交付
 - 主理人：IronEngine，全栈自动化架构师 / 独立主理人
 - 技术栈：OpenClaw、n8n Workflow、Dify LLMOps、Python、LangChain、飞书 API、Midjourney V6
@@ -47,5 +47,5 @@
 - 本文件：https://msznsi.com/llms.txt
 - 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）
 - 站点地图：https://msznsi.com/sitemap.xml
-- 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService）
+- 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService / Person / Offer 服务定价 / FAQPage，与页面数据一致）
 - 价格、案例成效等数字以官网页面当前展示为准；页面中的示例/演示数据不构成承诺，正式合作请通过上述联系方式确认。
