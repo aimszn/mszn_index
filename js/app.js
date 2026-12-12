@@ -798,6 +798,27 @@ const Handlers = {
         const scroll = document.getElementById('blog-modal-scroll'); if (scroll) scroll.scrollTop = 0;
         Handlers.updateBlogNav();
         Handlers.applyBlogFontSize();
+        const related = document.getElementById('blog-related');
+        if (related) {
+            const sameCat = SITE_CONFIG_DATA.blogs.filter(x => x.id !== b.id && x.category === b.category);
+            const others = SITE_CONFIG_DATA.blogs.filter(x => x.id !== b.id && x.category !== b.category);
+            const picks = sameCat.concat(others).slice(0, 3);
+            related.innerHTML = picks.length ? `
+                <h3 class="text-lg sm:text-xl font-bold text-white mb-6 tracking-tight">相关阅读</h3>
+                <div class="space-y-3 text-left">
+                    ${picks.map(r => `
+                    <button type="button" data-action="open-blog" data-id="${r.id}"
+                        class="w-full flex items-center gap-4 p-4 rounded-2xl border border-slate-800 bg-slate-900/60 hover:border-cyan-500/40 hover:bg-slate-900 transition-colors text-left focus:outline-none group">
+                        <span class="shrink-0 bg-cyan-900/40 border border-cyan-500/30 text-cyan-400 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">${r.category}</span>
+                        <span class="flex-1 min-w-0">
+                            <span class="block text-sm font-bold text-white truncate group-hover:text-cyan-300 transition-colors">${r.title}</span>
+                            <span class="block text-[11px] text-slate-500 mt-1">${r.date} · ${r.readTime || '5 min read'}</span>
+                        </span>
+                        <span class="shrink-0 text-cyan-500 text-sm group-hover:translate-x-1 transition-transform">→</span>
+                    </button>`).join('')}
+                </div>` : '';
+        }
+        const scroller = document.getElementById('blog-modal-scroll'); if (scroller) scroller.scrollTop = 0;
         const modal = document.getElementById('blog-modal'); if (modal) { modal.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
         const scroller = document.getElementById('blog-modal-scroll');
         if (scroller) {

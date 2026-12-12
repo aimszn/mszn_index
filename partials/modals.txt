@@ -305,6 +305,9 @@
                         <span id="blog-next-title"
                             class="block text-sm font-bold text-slate-200 leading-snug line-clamp-2"></span>
                     </button>
+                <!-- 相关阅读推荐 -->
+                <div id="blog-related" class="mt-16 pt-8 border-t border-slate-800">
+                    <!-- 由 Handlers.openBlog 动态注入 -->
                 </div>
 
             </div>
