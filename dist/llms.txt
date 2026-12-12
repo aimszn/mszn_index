@@ -45,6 +45,7 @@
 ## 智能体获取讯息说明
 
 - 本文件：https://msznsi.com/llms.txt
+- 机器可读站点讯息：https://msznsi.com/site.json（服务与定价、FAQ、联系方式、博客索引，构建时从页面同源数据生成，与页面一致）
 - 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）
 - 站点地图：https://msznsi.com/sitemap.xml
 - 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService）

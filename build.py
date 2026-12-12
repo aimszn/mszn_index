@@ -18,6 +18,85 @@ def read_file(path):
     with open(path, 'r', encoding='utf-8') as f:
         return f.read()
 
+def build_site_json():
+    """生成 dist/site.json：供智能体读取的机器可读站点讯息。
+
+    数据全部取自页面同源的 data/*.json（白名单字段），与真人可见内容
+    保持一致；绝不输出 config.json 中的 API 地址、token 等非公开配置。
+    """
+    import json as _json
+
+    def load(name):
+        return _json.loads(read_file(os.path.join(ROOT, 'data', name)))
+
+    base = load('config.json')['base']
+    founder = load('profile.json')['founder']
+    pricing = load('pricing.json')
+    faqs = load('faqs.json')
+    blogs = load('blogs.json')
+
+    services = []
+    for plan_id, plan in pricing.items():
+        services.append({
+            'id': plan_id,
+            'audience': 'ToB' if plan_id.startswith('b_') else 'ToC',
+            'title': plan['title'],
+            'priceCNY': int(plan['price'].replace(',', '')),
+            'priceDisplay': '¥' + plan['price'],
+            'priceNote': plan['desc'],
+            'features': plan['features'],
+        })
+
+    site = {
+        'schemaVersion': 1,
+        'name': base['brand'],
+        'alternateName': base['brandEn'],
+        'url': 'https://msznsi.com/',
+        'language': 'zh-CN',
+        'description': '麻升智能工作室：提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风），一人公司，创始人级别端到端交付。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': 'https://msznsi.com/',
+        'generatedFrom': ['data/config.json (base)', 'data/profile.json (founder)',
+                          'data/pricing.json', 'data/faqs.json', 'data/blogs.json'],
+        'note': '本文件由构建脚本从官网页面同源数据生成，内容与官网页面一致；价格以官网当前展示为准，页面中的示例/演示数据不构成承诺，正式合作请通过联系方式确认。',
+        'contact': {
+            'email': base['email'],
+            'wechat': base['wechat'],
+        },
+        'founder': {
+            'name': founder['name'],
+            'role': founder['role'],
+            'philosophy': founder['philosophy'],
+            'techStack': founder['techStack'],
+        },
+        'services': services,
+        'faqs': [{'question': f['q'], 'answer': f['a']} for f in faqs],
+        'blog': {
+            'count': len(blogs),
+            'location': 'https://msznsi.com/#view-blog',
+            'note': '官网为单页站点，文章在博客板块内打开，无独立文章 URL；请按标题在博客板块检索。',
+            'articles': [{
+                'id': b['id'], 'title': b['title'], 'date': b['date'],
+                'category': b['category'], 'readTime': b['readTime'],
+                'summary': b['summary'],
+            } for b in blogs],
+        },
+        'links': {
+            'home': 'https://msznsi.com/',
+            'llmsTxt': 'https://msznsi.com/llms.txt',
+            'robotsTxt': 'https://msznsi.com/robots.txt',
+            'sitemapXml': 'https://msznsi.com/sitemap.xml',
+            'siteJson': 'https://msznsi.com/site.json',
+        },
+    }
+
+    out_path = os.path.join(DIST, 'site.json')
+    with open(out_path, 'w', encoding='utf-8') as f:
+        _json.dump(site, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+    print(f'  [OK] site.json -> dist/site.json ({len(services)} 服务, '
+          f'{len(faqs)} FAQ, {len(blogs)} 篇博客索引)')
+
 def build():
     # 1. 读取 index.html 骨架
     html = read_file(os.path.join(ROOT, 'index.html'))
@@ -193,6 +272,9 @@ def build():
             print(f'  [OK] {seo_file} -> dist/{seo_file}')
         else:
             print(f'  [WARN] 文件不存在: {seo_file}')
+
+    # 生成机器可读站点讯息 dist/site.json（智能体稳定获取路径）
+    build_site_json()
 
     size_kb = os.path.getsize(out_path) / 1024
     print(f'\n构建完成: {out_path} ({size_kb:.0f} KB)')
