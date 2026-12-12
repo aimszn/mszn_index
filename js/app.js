@@ -759,6 +759,26 @@ const Handlers = {
         const scroll = document.getElementById('blog-modal-scroll'); if (scroll) scroll.scrollTop = 0;
         Handlers.updateBlogNav();
         const modal = document.getElementById('blog-modal'); if (modal) { modal.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+        const scroller = document.getElementById('blog-modal-scroll');
+        if (scroller) {
+            scroller.scrollTop = 0;
+            scroller.removeEventListener('scroll', Handlers.updateBlogReadProgress);
+            scroller.addEventListener('scroll', Handlers.updateBlogReadProgress);
+        }
+        Handlers.updateBlogReadProgress();
+    },
+    updateBlogReadProgress: function () {
+        const scroller = document.getElementById('blog-modal-scroll');
+        const bar = document.getElementById('blog-read-progress');
+        if (!scroller || !bar) return;
+        const max = scroller.scrollHeight - scroller.clientHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (scroller.scrollTop / max) * 100)) : 0;
+        bar.style.width = pct + '%';
+    },
+    closeBlog: function () {
+        const scroller = document.getElementById('blog-modal-scroll');
+        if (scroller) scroller.removeEventListener('scroll', Handlers.updateBlogReadProgress);
+        const m = document.getElementById('blog-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; }
     },
     updateBlogNav: function () {
         if (!SITE_CONFIG_DATA.blogs) return;
