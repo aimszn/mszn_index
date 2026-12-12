@@ -4802,7 +4802,7 @@ details > summary::-webkit-details-marker {
                 <!-- 实时日志流 -->
                 <div
                     class="lg:col-span-1 glass-card rounded-[40px] p-8 h-[750px] flex flex-col border-slate-700 shadow-xl reveal-on-scroll">
-                    <h4 class="font-bold mb-8 text-white flex justify-between items-center text-lg">全域生态实时执行流<span
+                    <h4 class="font-bold mb-6 text-white flex justify-between items-center text-lg">全域生态实时执行流<span
                             class="text-[9px] text-cyan-400 font-mono font-black border border-cyan-500/30 px-3 py-1 rounded-full bg-cyan-950/50 shadow-[0_0_10px_rgba(6,182,212,0.2)] animate-pulse">LIVE
                             QUEUE</span></h4>
                     <div id="demand-filters" class="flex flex-wrap gap-2 mb-4 relative z-10"></div>
@@ -4822,6 +4822,18 @@ details > summary::-webkit-details-marker {
                             class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs leading-none transition-colors focus:outline-none">✕</button>
                     </div>
                     <p id="demand-search-meta" class="hidden text-xs text-slate-500 mb-4 font-mono"></p>
+                    <div class="flex flex-wrap items-center gap-3 mb-4 relative z-10">
+                        <label for="demand-sort"
+                            class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">排序</label>
+                        <select id="demand-sort"
+                            class="bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold px-3 py-2 rounded-full outline-none focus:border-cyan-500/50 cursor-pointer">
+                            <option value="time-asc">最新优先</option>
+                            <option value="time-desc">最早优先</option>
+                            <option value="type-b">企业级优先</option>
+                            <option value="type-c">个人优先</option>
+                        </select>
+                        <span id="demand-count" class="text-[10px] text-slate-500 font-mono"></span>
+                    </div>
                     <div id="demand-list" class="flex-1 overflow-y-auto no-scrollbar space-y-4 pr-2"></div>
                     <div id="demand-empty" class="hidden flex-1 text-center py-16">
                         <p class="text-3xl mb-4">🔍</p>
@@ -6883,6 +6895,7 @@ let isTestimonialPaused = false;
 let gallerySlideshowTimer = null;
 let galleryCurrentId = null;
 let galleryCurrentFilter = '全部';
+let currentDemandSort = 'time-asc';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -7691,6 +7704,23 @@ const Renderers = {
         }
 
         demandList.innerHTML = filtered.map(d => `
+    renderDemandList: function () {
+        const demandList = document.getElementById('demand-list');
+        if (!demandList || !SITE_CONFIG_DATA.demands) return;
+        // "1 mins ago" / "1.2 hrs ago" -> 距今分钟数，解析失败排最后
+        const minutesAgo = (d) => {
+            const m = String(d.time || '').match(/([\d.]+)\s*(min|hr)/i);
+            if (!m) return Infinity;
+            return m[2].toLowerCase() === 'hr' ? parseFloat(m[1]) * 60 : parseFloat(m[1]);
+        };
+        const sorted = [...SITE_CONFIG_DATA.demands];
+        if (currentDemandSort === 'time-desc') sorted.sort((a, b) => minutesAgo(b) - minutesAgo(a));
+        else if (currentDemandSort === 'type-b') sorted.sort((a, b) => (a.type === 'b' ? 0 : 1) - (b.type === 'b' ? 0 : 1) || minutesAgo(a) - minutesAgo(b));
+        else if (currentDemandSort === 'type-c') sorted.sort((a, b) => (a.type === 'c' ? 0 : 1) - (b.type === 'c' ? 0 : 1) || minutesAgo(a) - minutesAgo(b));
+        else sorted.sort((a, b) => minutesAgo(a) - minutesAgo(b));
+        const countEl = document.getElementById('demand-count');
+        if (countEl) countEl.textContent = `共 ${sorted.length} 条`;
+        demandList.innerHTML = sorted.map(d => `
                 <div data-action="show-solution" data-id="${d.id}" class="p-5 rounded-2xl cursor-pointer hover:bg-slate-800 transition-all border-l-2 ${d.type === 'b' ? 'border-l-cyan-500' : 'border-l-pink-500'} bg-slate-900/50 border border-slate-800 hover:-translate-y-1 shadow-md">
                     <div class="flex justify-between mb-2">
                         <span class="text-[10px] font-mono uppercase text-slate-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ${d.type === 'b' ? 'bg-cyan-500' : 'bg-pink-500'}"></span>${d.label}</span>
@@ -9445,6 +9475,8 @@ document.addEventListener('change', function (e) {
 document.addEventListener('toggle', function (e) {
     if (e.target && e.target.closest && e.target.closest('#faq-list')) Handlers.syncFaqToggleLabel();
 }, true);
+    if (e.target.id === 'demand-sort') { currentDemandSort = e.target.value; Renderers.renderDemandList(); }
+});
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains('ind-btn')) {
         document.querySelectorAll('#roi-industry .ind-btn').forEach(b => {
