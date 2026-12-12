@@ -81,6 +81,20 @@ let gallerySlideshowTimer = null;
 let galleryCurrentId = null;
 let galleryCurrentFilter = '全部';
 let currentDemandSort = 'time-asc';
+let currentBlogCat = '全部';
+let blogUnreadOnly = false;
+// 博客已读记录：打开文章即标记，localStorage 持久化
+const BlogReadStore = {
+    key: 'mszn_read_blogs',
+    get: function () {
+        try { const v = JSON.parse(localStorage.getItem(this.key) || '[]'); return Array.isArray(v) ? v : []; }
+        catch (e) { return []; }
+    },
+    mark: function (id) {
+        const ids = this.get();
+        if (ids.indexOf(id) === -1) { ids.push(id); try { localStorage.setItem(this.key, JSON.stringify(ids)); } catch (e) { /* 存储不可用时静默跳过 */ } }
+    }
+};
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -620,6 +634,13 @@ const Renderers = {
         `;
             <button data-action="filter-blog" data-cat="${cat}" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${cat === '全部' ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}">${cat} <span class="opacity-60 font-mono">(${counts[cat] || 0})</span></button>
         `).join('');
+        const readIds = BlogReadStore.get();
+        const unreadCount = SITE_CONFIG_DATA.blogs.filter(b => readIds.indexOf(b.id) === -1).length;
+        filterContainer.innerHTML = categories.map(cat => `
+            <button data-action="filter-blog" data-cat="${cat}" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${cat === '全部' ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}">${cat}</button>
+        `).join('') + `
+            <button data-action="toggle-blog-unread" class="px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${blogUnreadOnly ? 'border-emerald-500/50 text-emerald-300 bg-emerald-950/50 shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}">只看未读（${unreadCount}）</button>
+        `;
     },
     renderBlogPosts: function (category, query) {
         const grid = document.getElementById('blog-grid');
@@ -689,6 +710,22 @@ const Renderers = {
 
         grid.innerHTML = sorted.map((b, index) => {
             const isFeatured = currentBlogCategory === '全部' && b.featured && index === 0;
+        currentBlogCat = category || '全部';
+        const readIds = BlogReadStore.get();
+        let filtered = currentBlogCat === '全部' ? SITE_CONFIG_DATA.blogs : SITE_CONFIG_DATA.blogs.filter(b => b.category === currentBlogCat);
+        if (blogUnreadOnly) filtered = filtered.filter(b => readIds.indexOf(b.id) === -1);
+
+        if (filtered.length === 0 && blogUnreadOnly) {
+            grid.innerHTML = `
+                <div class="col-span-full text-center py-20">
+                    <div class="text-5xl mb-6">🎉</div>
+                    <p class="text-slate-300 font-bold text-lg mb-2">本分类的文章都已读完</p>
+                    <p class="text-slate-500 text-sm mb-8">换个分类看看，或查看全部文章回顾已读内容。</p>
+                    <button data-action="toggle-blog-unread" class="px-8 py-3 rounded-full border border-emerald-500/50 text-emerald-300 bg-emerald-950/50 text-sm font-bold transition-all hover:bg-emerald-900/50 focus:outline-none">查看全部文章</button>
+                </div>`;
+        } else {
+        grid.innerHTML = filtered.map((b, index) => {
+            const isFeatured = currentBlogCat === '全部' && b.featured && index === 0;
             const gridClass = isFeatured ? 'md:col-span-2 lg:col-span-2 xl:col-span-2 row-span-2' : 'col-span-1';
             const flexClass = isFeatured ? 'flex-col md:flex-row' : 'flex-col';
             const imgWrapperClass = isFeatured ? 'w-full md:w-1/2 relative min-h-[240px] md:min-h-[auto] shrink-0' : 'w-full relative h-48 sm:h-56 shrink-0';
@@ -710,6 +747,7 @@ const Renderers = {
                             <span class="flex items-center gap-1.5 text-cyan-500">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>${b.readTime || '5 min read'}
                             </span>
+                            ${readIds.indexOf(b.id) !== -1 ? '<span class="flex items-center gap-1 text-emerald-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>已读</span>' : ''}
                         </div>
                         <h5 class="${titleClass} font-black text-white group-hover:text-cyan-400 transition-colors tracking-tight">${b.title}</h5>
                         <p class="text-slate-400 ${summaryClass} leading-relaxed font-light">${b.summary}</p>
@@ -730,6 +768,7 @@ const Renderers = {
         document.querySelectorAll('#blog-filters .filter-btn').forEach(function (el) {
             const c = el.getAttribute('data-cat');
             el.className = `filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${c === currentBlogCategory ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}`;
+            el.className = `filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${c === currentBlogCat ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}`;
         });
     },
     renderDiagnosisModal: function (data, type = "申请提效诊断") {
@@ -1301,6 +1340,8 @@ const Handlers = {
         // 博客可分享链接：把当前文章 id 写进地址栏 hash，复制即可分享
         currentBlogId = id;
         setBlogHash(id);
+        BlogReadStore.mark(id);
+        Renderers.renderBlogPosts(currentBlogCat);
         const img = document.getElementById('blog-modal-img'); if (img) img.src = b.image;
         const cat = document.getElementById('blog-modal-category'); if (cat) cat.innerText = b.category;
         const dt = document.getElementById('blog-modal-date'); if (dt) dt.innerText = b.date;
@@ -2712,6 +2753,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'clear-blog-search') { e.preventDefault(); Handlers.clearBlogSearch(); }
     else if (action === 'clear-demand-search') { e.preventDefault(); Handlers.clearDemandSearch(); }
     else if (action === 'resources-clear-search') { e.preventDefault(); clearResourcesSearch(); }
+    else if (action === 'toggle-blog-unread') { e.preventDefault(); blogUnreadOnly = !blogUnreadOnly; Renderers.renderBlogFilters(); Renderers.renderBlogPosts(currentBlogCat); }
     else if (action === 'filter-dashboard') { e.preventDefault(); Handlers.filterDashboard(target.getAttribute('data-cat')); }
     else if (action === 'export-chart') { e.preventDefault(); Handlers.exportChart(target.getAttribute('data-chart'), target); }
     else if (action === 'toggle-dashboard-view') { e.preventDefault(); Handlers.toggleDashboardView(target.getAttribute('data-mode')); }
