@@ -274,6 +274,7 @@ const Renderers = {
                         <span>🚀 【进入沉浸工作台】</span>
                         <span class="opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all">→</span>
                     </button>
+                    <button data-action="copy-employee-brief" data-idx="${idx}" class="w-full mt-2 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-xs font-bold hover:text-white hover:border-${emp.color}-500/50 transition-colors focus:outline-none">📋 复制员工简介</button>
                 </div>
             `;
         }).join('');
@@ -1975,6 +1976,22 @@ const Handlers = {
         lines.push('', '—— 麻升智能工作室 msznsi.com');
         const text = lines.join('\n');
         const btn = document.querySelector(`[data-action="copy-blueprint"][data-kind="${kind}"][data-idx="${idx}"]`);
+    copyEmployeeBrief: function (idx) {
+        if (!SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.digitalEmployees) return;
+        const emp = SITE_CONFIG_DATA.content.digitalEmployees[idx];
+        if (!emp) return;
+        const lines = [
+            '【麻升智能 · 数字员工】',
+            `员工：${emp.title}`,
+            `效率：${emp.metric}`,
+            `简介：${emp.desc}`,
+        ];
+        if (emp.tags && emp.tags.length) {
+            lines.push(`技术：${emp.tags.join('、')}`);
+        }
+        lines.push('', '—— 麻升智能工作室 msznsi.com');
+        const text = lines.join('\n');
+        const btn = document.querySelector(`[data-action="copy-employee-brief"][data-idx="${idx}"]`);
         const done = () => {
             if (!btn) return;
             const orig = btn.innerText;
@@ -2626,6 +2643,7 @@ document.addEventListener('click', function (e) {
             Handlers.openAgent(target.getAttribute('data-title'), target.getAttribute('data-url-key'));
         }
     }
+    else if (action === 'copy-employee-brief') { e.preventDefault(); Handlers.copyEmployeeBrief(parseInt(target.getAttribute('data-idx'))); }
     else if (action === 'suggested-search') {
         e.preventDefault();
         const question = target.textContent.trim();
