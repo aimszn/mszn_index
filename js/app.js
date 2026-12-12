@@ -27,10 +27,7 @@ let currentBlogId = null;
 const BLOG_FONT_SIZES = ['0.875rem', '1rem', '1.125rem'];
 const BLOG_FONT_SIZE_KEY = 'mszn-blog-font-size';
 let currentGalleryId = null;
-let currentBlogId = 0;
-let currentGalleryId = null;
 let currentGalleryCat = '全部';
-let currentBlogId = null;
 let currentBlogCat = '全部';
 let currentBlogSort = 'default';
 let contactDraftTimer = null;
@@ -49,9 +46,7 @@ function clearResourcesSearch() {
     Renderers.renderResources();
     if (input) input.focus();
 }
-let currentGalleryCat = '全部';
 let currentGalleryKeyword = '';
-let currentGalleryCat = '全部';
 let galleryBookmarksOnly = false;
 const GALLERY_BOOKMARKS_KEY = 'mszn_gallery_bookmarks';
 
@@ -81,7 +76,6 @@ let gallerySlideshowTimer = null;
 let galleryCurrentId = null;
 let galleryCurrentFilter = '全部';
 let currentDemandSort = 'time-asc';
-let currentBlogCat = '全部';
 let blogUnreadOnly = false;
 // 博客已读记录：打开文章即标记，localStorage 持久化
 const BlogReadStore = {
@@ -97,6 +91,7 @@ const BlogReadStore = {
 };
 let currentBlogReadTime = '全部时长';
 let currentResourcesSort = 'default';
+let currentResourcesType = '全部';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
@@ -224,44 +219,33 @@ const Renderers = {
             `;
         }).join('');
     },
-    renderResources: (filterType) => {
-        const type = filterType || '全部';
+    renderResources: (arg) => {
         const grid = document.getElementById('resources-grid');
         if (!grid || !SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.resources) return;
+        if (arg === 'default' || arg === 'downloads-desc' || arg === 'downloads-asc') currentResourcesSort = arg;
+        else if (arg) currentResourcesType = arg;
+        const type = currentResourcesType;
         const all = SITE_CONFIG_DATA.content.resources;
-        const filteredItems = type === '全部' ? all : all.filter(res => res.type === type);
-        grid.innerHTML = filteredItems.map((res, idx) => `
-        const allResources = SITE_CONFIG_DATA.content.resources;
         const keyword = currentResourcesKeyword.trim().toLowerCase();
-        const filtered = allResources.filter(res => {
+        let items = all.filter(res => {
+            if (type !== '全部' && res.type !== type) return false;
             if (!keyword) return true;
             return `${res.title} ${res.desc} ${res.type}`.toLowerCase().includes(keyword);
         });
+        const parseDownloads = (v) => parseInt(String(v).replace(/,/g, ''), 10) || 0;
+        if (currentResourcesSort === 'downloads-desc') items = [...items].sort((a, b) => parseDownloads(b.downloads) - parseDownloads(a.downloads));
+        else if (currentResourcesSort === 'downloads-asc') items = [...items].sort((a, b) => parseDownloads(a.downloads) - parseDownloads(b.downloads));
         const countEl = document.getElementById('resources-search-count');
-        if (countEl) {
-            countEl.textContent = keyword
-                ? `找到 ${filtered.length} 份资源（共 ${allResources.length} 份）`
-                : `共 ${allResources.length} 份资源`;
-        }
-        if (filtered.length === 0) {
+        if (countEl) countEl.textContent = keyword ? `找到 ${items.length} 份资源（共 ${all.length} 份）` : `共 ${all.length} 份资源`;
+        if (items.length === 0) {
             grid.innerHTML = `
             <div class="col-span-full text-center py-16">
                 <div class="text-5xl mb-4">🔍</div>
                 <p class="text-lg font-bold text-white mb-2">未找到匹配的资源</p>
                 <p class="text-sm text-slate-400">换个关键词试试，或<button type="button" data-action="resources-clear-search" class="text-amber-400 hover:text-amber-300 font-bold underline underline-offset-2">清空搜索</button>查看全部资源。</p>
             </div>`;
-            return;
-        }
-        grid.innerHTML = filtered.map((res, idx) => `
-    renderResources: (sortKey) => {
-        const grid = document.getElementById('resources-grid');
-        if (!grid || !SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.resources) return;
-        currentResourcesSort = sortKey || currentResourcesSort;
-        const parseDownloads = (v) => parseInt(String(v).replace(/,/g, ''), 10) || 0;
-        const items = [...SITE_CONFIG_DATA.content.resources];
-        if (currentResourcesSort === 'downloads-desc') items.sort((a, b) => parseDownloads(b.downloads) - parseDownloads(a.downloads));
-        else if (currentResourcesSort === 'downloads-asc') items.sort((a, b) => parseDownloads(a.downloads) - parseDownloads(b.downloads));
-        grid.innerHTML = items.map((res, idx) => `
+        } else {
+            grid.innerHTML = items.map((res, idx) => `
             <div class="bg-slate-900/40 border border-slate-700/80 p-6 sm:p-8 rounded-3xl hover:border-${res.color}-500/50 hover:bg-slate-900/80 transition-all duration-300 group shadow-lg flex flex-col justify-between hover:-translate-y-1">
                 <div>
                     <div class="flex justify-between items-start mb-5">
@@ -282,12 +266,18 @@ const Renderers = {
                 </div>
             </div>
         `).join('');
+        }
         const filterContainer = document.getElementById('resources-filters');
         if (filterContainer) {
             const types = ['全部', ...new Set(all.map(r => r.type))];
+            const counts = { '全部': all.length };
+            all.forEach(r => { counts[r.type] = (counts[r.type] || 0) + 1; });
             filterContainer.innerHTML = types.map(t => `
                 <button data-action="filter-resources" data-type="${t}" class="filter-btn px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none ${t === type ? 'border-amber-500/50 text-amber-300 bg-amber-950/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]' : 'border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white'}">
-                    ${t}
+                    ${t} <span class="opacity-60 font-mono">(${counts[t] || 0})</span>
+                </button>
+            `).join('');
+        }
         const sortContainer = document.getElementById('resources-sort');
         if (sortContainer) {
             const sortOptions = [
@@ -326,62 +316,33 @@ const Renderers = {
         }).join('');
     },
     renderGallery: (filterCategory) => {
-        const cat = filterCategory || '全部';
-        currentGalleryCat = cat;
         if (filterCategory) currentGalleryCat = filterCategory;
         const cat = currentGalleryCat;
-        const keyword = currentGalleryKeyword.trim().toLowerCase();
-        Renderers._galleryCategory = cat;
         galleryCurrentFilter = cat;
+        Renderers._galleryCategory = cat;
         const grid = document.getElementById('gallery-grid');
         if (!grid || !SITE_CONFIG_DATA.gallery) return;
-        const filteredItems = SITE_CONFIG_DATA.gallery.filter(item => {
+        const keyword = currentGalleryKeyword.trim().toLowerCase();
+        const bookmarks = getGalleryBookmarks();
+        let filteredItems = SITE_CONFIG_DATA.gallery.filter(item => {
             if (cat !== '全部' && item.category !== cat) return false;
+            if (galleryBookmarksOnly && bookmarks.indexOf(item.id) === -1) return false;
             if (!keyword) return true;
-            const haystack = [item.title, item.category, item.engine, item.prompt].join(' ').toLowerCase();
-            return haystack.includes(keyword);
+            return [item.title, item.category, item.engine, item.prompt].join(' ').toLowerCase().includes(keyword);
         });
-        grid.innerHTML = filteredItems.length ? filteredItems.map(item => {
-            const colClass = item.colSpan === 2 ? 'col-span-2' : 'col-span-1';
-            const rowClass = item.rowSpan === 2 ? 'row-span-2' : 'row-span-1';
-            const heightClass = item.rowSpan === 2 ? 'h-[250px] sm:h-[330px]' : 'h-[120px] sm:h-[160px]';
-            return `
-                <button data-action="open-gallery" data-id="${item.id}" class="gallery-item relative rounded-2xl sm:rounded-3xl overflow-hidden group cursor-pointer ${colClass} ${rowClass} ${heightClass} border border-slate-800/50 hover:border-pink-500/50 transition-all duration-500 hover:shadow-[0_10px_40px_rgba(236,72,153,0.15)] text-left focus:outline-none w-full" aria-label="查看 ${item.title}">
-                    <div class="absolute inset-0 bg-slate-900/30 group-hover:bg-transparent transition-colors duration-500 z-10"></div>
-                    <div class="absolute bottom-0 w-full p-4 sm:p-5 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent z-20 flex justify-between items-end opacity-90 group-hover:opacity-100 transition-opacity">
-                        <span class="text-[10px] sm:text-xs bg-pink-600 text-white px-3 py-1.5 rounded-lg font-bold tracking-widest uppercase shadow-lg">${item.title}</span>
-                        <span class="text-[9px] text-white/70 font-mono hidden sm:block bg-slate-900/80 px-2 py-1 rounded backdrop-blur">${item.engine}</span>
-                    </div>
-                    <img src="${item.image}" loading="lazy" decoding="async" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700 ease-out" alt="${item.title}">
-                </button>
-            `;
-        }).join('') : `
+        if (filteredItems.length === 0) {
+            grid.innerHTML = galleryBookmarksOnly && !keyword ? `
+                <div class="col-span-full text-center py-16 px-6 rounded-3xl border border-dashed border-slate-700 bg-slate-900/40">
+                    <div class="text-3xl mb-3">♡</div>
+                    <p class="text-sm font-bold text-white mb-1">暂无收藏作品</p>
+                    <p class="text-xs text-slate-400">点击作品卡片右上角的 ♡，把喜欢的作品收藏到这里</p>
+                </div>` : `
             <div class="col-span-2 md:col-span-4 text-center py-16 px-6 glass-card rounded-3xl border border-slate-800">
                 <p class="text-3xl mb-4">🖼️</p>
                 <p class="text-white font-bold mb-2">没有找到匹配的作品</p>
                 <p class="text-xs text-slate-500 mb-6">换个关键词试试，或清空搜索查看全部作品</p>
                 <button data-action="clear-gallery-search" class="px-6 py-2.5 rounded-full border border-pink-500/50 text-pink-300 bg-pink-950/50 text-xs font-bold hover:bg-pink-900/50 transition-colors focus:outline-none">清空搜索</button>
-            </div>
-        `;
-        const clearBtn = document.getElementById('gallery-search-clear');
-        if (clearBtn) {
-            clearBtn.classList.toggle('hidden', !currentGalleryKeyword);
-            clearBtn.classList.toggle('flex', !!currentGalleryKeyword);
-        if (filterCategory) currentGalleryCat = filterCategory;
-        const cat = currentGalleryCat;
-        const grid = document.getElementById('gallery-grid');
-        if (!grid || !SITE_CONFIG_DATA.gallery) return;
-        let filteredItems = cat === '全部' ? SITE_CONFIG_DATA.gallery : SITE_CONFIG_DATA.gallery.filter(item => item.category === cat);
-        const bookmarks = getGalleryBookmarks();
-        if (galleryBookmarksOnly) filteredItems = filteredItems.filter(item => bookmarks.indexOf(item.id) !== -1);
-        if (filteredItems.length === 0) {
-            grid.innerHTML = `
-                <div class="col-span-full text-center py-16 px-6 rounded-3xl border border-dashed border-slate-700 bg-slate-900/40">
-                    <div class="text-3xl mb-3">♡</div>
-                    <p class="text-sm font-bold text-white mb-1">暂无收藏作品</p>
-                    <p class="text-xs text-slate-400">点击作品卡片右上角的 ♡，把喜欢的作品收藏到这里</p>
-                </div>
-            `;
+            </div>`;
         } else {
             grid.innerHTML = filteredItems.map(item => {
                 const colClass = item.colSpan === 2 ? 'col-span-2' : 'col-span-1';
@@ -400,6 +361,11 @@ const Renderers = {
                     </button>
                 `;
             }).join('');
+        }
+        const clearBtn = document.getElementById('gallery-search-clear');
+        if (clearBtn) {
+            clearBtn.classList.toggle('hidden', !currentGalleryKeyword);
+            clearBtn.classList.toggle('flex', !!currentGalleryKeyword);
         }
         const filterContainer = document.getElementById('gallery-filters');
         if (filterContainer) {
@@ -661,105 +627,16 @@ const Renderers = {
         const categories = ['全部', ...new Set(SITE_CONFIG_DATA.blogs.map(b => b.category))];
         const counts = { '全部': SITE_CONFIG_DATA.blogs.length };
         SITE_CONFIG_DATA.blogs.forEach(b => { counts[b.category] = (counts[b.category] || 0) + 1; });
-        filterContainer.innerHTML = categories.map(cat => `
-            <button data-action="filter-blog" data-cat="${cat}" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${cat === '全部' ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}">${cat}</button>
-        `).join('') + `
-            <button data-action="filter-blog" data-cat="收藏" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm">★ 我的收藏</button>
-        `;
-            <button data-action="filter-blog" data-cat="${cat}" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${cat === '全部' ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}">${cat} <span class="opacity-60 font-mono">(${counts[cat] || 0})</span></button>
-        `).join('');
         const readIds = BlogReadStore.get();
         const unreadCount = SITE_CONFIG_DATA.blogs.filter(b => readIds.indexOf(b.id) === -1).length;
+        const btnClass = (active) => `filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${active ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}`;
         filterContainer.innerHTML = categories.map(cat => `
-            <button data-action="filter-blog" data-cat="${cat}" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${cat === '全部' ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}">${cat}</button>
+            <button data-action="filter-blog" data-cat="${cat}" class="${btnClass(cat === currentBlogCategory)}">${cat} <span class="opacity-60 font-mono">(${counts[cat] || 0})</span></button>
         `).join('') + `
+            <button data-action="filter-blog" data-cat="收藏" class="${btnClass(currentBlogCategory === '收藏')}">★ 我的收藏</button>
             <button data-action="toggle-blog-unread" class="px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${blogUnreadOnly ? 'border-emerald-500/50 text-emerald-300 bg-emerald-950/50 shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}">只看未读（${unreadCount}）</button>
         `;
     },
-    renderBlogPosts: function (category, query) {
-        const grid = document.getElementById('blog-grid');
-        if (!grid || !SITE_CONFIG_DATA.blogs) return;
-        if (typeof category === 'string') currentBlogCategory = category;
-        if (typeof query === 'string') currentBlogQuery = query;
-        const q = currentBlogQuery.trim().toLowerCase();
-        let filtered = currentBlogCategory === '全部' ? SITE_CONFIG_DATA.blogs : SITE_CONFIG_DATA.blogs.filter(b => b.category === currentBlogCategory);
-        if (q) {
-            filtered = filtered.filter(b => (b.title + ' ' + b.summary + ' ' + b.category).toLowerCase().includes(q));
-        }
-
-        // 搜索结果提示 + 无结果空态
-        const meta = document.getElementById('blog-search-meta');
-        const empty = document.getElementById('blog-empty');
-        const emptyHint = document.getElementById('blog-empty-hint');
-        if (meta) {
-            if (q || currentBlogCategory !== '全部') {
-                meta.classList.remove('hidden');
-                meta.innerText = `找到 ${filtered.length} 篇文章` + (q ? ` · 关键词「${currentBlogQuery.trim()}」` : '') + (currentBlogCategory !== '全部' ? ` · 分类「${currentBlogCategory}」` : '');
-            } else {
-                meta.classList.add('hidden');
-            }
-        }
-        if (empty) {
-            if (filtered.length === 0) {
-                empty.classList.remove('hidden');
-                if (emptyHint) emptyHint.innerText = q ? `换个关键词试试，或清除搜索查看全部 ${SITE_CONFIG_DATA.blogs.length} 篇文章。` : `「${currentBlogCategory}」分类下暂无文章。`;
-            } else {
-                empty.classList.add('hidden');
-            }
-        }
-        currentBlogCat = category;
-        const filtered = category === '全部' ? SITE_CONFIG_DATA.blogs
-            : category === '收藏' ? SITE_CONFIG_DATA.blogs.filter(b => BlogBookmarks.has(b.id))
-            : SITE_CONFIG_DATA.blogs.filter(b => b.category === category);
-
-        if (filtered.length === 0) {
-            grid.innerHTML = category === '收藏' ? `
-                <div class="col-span-full glass-card rounded-[32px] p-12 sm:p-16 text-center border border-slate-700">
-                    <div class="text-5xl mb-6">☆</div>
-                    <h4 class="text-xl sm:text-2xl font-black text-white mb-3 tracking-tight">还没有收藏的文章</h4>
-                    <p class="text-slate-400 text-sm leading-relaxed mb-8 font-light">打开任意一篇文章，点右上角的「收藏」，就能在这里随时回来接着读。</p>
-                    <button data-action="filter-blog" data-cat="全部" class="px-8 py-3 rounded-xl bg-cyan-600 text-white font-bold text-sm hover:bg-cyan-500 transition-colors shadow-[0_0_20px_rgba(6,182,212,0.3)] focus:outline-none">浏览全部文章</button>
-                </div>
-            ` : `
-                <div class="col-span-full glass-card rounded-[32px] p-12 sm:p-16 text-center border border-slate-700">
-                    <h4 class="text-xl sm:text-2xl font-black text-white mb-3 tracking-tight">该分类下暂无文章</h4>
-                    <p class="text-slate-400 text-sm leading-relaxed font-light">换个分类看看，或者稍后再来。</p>
-                </div>
-            `;
-        } else {
-        grid.innerHTML = filtered.map((b, index) => {
-            const isFeatured = currentBlogCategory === '全部' && !q && b.featured && index === 0;
-        if (category) currentBlogCategory = category;
-        const filtered = currentBlogCategory === '全部' ? SITE_CONFIG_DATA.blogs : SITE_CONFIG_DATA.blogs.filter(b => b.category === currentBlogCategory);
-
-        const readMinutes = (b) => parseInt(String(b.readTime || '').replace(/\D/g, ''), 10) || 0;
-        const sorted = [...filtered];
-        if (currentBlogSort === 'date-desc') sorted.sort((a, b) => new Date(b.date) - new Date(a.date));
-        else if (currentBlogSort === 'date-asc') sorted.sort((a, b) => new Date(a.date) - new Date(b.date));
-        else if (currentBlogSort === 'time-asc') sorted.sort((a, b) => readMinutes(a) - readMinutes(b));
-        else if (currentBlogSort === 'time-desc') sorted.sort((a, b) => readMinutes(b) - readMinutes(a));
-
-        const countEl = document.getElementById('blog-count');
-        if (countEl) countEl.textContent = `共 ${sorted.length} 篇`;
-
-        grid.innerHTML = sorted.map((b, index) => {
-            const isFeatured = currentBlogCategory === '全部' && b.featured && index === 0;
-        currentBlogCat = category || '全部';
-        const readIds = BlogReadStore.get();
-        let filtered = currentBlogCat === '全部' ? SITE_CONFIG_DATA.blogs : SITE_CONFIG_DATA.blogs.filter(b => b.category === currentBlogCat);
-        if (blogUnreadOnly) filtered = filtered.filter(b => readIds.indexOf(b.id) === -1);
-
-        if (filtered.length === 0 && blogUnreadOnly) {
-            grid.innerHTML = `
-                <div class="col-span-full text-center py-20">
-                    <div class="text-5xl mb-6">🎉</div>
-                    <p class="text-slate-300 font-bold text-lg mb-2">本分类的文章都已读完</p>
-                    <p class="text-slate-500 text-sm mb-8">换个分类看看，或查看全部文章回顾已读内容。</p>
-                    <button data-action="toggle-blog-unread" class="px-8 py-3 rounded-full border border-emerald-500/50 text-emerald-300 bg-emerald-950/50 text-sm font-bold transition-all hover:bg-emerald-900/50 focus:outline-none">查看全部文章</button>
-                </div>`;
-        } else {
-        grid.innerHTML = filtered.map((b, index) => {
-            const isFeatured = currentBlogCat === '全部' && b.featured && index === 0;
     renderBlogReadTimeFilters: function () {
         const container = document.getElementById('blog-readtime-filters');
         if (!container || !SITE_CONFIG_DATA.blogs) return;
@@ -778,11 +655,17 @@ const Renderers = {
             return `<button data-action="filter-blog-readtime" data-range="${r.label}" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${active ? 'border-amber-500/50 text-amber-300 bg-amber-950/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}">${r.label}（${count}）</button>`;
         }).join('');
     },
-    renderBlogPosts: function (category, readTimeRange) {
+    renderBlogPosts: function (category, queryOrRange) {
         const grid = document.getElementById('blog-grid');
         if (!grid || !SITE_CONFIG_DATA.blogs) return;
-        if (typeof category === 'string') currentBlogCategory = category;
-        if (typeof readTimeRange === 'string') currentBlogReadTime = readTimeRange;
+        if (typeof category === 'string' && category) { currentBlogCategory = category; currentBlogCat = category; }
+        const ranges = ['全部时长', '≤ 5 分钟', '6–8 分钟', '9 分钟以上'];
+        if (typeof queryOrRange === 'string') {
+            if (ranges.indexOf(queryOrRange) !== -1) currentBlogReadTime = queryOrRange;
+            else currentBlogQuery = queryOrRange;
+        }
+        const q = currentBlogQuery.trim().toLowerCase();
+        const readIds = BlogReadStore.get();
         const inRange = (b) => {
             if (currentBlogReadTime === '全部时长') return true;
             const m = parseInt(b.readTime, 10) || 5;
@@ -791,28 +674,62 @@ const Renderers = {
             if (currentBlogReadTime === '9 分钟以上') return m >= 9;
             return true;
         };
-        const filtered = SITE_CONFIG_DATA.blogs.filter(b =>
-            (currentBlogCategory === '全部' || b.category === currentBlogCategory) && inRange(b));
-
-        if (filtered.length === 0) {
-            grid.innerHTML = `
+        let filtered = SITE_CONFIG_DATA.blogs.filter(b => {
+            if (currentBlogCategory === '收藏') { if (!BlogBookmarks.has(b.id)) return false; }
+            else if (currentBlogCategory !== '全部' && b.category !== currentBlogCategory) return false;
+            if (!inRange(b)) return false;
+            if (blogUnreadOnly && readIds.indexOf(b.id) !== -1) return false;
+            if (q && !(b.title + ' ' + b.summary + ' ' + b.category).toLowerCase().includes(q)) return false;
+            return true;
+        });
+        const readMinutes = (b) => parseInt(String(b.readTime || '').replace(/\D/g, ''), 10) || 0;
+        const sorted = [...filtered];
+        if (currentBlogSort === 'date-desc') sorted.sort((a, b) => new Date(b.date) - new Date(a.date));
+        else if (currentBlogSort === 'date-asc') sorted.sort((a, b) => new Date(a.date) - new Date(b.date));
+        else if (currentBlogSort === 'time-asc') sorted.sort((a, b) => readMinutes(a) - readMinutes(b));
+        else if (currentBlogSort === 'time-desc') sorted.sort((a, b) => readMinutes(b) - readMinutes(a));
+        const countEl = document.getElementById('blog-count');
+        if (countEl) countEl.textContent = `共 ${sorted.length} 篇`;
+        const meta = document.getElementById('blog-search-meta');
+        const empty = document.getElementById('blog-empty');
+        const emptyHint = document.getElementById('blog-empty-hint');
+        if (meta) {
+            if (q || currentBlogCategory !== '全部') {
+                meta.classList.remove('hidden');
+                meta.innerText = `找到 ${sorted.length} 篇文章` + (q ? ` · 关键词「${currentBlogQuery.trim()}」` : '') + (currentBlogCategory !== '全部' ? ` · 分类「${currentBlogCategory}」` : '');
+            } else meta.classList.add('hidden');
+        }
+        if (empty) empty.classList.add('hidden');
+        if (sorted.length === 0) {
+            grid.innerHTML = currentBlogCategory === '收藏' ? `
+                <div class="col-span-full glass-card rounded-[32px] p-12 sm:p-16 text-center border border-slate-700">
+                    <div class="text-5xl mb-6">☆</div>
+                    <h4 class="text-xl sm:text-2xl font-black text-white mb-3 tracking-tight">还没有收藏的文章</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-8 font-light">打开任意一篇文章，点右上角的「收藏」，就能在这里随时回来接着读。</p>
+                    <button data-action="filter-blog" data-cat="全部" class="px-8 py-3 rounded-xl bg-cyan-600 text-white font-bold text-sm hover:bg-cyan-500 transition-colors shadow-[0_0_20px_rgba(6,182,212,0.3)] focus:outline-none">浏览全部文章</button>
+                </div>` : blogUnreadOnly ? `
+                <div class="col-span-full text-center py-20">
+                    <div class="text-5xl mb-6">🎉</div>
+                    <p class="text-slate-300 font-bold text-lg mb-2">本分类的文章都已读完</p>
+                    <p class="text-slate-500 text-sm mb-8">换个分类看看，或查看全部文章回顾已读内容。</p>
+                    <button data-action="toggle-blog-unread" class="px-8 py-3 rounded-full border border-emerald-500/50 text-emerald-300 bg-emerald-950/50 text-sm font-bold transition-all hover:bg-emerald-900/50 focus:outline-none">查看全部文章</button>
+                </div>` : `
                 <div class="col-span-full text-center py-20 reveal-on-scroll">
                     <div class="text-5xl mb-6">🔍</div>
                     <h4 class="text-xl font-bold text-white mb-3 tracking-tight">该组合下暂无文章</h4>
-                    <p class="text-slate-400 text-sm mb-8 font-light">「${currentBlogCategory}」分类中没有${currentBlogReadTime}的文章，试试放宽时长或切换其他分类。</p>
+                    <p class="text-slate-400 text-sm mb-8 font-light">换个关键词、分类或时长试试。</p>
                     <button data-action="reset-blog-filters" class="px-8 py-3 rounded-full border border-amber-500/50 text-amber-300 bg-amber-950/50 text-sm font-bold transition-all duration-300 hover:bg-amber-900/50 focus:outline-none">查看全部 ${SITE_CONFIG_DATA.blogs.length} 篇文章</button>
                 </div>`;
         } else {
-            grid.innerHTML = filtered.map((b, index) => {
-            const isFeatured = currentBlogCategory === '全部' && currentBlogReadTime === '全部时长' && b.featured && index === 0;
-            const gridClass = isFeatured ? 'md:col-span-2 lg:col-span-2 xl:col-span-2 row-span-2' : 'col-span-1';
-            const flexClass = isFeatured ? 'flex-col md:flex-row' : 'flex-col';
-            const imgWrapperClass = isFeatured ? 'w-full md:w-1/2 relative min-h-[240px] md:min-h-[auto] shrink-0' : 'w-full relative h-48 sm:h-56 shrink-0';
-            const contentWrapperClass = isFeatured ? 'w-full md:w-1/2 p-8 sm:p-10 lg:p-14 flex flex-col justify-center flex-1' : 'w-full p-6 sm:p-8 flex flex-col flex-1';
-            const titleClass = isFeatured ? 'text-2xl sm:text-3xl lg:text-4xl mb-4 sm:mb-6 leading-tight' : 'text-lg sm:text-xl mb-3 sm:mb-4 leading-snug';
-            const summaryClass = isFeatured ? 'text-sm sm:text-base line-clamp-3 lg:line-clamp-5 mb-8 lg:mb-10' : 'text-xs sm:text-sm line-clamp-3 mb-6 sm:mb-8';
-
-            return `
+            grid.innerHTML = sorted.map((b, index) => {
+                const isFeatured = currentBlogCategory === '全部' && !q && currentBlogReadTime === '全部时长' && b.featured && index === 0;
+                const gridClass = isFeatured ? 'md:col-span-2 lg:col-span-2 xl:col-span-2 row-span-2' : 'col-span-1';
+                const flexClass = isFeatured ? 'flex-col md:flex-row' : 'flex-col';
+                const imgWrapperClass = isFeatured ? 'w-full md:w-1/2 relative min-h-[240px] md:min-h-[auto] shrink-0' : 'w-full relative h-48 sm:h-56 shrink-0';
+                const contentWrapperClass = isFeatured ? 'w-full md:w-1/2 p-8 sm:p-10 lg:p-14 flex flex-col justify-center flex-1' : 'w-full p-6 sm:p-8 flex flex-col flex-1';
+                const titleClass = isFeatured ? 'text-2xl sm:text-3xl lg:text-4xl mb-4 sm:mb-6 leading-tight' : 'text-lg sm:text-xl mb-3 sm:mb-4 leading-snug';
+                const summaryClass = isFeatured ? 'text-sm sm:text-base line-clamp-3 lg:line-clamp-5 mb-8 lg:mb-10' : 'text-xs sm:text-sm line-clamp-3 mb-6 sm:mb-8';
+                return `
                 <button data-action="open-blog" data-id="${b.id}" class="glass-card rounded-[32px] sm:rounded-[40px] overflow-hidden flex ${flexClass} hover:-translate-y-2 transition-all duration-500 shadow-xl cursor-pointer blog-card-enter ${gridClass} group border border-slate-700 hover:border-cyan-500/40 hover:shadow-[0_20px_40px_rgba(0,0,0,0.4)] text-left focus:outline-none h-full w-full" style="animation-delay: ${index * 0.1}s" aria-label="阅读文章 ${b.title}">
                     <div class="${imgWrapperClass}">
                         <div class="absolute inset-0 bg-slate-900/20 group-hover:bg-transparent transition-colors z-10 pointer-events-none"></div>
@@ -823,10 +740,8 @@ const Renderers = {
                     <div class="${contentWrapperClass}">
                         <div class="flex items-center gap-3 mb-4 sm:mb-5 text-[9px] sm:text-[10px] text-slate-400 font-mono uppercase tracking-widest font-bold shrink-0">
                             <span class="bg-slate-900 px-2 py-1 rounded border border-slate-800">${b.date}</span>
-                            <span class="flex items-center gap-1.5 text-cyan-500">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>${b.readTime || '5 min read'}
-                            </span>
-                            ${readIds.indexOf(b.id) !== -1 ? '<span class="flex items-center gap-1 text-emerald-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>已读</span>' : ''}
+                            <span class="flex items-center gap-1.5 text-cyan-500">${b.readTime || '5 min read'}</span>
+                            ${readIds.indexOf(b.id) !== -1 ? '<span class="flex items-center gap-1 text-emerald-400">✓ 已读</span>' : ''}
                         </div>
                         <h5 class="${titleClass} font-black text-white group-hover:text-cyan-400 transition-colors tracking-tight">${b.title}</h5>
                         <p class="text-slate-400 ${summaryClass} leading-relaxed font-light">${b.summary}</p>
@@ -839,20 +754,11 @@ const Renderers = {
                             <span class="ml-auto shrink-0 text-[9px] sm:text-[10px] font-black text-cyan-500 group-hover:translate-x-2 transition-transform bg-cyan-950/30 px-3 py-1.5 rounded-lg border border-cyan-900/50 hidden sm:block">READ MORE →</span>
                         </div>
                     </div>
-                </button>
-            `;
-        }).join('');
+                </button>`;
+            }).join('');
         }
-
-        document.querySelectorAll('#blog-filters .filter-btn').forEach(function (el) {
-            const c = el.getAttribute('data-cat');
-            el.className = `filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${c === currentBlogCategory ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}`;
-            el.className = `filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${c === currentBlogCat ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}`;
-        });
-        document.querySelectorAll('#blog-readtime-filters .filter-btn').forEach(function (el) {
-            const r = el.getAttribute('data-range');
-            el.className = `filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${r === currentBlogReadTime ? 'border-amber-500/50 text-amber-300 bg-amber-950/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}`;
-        });
+        Renderers.renderBlogFilters();
+        Renderers.renderBlogReadTimeFilters();
     },
     renderDiagnosisModal: function (data, type = "申请提效诊断") {
         const diagContent = document.getElementById('diag-analysis');
@@ -1011,17 +917,13 @@ const Renderers = {
             }
         }
 
-        demandList.innerHTML = filtered.map(d => `
-    renderDemandList: function () {
-        const demandList = document.getElementById('demand-list');
-        if (!demandList || !SITE_CONFIG_DATA.demands) return;
         // "1 mins ago" / "1.2 hrs ago" -> 距今分钟数，解析失败排最后
         const minutesAgo = (d) => {
             const m = String(d.time || '').match(/([\d.]+)\s*(min|hr)/i);
             if (!m) return Infinity;
             return m[2].toLowerCase() === 'hr' ? parseFloat(m[1]) * 60 : parseFloat(m[1]);
         };
-        const sorted = [...SITE_CONFIG_DATA.demands];
+        const sorted = [...filtered];
         if (currentDemandSort === 'time-desc') sorted.sort((a, b) => minutesAgo(b) - minutesAgo(a));
         else if (currentDemandSort === 'type-b') sorted.sort((a, b) => (a.type === 'b' ? 0 : 1) - (b.type === 'b' ? 0 : 1) || minutesAgo(a) - minutesAgo(b));
         else if (currentDemandSort === 'type-c') sorted.sort((a, b) => (a.type === 'c' ? 0 : 1) - (b.type === 'c' ? 0 : 1) || minutesAgo(a) - minutesAgo(b));
@@ -1455,7 +1357,6 @@ const Handlers = {
                     </button>`).join('')}
                 </div>` : '';
         }
-        const scroller = document.getElementById('blog-modal-scroll'); if (scroller) scroller.scrollTop = 0;
         const modal = document.getElementById('blog-modal'); if (modal) { modal.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
         const scroller = document.getElementById('blog-modal-scroll');
         if (scroller) {
@@ -1477,6 +1378,7 @@ const Handlers = {
         const scroller = document.getElementById('blog-modal-scroll');
         if (scroller) scroller.removeEventListener('scroll', Handlers.updateBlogReadProgress);
         const m = document.getElementById('blog-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; }
+        currentBlogId = null; clearBlogHash();
     },
     updateBlogNav: function () {
         if (!SITE_CONFIG_DATA.blogs) return;
@@ -1498,7 +1400,6 @@ const Handlers = {
         const target = SITE_CONFIG_DATA.blogs[idx + dir];
         if (target) Handlers.openBlog(target.id);
     },
-    closeBlog: function () { const m = document.getElementById('blog-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } },
     clearBlogSearch: function () {
         const input = document.getElementById('blog-search');
         if (input) input.value = '';
@@ -1506,6 +1407,7 @@ const Handlers = {
         if (clearBtn) clearBtn.classList.add('hidden');
         Renderers.renderBlogPosts('全部', '');
         if (input) input.focus();
+    },
     getBlogFontSizeIndex: function () {
         try { const i = parseInt(localStorage.getItem(BLOG_FONT_SIZE_KEY), 10); return [0, 1, 2].includes(i) ? i : 1; } catch (e) { return 1; }
     },
@@ -1523,7 +1425,7 @@ const Handlers = {
         const next = Math.max(0, Math.min(BLOG_FONT_SIZES.length - 1, Handlers.getBlogFontSizeIndex() + delta));
         try { localStorage.setItem(BLOG_FONT_SIZE_KEY, String(next)); } catch (e) { /* 隐私模式下仅本次生效 */ }
         Handlers.applyBlogFontSize();
-    closeBlog: function () { const m = document.getElementById('blog-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } currentBlogId = 0; clearBlogHash(); },
+    },
     copyBlogLink: function (btn) {
         // 复制当前文章的分享链接（地址栏 URL 已含 #blog= id）
         const url = location.href;
@@ -1555,8 +1457,6 @@ const Handlers = {
             fallback() ? done() : failed();
         }
     },
-        Handlers.updateBookmarkBtn();
-    },
     updateBookmarkBtn: function () {
         const btn = document.getElementById('blog-bookmark-btn');
         if (!btn || currentBlogId === null || currentBlogId === undefined) return;
@@ -1576,7 +1476,6 @@ const Handlers = {
         // 列表在阅读器背后也要同步：收藏角标出现/消失，收藏视图下取消收藏即移出列表
         Renderers.renderBlogPosts(currentBlogCat);
     },
-    closeBlog: function () { const m = document.getElementById('blog-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } currentBlogId = null; },
     clearDemandSearch: function () {
         const input = document.getElementById('demand-search');
         if (input) input.value = '';
@@ -1611,11 +1510,12 @@ const Handlers = {
         const promptEl = document.getElementById('gallery-modal-prompt'); if (promptEl) promptEl.innerText = item.prompt;
         const paramsEl = document.getElementById('gallery-modal-params'); if (paramsEl) paramsEl.innerText = item.params;
         Handlers.updateGalleryNav();
+        const counterEl = document.getElementById('gallery-modal-counter');
+        if (counterEl) { const list = Handlers.getGalleryFilteredList(); counterEl.innerText = list.length ? `${list.findIndex(i => i.id === item.id) + 1} / ${list.length}` : ''; }
         const bmBtn = document.getElementById('gallery-modal-bookmark');
         if (bmBtn) { bmBtn.setAttribute('data-id', String(item.id)); Handlers.syncGalleryModalBookmark(); }
         const modalEl = document.getElementById('gallery-modal'); if (modalEl) { modalEl.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
     },
-    closeGallery: function () { const m = document.getElementById('gallery-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } currentGalleryId = null; },
     copyGalleryPrompt: function (btn) {
         if (!SITE_CONFIG_DATA.gallery || currentGalleryId === null) return;
         const item = SITE_CONFIG_DATA.gallery.find(i => i.id === currentGalleryId);
@@ -1665,7 +1565,6 @@ const Handlers = {
         const target = list[idx + dir];
         if (target) Handlers.openGallery(target.id);
     },
-    closeGallery: function () { const m = document.getElementById('gallery-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } },
     copyCaseCode: function (btn) {
         const codeEl = document.getElementById('cm-code-content');
         if (!codeEl || !codeEl.innerText) return;
@@ -1691,6 +1590,7 @@ const Handlers = {
         } else {
             fallbackCopy();
         }
+    },
     syncGalleryModalBookmark: function () {
         const bmBtn = document.getElementById('gallery-modal-bookmark');
         if (!bmBtn) return;
@@ -1705,6 +1605,7 @@ const Handlers = {
         setGalleryBookmarked(id, !isGalleryBookmarked(id));
         Renderers.renderGallery();
         Handlers.syncGalleryModalBookmark();
+    },
     openRandomGallery: function () {
         if (!SITE_CONFIG_DATA.gallery || !SITE_CONFIG_DATA.gallery.length) return;
         const cat = Renderers._galleryCategory || '全部';
@@ -1716,9 +1617,6 @@ const Handlers = {
         }
         Handlers._lastRandomGalleryId = item.id;
         Handlers.openGallery(item.id);
-        const list = Handlers.getGalleryFilteredList();
-        const counterEl = document.getElementById('gallery-modal-counter');
-        if (counterEl) counterEl.innerText = list.length ? `${list.findIndex(i => i.id === id) + 1} / ${list.length}` : '';
     },
     openGallery: function (id) {
         Handlers.stopGallerySlideshow();
@@ -1901,6 +1799,7 @@ const Handlers = {
         } else {
             fallbackCopy();
         }
+    },
     loadSandboxHistory: function () {
         try {
             const raw = localStorage.getItem('mszn_sandbox_history');
@@ -2066,6 +1965,19 @@ const Handlers = {
         lines.push('', '—— 麻升智能工作室 msznsi.com');
         const text = lines.join('\n');
         const btn = document.querySelector('[data-action="copy-solution-brief"]');
+        const done = () => {
+            if (!btn) return;
+            const orig = btn.innerText;
+            btn.innerText = '已复制 ✓';
+            setTimeout(() => { btn.innerText = orig; }, 2000);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done).catch(() => { Handlers.fallbackCopyText(text); done(); });
+        } else {
+            Handlers.fallbackCopyText(text);
+            done();
+        }
+    },
     copyPricingPlan: function (planKey) {
         if (!SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.pricing) return;
         const plan = SITE_CONFIG_DATA.content.pricing[planKey];
@@ -2082,6 +1994,19 @@ const Handlers = {
         lines.push('', '—— 麻升智能工作室 msznsi.com');
         const text = lines.join('\n');
         const btn = document.querySelector(`[data-action="copy-pricing-plan"][data-plan="${planKey}"]`);
+        const done = () => {
+            if (!btn) return;
+            const orig = btn.innerText;
+            btn.innerText = '已复制 ✓';
+            setTimeout(() => { btn.innerText = orig; }, 2000);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done).catch(() => { Handlers.fallbackCopyText(text); done(); });
+        } else {
+            Handlers.fallbackCopyText(text);
+            done();
+        }
+    },
     copyBlueprint: function (kind, idx) {
         if (!SITE_CONFIG_DATA.content) return;
         const list = kind === 'c' ? SITE_CONFIG_DATA.content.cBlueprints : SITE_CONFIG_DATA.content.blueprints;
@@ -2100,6 +2025,19 @@ const Handlers = {
         lines.push('', '—— 麻升智能工作室 msznsi.com');
         const text = lines.join('\n');
         const btn = document.querySelector(`[data-action="copy-blueprint"][data-kind="${kind}"][data-idx="${idx}"]`);
+        const done = () => {
+            if (!btn) return;
+            const orig = btn.innerText;
+            btn.innerText = '已复制 ✓';
+            setTimeout(() => { btn.innerText = orig; }, 2000);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done).catch(() => { Handlers.fallbackCopyText(text); done(); });
+        } else {
+            Handlers.fallbackCopyText(text);
+            done();
+        }
+    },
     copyEmployeeBrief: function (idx) {
         if (!SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.digitalEmployees) return;
         const emp = SITE_CONFIG_DATA.content.digitalEmployees[idx];
@@ -2128,16 +2066,6 @@ const Handlers = {
             this.fallbackCopyText(text);
             done();
         }
-    },
-    fallbackCopyText: function (text) {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        try { document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
-        document.body.removeChild(textarea);
     },
     calculateROI: function () {
         const empInput = document.getElementById('roi-emp');
@@ -2213,11 +2141,9 @@ const Handlers = {
                 form_contact: contact,
                 form_budget: budget || '未填写',
                 form_timeline: timeline || '未填写',
-                form_desc: `[${metaParts.join(' | ')}] ${desc}`
                 form_ref: refNo,
-                form_desc: `[${type}] ${desc}`
                 form_contact_method: method,
-                form_desc: `[${type} · 首选联系：${method}] ${desc}`
+                form_desc: `[${metaParts.join(' | ')} · 首选联系：${method}] ${desc}`
             };
 
             let timeoutId;
@@ -2261,17 +2187,34 @@ const Handlers = {
             const desc = document.getElementById('contact-desc');
             if (!name || !contact || !type || !desc) return;
             const draft = { name: name.value, contact: contact.value, type: type.value, desc: desc.value };
-            if (!draft.name && !draft.contact && !draft.desc) {
-                localStorage.removeItem('mszn_contact_draft');
-            } else {
-                localStorage.setItem('mszn_contact_draft', JSON.stringify(draft));
-            }
+            if (!draft.name && !draft.contact && !draft.desc) localStorage.removeItem('mszn_contact_draft');
+            else localStorage.setItem('mszn_contact_draft', JSON.stringify(draft));
         } catch (e) { /* 草稿保存失败不影响表单使用 */ }
     },
     restoreContactDraft: function () {
         try {
             const raw = localStorage.getItem('mszn_contact_draft');
-    // 诊断表单草稿自动保存（localStorage，刷新不丢失，提交成功后清除）
+            if (!raw) return false;
+            const draft = JSON.parse(raw);
+            if (!draft || typeof draft !== 'object') return false;
+            let restored = false;
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el && typeof v === 'string' && v) { el.value = v; restored = true; } };
+            setVal('contact-name', draft.name);
+            setVal('contact-contact', draft.contact);
+            setVal('contact-type', draft.type);
+            setVal('contact-desc', draft.desc);
+            if (restored) { const hint = document.getElementById('contact-draft-hint'); if (hint) hint.classList.remove('hidden'); }
+            return restored;
+        } catch (e) { return false; }
+    },
+    clearContactDraft: function () {
+        try { localStorage.removeItem('mszn_contact_draft'); } catch (e) { /* ignore */ }
+        ['contact-name', 'contact-contact', 'contact-desc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        const typeEl = document.getElementById('contact-type');
+        if (typeEl) typeEl.selectedIndex = 0;
+        const hint = document.getElementById('contact-draft-hint');
+        if (hint) hint.classList.add('hidden');
+    },
     saveDiagnosisDraft: function () {
         try {
             const name = document.getElementById('diag-name');
@@ -2281,17 +2224,9 @@ const Handlers = {
             const budget = document.getElementById('diag-budget');
             const req = document.getElementById('diag-req');
             if (!name || !contact || !req) return;
-            const draft = {
-                name: name.value, contact: contact.value,
-                industry: industry ? industry.value : '',
-                time: time ? time.value : '', budget: budget ? budget.value : '',
-                req: req.value
-            };
-            if (!draft.name && !draft.contact && !draft.req) {
-                localStorage.removeItem('mszn_diagnosis_draft');
-            } else {
-                localStorage.setItem('mszn_diagnosis_draft', JSON.stringify(draft));
-            }
+            const draft = { name: name.value, contact: contact.value, industry: industry ? industry.value : '', time: time ? time.value : '', budget: budget ? budget.value : '', req: req.value };
+            if (!draft.name && !draft.contact && !draft.req) localStorage.removeItem('mszn_diagnosis_draft');
+            else localStorage.setItem('mszn_diagnosis_draft', JSON.stringify(draft));
         } catch (e) { /* 草稿保存失败不影响表单使用 */ }
     },
     restoreDiagnosisDraft: function () {
@@ -2301,64 +2236,28 @@ const Handlers = {
             const draft = JSON.parse(raw);
             if (!draft || typeof draft !== 'object') return false;
             let restored = false;
-            const setVal = (id, v) => {
-                const el = document.getElementById(id);
-                if (el && typeof v === 'string' && v) { el.value = v; restored = true; }
-            };
-            setVal('contact-name', draft.name);
-            setVal('contact-contact', draft.contact);
-            setVal('contact-type', draft.type);
-            setVal('contact-desc', draft.desc);
-            if (restored) {
-                const hint = document.getElementById('contact-draft-hint');
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el && typeof v === 'string' && v) { el.value = v; restored = true; } };
             setVal('diag-name', draft.name);
             setVal('diag-contact', draft.contact);
             setVal('diag-industry', draft.industry);
             setVal('diag-time', draft.time);
             setVal('diag-budget', draft.budget);
             setVal('diag-req', draft.req);
-            // 预约时间由 flatpickr 接管显示，恢复后同步其内部选中日期
             const timeEl = document.getElementById('diag-time');
-            if (timeEl && timeEl._flatpickr && typeof draft.time === 'string' && draft.time) {
-                timeEl._flatpickr.setDate(draft.time, false);
-            }
-            if (restored) {
-                const hint = document.getElementById('diagnosis-draft-hint');
-                if (hint) hint.classList.remove('hidden');
-            }
+            if (timeEl && timeEl._flatpickr && typeof draft.time === 'string' && draft.time) timeEl._flatpickr.setDate(draft.time, false);
+            if (restored) { const hint = document.getElementById('diagnosis-draft-hint'); if (hint) hint.classList.remove('hidden'); }
             return restored;
         } catch (e) { return false; }
     },
-    clearContactDraft: function () {
-        try { localStorage.removeItem('mszn_contact_draft'); } catch (e) { /* ignore */ }
-        ['contact-name', 'contact-contact', 'contact-desc'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.value = '';
-        });
-        const typeEl = document.getElementById('contact-type');
-        if (typeEl) typeEl.selectedIndex = 0;
-        const hint = document.getElementById('contact-draft-hint');
     clearDiagnosisDraft: function () {
         try { localStorage.removeItem('mszn_diagnosis_draft'); } catch (e) { /* ignore */ }
-        ['diag-name', 'diag-contact', 'diag-time', 'diag-budget', 'diag-req'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.value = '';
-        });
+        ['diag-name', 'diag-contact', 'diag-time', 'diag-budget', 'diag-req'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
         const timeEl = document.getElementById('diag-time');
         if (timeEl && timeEl._flatpickr) timeEl._flatpickr.clear();
         const industryEl = document.getElementById('diag-industry');
         if (industryEl) industryEl.selectedIndex = 0;
         const hint = document.getElementById('diagnosis-draft-hint');
         if (hint) hint.classList.add('hidden');
-    fallbackCopyText: function (text) {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        try { document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
-        document.body.removeChild(textarea);
     },
     submitToN8n: async function (e) {
         e.preventDefault();
@@ -2866,6 +2765,7 @@ document.addEventListener('input', function (e) {
         const clearBtn = document.getElementById('blog-search-clear');
         if (clearBtn) clearBtn.classList.toggle('hidden', e.target.value.trim() === '');
         Renderers.renderBlogPosts(undefined, e.target.value);
+    }
     if (e.target.id === 'demand-search') {
         const clearBtn = document.getElementById('demand-search-clear');
         if (clearBtn) clearBtn.classList.toggle('hidden', e.target.value.trim() === '');
@@ -2884,13 +2784,12 @@ document.addEventListener('input', function (e) {
 });
 document.addEventListener('change', function (e) {
     if (e.target.id === 'blog-sort') { currentBlogSort = e.target.value; Renderers.renderBlogPosts(currentBlogCategory); }
+    if (e.target.id === 'demand-sort') { currentDemandSort = e.target.value; Renderers.renderDemandList(); }
 });
 // FAQ 手动展开/收起单个条目时，同步“全部展开/收起”按钮文案（toggle 事件不冒泡，需捕获）
 document.addEventListener('toggle', function (e) {
     if (e.target && e.target.closest && e.target.closest('#faq-list')) Handlers.syncFaqToggleLabel();
 }, true);
-    if (e.target.id === 'demand-sort') { currentDemandSort = e.target.value; Renderers.renderDemandList(); }
-});
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains('ind-btn')) {
         document.querySelectorAll('#roi-industry .ind-btn').forEach(b => {

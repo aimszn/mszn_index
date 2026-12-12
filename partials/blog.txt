@@ -65,7 +65,6 @@
                     class="hidden absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs leading-none transition-colors focus:outline-none">✕</button>
             </div>
             <p id="blog-search-meta" class="hidden text-center text-xs text-slate-500 mb-10 font-mono"></p>
-            <div id="blog-filters" class="flex flex-wrap justify-center gap-3 mb-16"></div>
             <div id="blog-filters" class="flex flex-wrap justify-center gap-3 mb-6"></div>
             <div class="flex flex-wrap items-center justify-center gap-3 mb-12">
                 <label for="blog-sort" class="text-xs text-slate-500 font-bold uppercase tracking-widest">排序</label>
@@ -79,7 +78,6 @@
                 </select>
                 <span id="blog-count" class="text-xs text-slate-500 font-mono"></span>
             </div>
-            <div id="blog-filters" class="flex flex-wrap justify-center gap-3 mb-6"></div>
             <div id="blog-readtime-filters" class="flex flex-wrap justify-center gap-3 mb-16"></div>
             <div id="blog-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"></div>
             <div id="blog-empty" class="hidden text-center py-20">

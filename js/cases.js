@@ -281,19 +281,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         });
     }
-            // 过滤卡片
-            const filter = btn.getAttribute('data-filter');
-            currentCaseFilter = filter;
-            caseCards.forEach(card => {
-                const visible = filter === 'bookmarks'
-                    ? isCaseBookmarked(getCaseTitle(card))
-                    : (filter === 'all' || card.getAttribute('data-category') === filter);
-                setCaseCardVisible(card, visible);
-            });
-            updateCaseBookmarksEmpty();
-        });
-    });
-
     // 交付案例收藏按钮：每张卡片右上角一个，运行时生成，避免 36 处重复 HTML
     // 注意：创建时就要带上 case-bookmark-btn 类，syncCaseBookmarkUI 靠这个类找到按钮
     caseCards.forEach(card => {
@@ -2619,6 +2606,9 @@ async function copyRadarReport() {
         const originalLabel = '📋 复制诊断报告';
         btn.innerText = done ? '✓ 已复制到剪贴板' : '复制失败，请手动选择复制';
         setTimeout(() => { btn.innerText = originalLabel; }, 2000);
+    }
+}
+
 // ======================= AI 雷达诊断历史（localStorage，最近 5 条） =======================
 const RADAR_HISTORY_KEY = 'mszn_radar_history';
 const RADAR_HISTORY_MAX = 5;
@@ -2870,6 +2860,8 @@ function initROICalculator() {
         presetBtns.forEach(b => {
             b.classList.remove(...presetActiveClasses);
             b.classList.add(...presetInactiveClasses);
+        });
+    }
     // ---- 测算历史（localStorage，最近 5 条） ----
     const HISTORY_KEY = 'mszn_roi_history';
     const HISTORY_MAX = 5;
@@ -3032,40 +3024,8 @@ function initROICalculator() {
         });
     }
 
-    // 初始化计算一次
-    updateCalculator();
     renderHistory();
-}
 
-// 复制文本：优先用 Clipboard API，失败时回退到 textarea + execCommand
-async function copyTextToClipboard(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-        try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* 回退到兼容方案 */ }
-    }
-    try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return ok;
-    } catch (e) {
-        return false;
-    }
-}
-
-// 挂载到 DOMContentLoaded：须等 partials 注入后再初始化，
-// 否则 ROI 输入框尚不在 DOM 中，initROICalculator 会因守卫条件直接返回。
-document.addEventListener('DOMContentLoaded', async () => {
-    if (window.loadPartials) {
-        await window.loadPartials();
-    }
-    initROICalculator();
-});
     // 快捷场景：一键填入三组滑块值并触发重算
     presetBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3159,4 +3119,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 带 #roi= 链接打开时还原参数并定位到计算器
     applyRoiHash(true);
     window.addEventListener('hashchange', () => applyRoiHash(true));
+}
+
+// 复制文本：优先用 Clipboard API，失败时回退到 textarea + execCommand
+async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* 回退到兼容方案 */ }
+    }
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+    } catch (e) {
+        return false;
+    }
 }
