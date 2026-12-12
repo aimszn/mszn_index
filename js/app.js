@@ -498,6 +498,41 @@ const Renderers = {
 };
 
 const Handlers = {
+    copyContact: function (btn) {
+        const targetId = btn.getAttribute('data-copy-target');
+        const targetEl = targetId ? document.getElementById(targetId) : null;
+        const text = targetEl ? targetEl.innerText.trim() : '';
+        const labelEl = btn.querySelector('[data-copy-label]');
+        const showFeedback = (msg, ms) => {
+            if (!labelEl) return;
+            const original = labelEl.innerText;
+            labelEl.innerText = msg;
+            btn.disabled = true;
+            setTimeout(() => { labelEl.innerText = original; btn.disabled = false; }, ms || 2000);
+        };
+        if (!text) { showFeedback('暂无内容'); return; }
+        const done = () => showFeedback('已复制 ✓');
+        const failed = () => showFeedback('复制失败');
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done, () => {
+                Handlers.fallbackCopyText(text) ? done() : failed();
+            });
+        } else {
+            Handlers.fallbackCopyText(text) ? done() : failed();
+        }
+    },
+    fallbackCopyText: function (text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { console.error('Fallback copy failed:', err); }
+        document.body.removeChild(textarea);
+        return ok;
+    },
     scrollToContact: function () {
         const el = document.getElementById('contact');
         if (el) {
@@ -1295,6 +1330,7 @@ document.addEventListener('click', function (e) {
     const action = target.getAttribute('data-action');
     if (action === 'switch-view') { e.preventDefault(); Handlers.switchView(target.getAttribute('data-view-target')); }
     else if (action === 'scroll-contact') { e.preventDefault(); Handlers.scrollToContact(); }
+    else if (action === 'copy-contact') { e.preventDefault(); Handlers.copyContact(target); }
     else if (action === 'open-diagnosis') { e.preventDefault(); Handlers.openDiagnosis(target.getAttribute('data-type') || '申请提效诊断'); }
     else if (action === 'close-diagnosis') { e.preventDefault(); Handlers.closeDiagnosisInputModal(); }
     else if (action === 'close-diagnosis-result') { e.preventDefault(); Handlers.closeDiagnosisResult(); }
@@ -1435,6 +1471,7 @@ async function bootstrap() {
                 }
             });
             const emailEl = document.getElementById('footer-email'); if (emailEl) emailEl.innerText = b.email || '';
+            const wechatEl = document.getElementById('footer-wechat'); if (wechatEl) wechatEl.innerText = b.wechat || '';
             const mailtoLink = document.getElementById('footer-mailto'); if (mailtoLink) mailtoLink.href = b.email ? `mailto:${b.email}` : '#';
             const yearEl = document.getElementById('footer-year'); if (yearEl) yearEl.innerText = b.copyrightYear || '2026';
         }
