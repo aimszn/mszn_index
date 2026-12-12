@@ -547,6 +547,15 @@
                 <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center relative z-10">
                     <!-- 左侧：输入控制区 -->
                     <div class="space-y-8">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-slate-400 text-sm font-medium">快捷场景：</span>
+                            <div id="roi-presets" class="flex flex-wrap gap-2">
+                                <button type="button" data-action="roi-preset" data-team="3" data-hours="2" data-salary="6000" class="roi-preset-btn px-4 py-2 rounded-full border border-slate-700 text-slate-400 text-xs font-bold transition-all duration-300 hover:bg-slate-800 hover:text-white focus:outline-none">小微团队</button>
+                                <button type="button" data-action="roi-preset" data-team="10" data-hours="3" data-salary="10000" class="roi-preset-btn px-4 py-2 rounded-full border border-slate-700 text-slate-400 text-xs font-bold transition-all duration-300 hover:bg-slate-800 hover:text-white focus:outline-none">成长团队</button>
+                                <button type="button" data-action="roi-preset" data-team="30" data-hours="4" data-salary="15000" class="roi-preset-btn px-4 py-2 rounded-full border border-slate-700 text-slate-400 text-xs font-bold transition-all duration-300 hover:bg-slate-800 hover:text-white focus:outline-none">中大型团队</button>
+                            </div>
+                        </div>
+
                         <div>
                             <div class="flex justify-between items-center mb-4">
                                 <label for="roi-team-size" class="text-slate-300 font-medium">业务团队人数</label>

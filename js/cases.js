@@ -64,6 +64,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (window.loadPartials) {
         await window.loadPartials();
     }
+
+    // ROI 计算器需等 partials 注入后初始化：此前直挂 DOMContentLoaded 时
+    // 滑块元素尚不存在，initROICalculator 会直接 return，计算器不生效
+    initROICalculator();
     
     // 初始化 AI 自动化体检雷达的事件监听器
     if (typeof initRadarListeners === 'function') {
@@ -2356,10 +2360,24 @@ function initROICalculator() {
 
     const formatCurrency = (num) => new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 }).format(num);
 
+    const presetBtns = document.querySelectorAll('#roi-presets .roi-preset-btn');
+    const presetActiveClasses = ['border-cyan-500/50', 'text-cyan-300', 'bg-cyan-950/50'];
+    const presetInactiveClasses = ['border-slate-700', 'text-slate-400'];
+    function clearPresetActive() {
+        presetBtns.forEach(b => {
+            b.classList.remove(...presetActiveClasses);
+            b.classList.add(...presetInactiveClasses);
+        });
+    }
+
     function updateCalculator() {
         const teamSize = parseInt(teamSizeInput.value);
         const dailyHours = parseFloat(dailyHoursInput.value);
         const avgSalary = parseInt(avgSalaryInput.value);
+
+        // 手动拖动滑块后，当前数值不再对应任一预设，取消预设高亮
+        // （预设点击时先派发 input 再由调用方重新点亮，故此处先清后亮）
+        clearPresetActive();
 
         // 更新显示值
         teamSizeVal.innerText = `${teamSize} 人`;
@@ -2450,3 +2468,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     initROICalculator();
 });
+    // 快捷场景：一键填入三组滑块值并触发重算
+    presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            teamSizeInput.value = btn.getAttribute('data-team');
+            dailyHoursInput.value = btn.getAttribute('data-hours');
+            avgSalaryInput.value = btn.getAttribute('data-salary');
+            // 派发 input 触发 updateCalculator（其内部会先清掉预设高亮）
+            teamSizeInput.dispatchEvent(new Event('input', { bubbles: true }));
+            dailyHoursInput.dispatchEvent(new Event('input', { bubbles: true }));
+            avgSalaryInput.dispatchEvent(new Event('input', { bubbles: true }));
+            btn.classList.remove(...presetInactiveClasses);
+            btn.classList.add(...presetActiveClasses);
+        });
+    });
+    
+    // 初始化计算一次
+    updateCalculator();
+}
