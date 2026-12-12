@@ -397,6 +397,7 @@ const Renderers = {
                     <div class="text-6xl font-black text-white my-8 font-mono">¥${cp.b_basic.price}<span class="text-sm text-slate-500 font-normal block mt-3 font-sans uppercase tracking-widest">${cp.b_basic.desc}</span></div>
                     <div class="flex-1 mb-10 space-y-4">${b_basic_features_html}</div>
                     <button data-action="scroll-contact" class="w-full py-4 sm:py-5 rounded-2xl bg-slate-800 text-white font-bold hover:bg-slate-700 transition-colors mt-auto text-lg border border-slate-700 shadow-inner">选择基础交付</button>
+                    <button data-action="copy-pricing-plan" data-plan="b_basic" class="w-full mt-3 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-sm font-bold hover:text-white hover:border-slate-500 transition-colors">复制方案</button>
                 </div>
                 <div class="p-10 sm:p-14 rounded-[40px] border-2 border-cyan-500 bg-cyan-950/20 relative shadow-[0_20px_60px_rgba(6,182,212,0.15)] text-center flex flex-col h-full">
                     <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-cyan-500 text-slate-950 text-xs font-black px-6 py-2 rounded-full shadow-lg tracking-widest uppercase">推荐中大型企业</div>
@@ -404,6 +405,7 @@ const Renderers = {
                     <div class="text-6xl font-black text-white my-8 font-mono drop-shadow-md">¥${cp.b_pro.price}<span class="text-sm text-cyan-500/80 font-bold block mt-3 font-sans uppercase tracking-widest">${cp.b_pro.desc}</span></div>
                     <div class="flex-1 mb-10 space-y-4">${b_pro_features_html}</div>
                     <button data-action="scroll-contact" class="w-full py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-black hover:scale-[1.02] transition-transform shadow-[0_10px_20px_rgba(6,182,212,0.4)] mt-auto text-lg border border-cyan-400/50">获取私有化全案</button>
+                    <button data-action="copy-pricing-plan" data-plan="b_pro" class="w-full mt-3 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-sm font-bold hover:text-white hover:border-slate-500 transition-colors">复制方案</button>
                 </div>
             `;
         }
@@ -417,6 +419,7 @@ const Renderers = {
                     <div class="text-6xl font-black text-white my-8 font-mono">¥${cp.c_basic.price}<span class="text-sm text-slate-500 font-normal block mt-3 font-sans uppercase tracking-widest">${cp.c_basic.desc}</span></div>
                     <div class="flex-1 mb-10 space-y-4">${c_basic_features_html}</div>
                     <button data-action="scroll-contact" class="w-full py-4 sm:py-5 rounded-2xl bg-slate-800 text-white font-bold hover:bg-slate-700 transition-colors mt-auto text-lg border border-slate-700 shadow-inner">个人尝鲜定制</button>
+                    <button data-action="copy-pricing-plan" data-plan="c_basic" class="w-full mt-3 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-sm font-bold hover:text-white hover:border-slate-500 transition-colors">复制方案</button>
                 </div>
                 <div class="p-10 sm:p-14 rounded-[40px] border-2 border-pink-500 bg-pink-950/20 relative shadow-[0_20px_60px_rgba(236,72,153,0.15)] text-center flex flex-col h-full">
                     <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs font-black px-6 py-2 rounded-full shadow-[0_5px_15px_rgba(236,72,153,0.5)] tracking-widest uppercase border border-pink-300/50">IP 孵化首选</div>
@@ -424,6 +427,7 @@ const Renderers = {
                     <div class="text-6xl font-black text-white my-8 font-mono drop-shadow-md">¥${cp.c_pro.price}<span class="text-sm text-pink-400/80 font-bold block mt-3 font-sans uppercase tracking-widest">${cp.c_pro.desc}</span></div>
                     <div class="flex-1 mb-10 space-y-4">${c_pro_features_html}</div>
                     <button data-action="scroll-contact" class="w-full py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-pink-600 to-purple-600 text-white font-black hover:scale-[1.02] transition-transform shadow-[0_10px_30px_rgba(236,72,153,0.4)] mt-auto text-lg border border-pink-400/30">启动商业全案</button>
+                    <button data-action="copy-pricing-plan" data-plan="c_pro" class="w-full mt-3 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-sm font-bold hover:text-white hover:border-slate-500 transition-colors">复制方案</button>
                 </div>
             `;
         }
@@ -1601,6 +1605,22 @@ const Handlers = {
         lines.push('', '—— 麻升智能工作室 msznsi.com');
         const text = lines.join('\n');
         const btn = document.querySelector('[data-action="copy-solution-brief"]');
+    copyPricingPlan: function (planKey) {
+        if (!SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.pricing) return;
+        const plan = SITE_CONFIG_DATA.content.pricing[planKey];
+        if (!plan) return;
+        const lines = [
+            '【麻升智能 · 定价方案】',
+            `方案：${plan.title}`,
+            `价格：¥${plan.price} ${plan.desc}`,
+        ];
+        if (plan.features && plan.features.length) {
+            lines.push('包含：');
+            plan.features.forEach((f, i) => lines.push(`${i + 1}. ${f}`));
+        }
+        lines.push('', '—— 麻升智能工作室 msznsi.com');
+        const text = lines.join('\n');
+        const btn = document.querySelector(`[data-action="copy-pricing-plan"][data-plan="${planKey}"]`);
         const done = () => {
             if (!btn) return;
             const orig = btn.innerText;
@@ -2266,6 +2286,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'toggle-cs') { e.preventDefault(); Handlers.toggleCs(target.getAttribute('data-state') === 'true' ? true : (target.getAttribute('data-state') === 'false' ? false : undefined)); }
     else if (action === 'show-solution') { e.preventDefault(); Handlers.showSolution(parseInt(target.getAttribute('data-id'))); }
     else if (action === 'copy-solution-brief') { e.preventDefault(); Handlers.copySolutionBrief(); }
+    else if (action === 'copy-pricing-plan') { e.preventDefault(); Handlers.copyPricingPlan(target.getAttribute('data-plan')); }
     else if (action === 'open-qrcode') { e.preventDefault(); Handlers.openQRCode(target.getAttribute('data-platform')); }
     else if (action === 'close-qrcode') { e.preventDefault(); Handlers.closeQRCode(); }
     else if (action === 'clear-contact-draft') { e.preventDefault(); Handlers.clearContactDraft(); }
