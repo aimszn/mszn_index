@@ -175,7 +175,7 @@ Object.assign(window.WorkspaceUI, {
 
                                                 <!-- Post photo -->
                                                 <div class="w-48 rounded-lg overflow-hidden border border-slate-800 shadow-sm bg-[#121212]">
-                                                    <img id="moments-photo" class="w-full h-32 object-cover" src="" alt="Promo Photo">
+                                                    <img id="moments-photo" class="w-full h-32 object-cover" src="" alt="朋友圈推广配图">
                                                 </div>
 
                                                 <!-- Location & Time -->

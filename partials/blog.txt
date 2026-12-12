@@ -17,7 +17,7 @@
                     class="bg-slate-900/80 border border-slate-700 p-2 rounded-2xl flex flex-col sm:flex-row items-center gap-2 shadow-2xl backdrop-blur-xl focus-within:border-amber-500/50 transition-colors">
                     <div class="flex items-center flex-1 w-full pl-4">
                         <span class="text-amber-500 text-xl animate-pulse">✨</span>
-                        <input type="text" placeholder="向专属知识库 Agent 提问，例如：企业如何低成本部署 Multi-Agent？"
+                        <input type="text" aria-label="向专属知识库 Agent 提问" placeholder="向专属知识库 Agent 提问，例如：企业如何低成本部署 Multi-Agent？"
                             class="flex-1 bg-transparent border-none text-white outline-none px-4 py-3 text-sm font-light w-full">
                     </div>
                     <button type="button" data-action="open-agent" data-title="博客专属 RAG 知识库问答"
@@ -109,7 +109,7 @@
                 <div class="max-w-xl mx-auto mb-6 relative">
                     <div class="relative">
                         <span class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none">🔍</span>
-                        <input id="resources-search" type="text" placeholder="搜索资源名称、类型或描述，如：工作流、Prompt、私域…" autocomplete="off"
+                        <input id="resources-search" type="text" aria-label="搜索资源" placeholder="搜索资源名称、类型或描述，如：工作流、Prompt、私域…" autocomplete="off"
                             class="w-full bg-slate-900/60 border border-slate-700/80 rounded-full pl-12 pr-12 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/50 transition-colors shadow-inner" />
                         <button id="resources-search-clear" type="button" aria-label="清空搜索"
                             class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors hidden">✕</button>
@@ -163,7 +163,7 @@
                     <form id="newsletter-form" class="flex flex-col gap-4">
                         <label class="text-xs text-slate-400 font-bold uppercase tracking-widest pl-1">工作邮箱 Work
                             Email</label>
-                        <input type="email" id="nl-email" required placeholder="请输入工作邮箱"
+                        <input type="email" id="nl-email" aria-label="工作邮箱（订阅资讯）" required placeholder="请输入工作邮箱"
                             class="w-full bg-slate-950/80 border border-slate-700 p-4 rounded-2xl text-white outline-none focus:border-cyan-500 transition-colors text-sm shadow-inner font-mono">
                         <button type="submit" id="nl-submit-btn"
                             class="w-full mt-2 py-4 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-black text-sm hover:scale-[1.02] transition-transform shadow-[0_10px_20px_rgba(6,182,212,0.3)] relative flex justify-center items-center border border-cyan-400/30">

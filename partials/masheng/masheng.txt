@@ -283,7 +283,7 @@
                                 <span class="text-slate-300">1. 当前同类岗位员工数</span>
                                 <span class="text-cyan-400"><span id="val-emp">5</span> 人</span>
                             </div>
-                            <input type="range" id="roi-emp" min="1" max="50" value="5"
+                            <input type="range" id="roi-emp" aria-label="当前同类岗位员工数" min="1" max="50" value="5"
                                 class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500">
                         </div>
 
@@ -292,7 +292,7 @@
                                 <span class="text-slate-300">2. 该岗位员工平均月薪</span>
                                 <span class="text-cyan-400">¥ <span id="val-sal">8000</span></span>
                             </div>
-                            <input type="range" id="roi-sal" min="3000" max="30000" step="500" value="8000"
+                            <input type="range" id="roi-sal" aria-label="该岗位员工平均月薪（元）" min="3000" max="30000" step="500" value="8000"
                                 class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500">
                         </div>
 
@@ -338,7 +338,7 @@
                     <div class="mt-8 relative z-10">
                         <p class="text-xs text-slate-400 mb-3">将这套降本增效方案带回公司：</p>
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="email" placeholder="输入您的企业邮箱"
+                            <input type="email" aria-label="企业邮箱" placeholder="输入您的企业邮箱"
                                 class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-cyan-500 focus:outline-none placeholder-slate-600">
                             <button
                                 class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-3 rounded-xl transition-colors shadow-lg whitespace-nowrap">免费获取诊断报告</button>

@@ -75,7 +75,7 @@
                     class="case-card group cursor-pointer relative bg-slate-800/40 border border-slate-700/50 rounded-[2rem] overflow-hidden hover:border-purple-500/50 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(168,85,247,0.15)]"
                     data-category="ecommerce">
                     <div class="h-48 relative overflow-hidden flex items-center justify-center bg-slate-900">
-                        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800" alt="Bot Chat Workflow"
+                        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800" alt="智能客服机器人对话工作流示意图"
                             class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
                         <div
                             class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-80">
@@ -116,7 +116,7 @@
                     class="case-card group cursor-pointer relative bg-slate-800/40 border border-slate-700/50 rounded-[2rem] overflow-hidden hover:border-purple-500/50 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(168,85,247,0.15)]"
                     data-category="ecommerce">
                     <div class="h-48 relative overflow-hidden flex items-center justify-center bg-slate-900">
-                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800" alt="Workflow Setup"
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800" alt="自动化工作流搭建与数据看板示意图"
                             class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
                         <div
                             class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-80">
@@ -1358,7 +1358,7 @@
                         <form id="case-lead-form" class="flex flex-col gap-3" onsubmit="submitCaseLead(event)">
                             <label class="text-[10px] text-slate-500 font-bold uppercase tracking-widest pl-2">接收邮箱
                                 (Work Email)</label>
-                            <input type="email" id="case-lead-email" required placeholder="请输入工作邮箱"
+                            <input type="email" id="case-lead-email" aria-label="工作邮箱（获取案例方案）" required placeholder="请输入工作邮箱"
                                 class="w-full bg-slate-950/80 border border-slate-700 p-4 rounded-xl text-white outline-none focus:border-purple-500 transition-colors text-sm font-mono shadow-inner">
                             <button type="submit" id="case-lead-btn"
                                 class="w-full mt-1 py-4 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 text-white font-black text-sm hover:scale-[1.02] transition-transform shadow-[0_10px_20px_rgba(168,85,247,0.3)] flex justify-center items-center">
