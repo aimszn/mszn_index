@@ -163,7 +163,7 @@
                             <div
                                 class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent z-10 opacity-80">
                             </div>
-                            <img id="sandbox-img" src="" class="w-full h-full object-cover">
+                            <img id="sandbox-img" src="" alt="墨影聆风 AI 视觉沙盒生成结果图" class="w-full h-full object-cover">
                             <div class="absolute bottom-6 left-6 right-6 z-20">
                                 <div
                                     class="bg-slate-900/80 backdrop-blur-md p-4 rounded-xl border border-slate-700/50 shadow-xl">
@@ -437,14 +437,14 @@
                                     class="text-slate-300">每日计划矩阵产出</span><span
                                     class="text-pink-400 font-bold bg-pink-900/30 px-3 py-0.5 rounded-full border border-pink-500/30"><span
                                         id="val-c-count">5</span> 篇/条</span></div>
-                            <input type="range" id="roi-c-count" min="1" max="50" value="5" class="w-full">
+                            <input type="range" id="roi-c-count" aria-label="每日计划矩阵产出（篇/条）" min="1" max="50" value="5" class="w-full">
                         </div>
                         <div>
                             <div class="flex justify-between mb-4 text-sm"><span
                                     class="text-slate-300">传统单条外包/人工制作成本</span><span
                                     class="text-pink-400 font-bold bg-pink-900/30 px-3 py-0.5 rounded-full border border-pink-500/30">¥<span
                                         id="val-c-cost">200</span></span></div>
-                            <input type="range" id="roi-c-cost" min="50" max="1000" step="50" value="200"
+                            <input type="range" id="roi-c-cost" aria-label="传统单条外包或人工制作成本（元）" min="50" max="1000" step="50" value="200"
                                 class="w-full">
                         </div>
                     </div>
