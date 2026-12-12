@@ -2273,6 +2273,57 @@ function resetAIRadar() {
     if (toolsList) toolsList.innerHTML = '';
 }
 
+// 复制文本：优先用 Clipboard API，失败时回退到 textarea + execCommand
+async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* 回退到兼容方案 */ }
+    }
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+    } catch (e) {
+        return false;
+    }
+}
+
+// 一键复制 AI 雷达体检报告：把当前诊断结果拼成一段可粘贴文本
+async function copyRadarReport() {
+    const btn = document.getElementById('radar-copy-btn');
+    const textOf = (id) => { const el = document.getElementById(id); return el ? el.innerText.trim() : ''; };
+    const tools = Array.from(document.querySelectorAll('#radar-tools-list span')).map(el => el.innerText.trim()).filter(Boolean);
+
+    const lines = [
+        '【麻升智能 · AI 自动化体检报告】',
+        `AI 自动化渗透率预估：${textOf('radar-score-text') || '-'}`,
+        `SOP 标准化：${textOf('score-sop') || '-'}`,
+        `场景适配度：${textOf('score-scene') || '-'}`,
+        `数字底座：${textOf('score-system') || '-'}`,
+        `ROI 可行性：${textOf('score-roi') || '-'}`,
+        `每月节约工时：${textOf('radar-roi-hours') || '-'}`,
+        `预估提效系数：${textOf('radar-roi-factor') || '-'}`,
+        `实施交付周期：${textOf('radar-roi-timeline') || '-'}`,
+        `优先切入场景：${textOf('radar-scenario-text') || '-'}`,
+        `实施路径建议：${textOf('radar-advice-text') || '-'}`,
+    ];
+    if (tools.length) lines.push(`推荐工具集成节点：${tools.join('、')}`);
+    lines.push('—— 麻升智能 msznsi.com');
+
+    const done = await copyTextToClipboard(lines.join('\n'));
+    if (btn) {
+        const originalLabel = '📋 复制诊断报告';
+        btn.innerText = done ? '✓ 已复制到剪贴板' : '复制失败，请手动选择复制';
+        setTimeout(() => { btn.innerText = originalLabel; }, 2000);
+    }
+}
+
 function initRadarListeners() {
     const radioInputs = document.querySelectorAll('input[name^="radar-q"]');
     radioInputs.forEach(input => {
