@@ -48,4 +48,5 @@
 - 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）
 - 站点地图：https://msznsi.com/sitemap.xml
 - 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService）
+- 未找到页面：访问不存在的路径返回 404 页面，含首页与上述智能体入口链接
 - 价格、案例成效等数字以官网页面当前展示为准；页面中的示例/演示数据不构成承诺，正式合作请通过上述联系方式确认。
