@@ -30,10 +30,33 @@ let currentGalleryId = null;
 let currentBlogId = 0;
 let currentGalleryId = null;
 let currentGalleryCat = '全部';
+let currentBlogId = null;
+let currentBlogCat = '全部';
 
 async function fetchSystemConfig() {
     return window.LOCAL_CMS_DATA;
 }
+
+// 博客收藏（稍后读）：id 列表存 localStorage，损坏数据时视为空列表
+const BlogBookmarks = {
+    KEY: 'mszn_blog_bookmarks',
+    get: function () {
+        try {
+            const raw = localStorage.getItem(this.KEY);
+            if (!raw) return [];
+            const arr = JSON.parse(raw);
+            return Array.isArray(arr) ? arr.filter(id => Number.isInteger(id)) : [];
+        } catch (e) { return []; }
+    },
+    has: function (id) { return this.get().indexOf(id) !== -1; },
+    toggle: function (id) {
+        const list = this.get();
+        const idx = list.indexOf(id);
+        if (idx === -1) { list.push(id); } else { list.splice(idx, 1); }
+        try { localStorage.setItem(this.KEY, JSON.stringify(list)); } catch (e) {}
+        return idx === -1;
+    }
+};
 
 function triggerErrorBoundary(error) {
     console.error("【系统级拦截】配置解析失败:", error);
@@ -360,7 +383,9 @@ const Renderers = {
         const categories = ['全部', ...new Set(SITE_CONFIG_DATA.blogs.map(b => b.category))];
         filterContainer.innerHTML = categories.map(cat => `
             <button data-action="filter-blog" data-cat="${cat}" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase ${cat === '全部' ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm'}">${cat}</button>
-        `).join('');
+        `).join('') + `
+            <button data-action="filter-blog" data-cat="收藏" class="filter-btn px-6 sm:px-8 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none tracking-widest uppercase border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white shadow-sm">★ 我的收藏</button>
+        `;
     },
     renderBlogPosts: function (category, query) {
         const grid = document.getElementById('blog-grid');
@@ -393,7 +418,26 @@ const Renderers = {
                 empty.classList.add('hidden');
             }
         }
+        currentBlogCat = category;
+        const filtered = category === '全部' ? SITE_CONFIG_DATA.blogs
+            : category === '收藏' ? SITE_CONFIG_DATA.blogs.filter(b => BlogBookmarks.has(b.id))
+            : SITE_CONFIG_DATA.blogs.filter(b => b.category === category);
 
+        if (filtered.length === 0) {
+            grid.innerHTML = category === '收藏' ? `
+                <div class="col-span-full glass-card rounded-[32px] p-12 sm:p-16 text-center border border-slate-700">
+                    <div class="text-5xl mb-6">☆</div>
+                    <h4 class="text-xl sm:text-2xl font-black text-white mb-3 tracking-tight">还没有收藏的文章</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-8 font-light">打开任意一篇文章，点右上角的「收藏」，就能在这里随时回来接着读。</p>
+                    <button data-action="filter-blog" data-cat="全部" class="px-8 py-3 rounded-xl bg-cyan-600 text-white font-bold text-sm hover:bg-cyan-500 transition-colors shadow-[0_0_20px_rgba(6,182,212,0.3)] focus:outline-none">浏览全部文章</button>
+                </div>
+            ` : `
+                <div class="col-span-full glass-card rounded-[32px] p-12 sm:p-16 text-center border border-slate-700">
+                    <h4 class="text-xl sm:text-2xl font-black text-white mb-3 tracking-tight">该分类下暂无文章</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed font-light">换个分类看看，或者稍后再来。</p>
+                </div>
+            `;
+        } else {
         grid.innerHTML = filtered.map((b, index) => {
             const isFeatured = currentBlogCategory === '全部' && !q && b.featured && index === 0;
             const gridClass = isFeatured ? 'md:col-span-2 lg:col-span-2 xl:col-span-2 row-span-2' : 'col-span-1';
@@ -409,6 +453,7 @@ const Renderers = {
                         <div class="absolute inset-0 bg-slate-900/20 group-hover:bg-transparent transition-colors z-10 pointer-events-none"></div>
                         <img src="${b.image}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out" alt="${b.title}">
                         <div class="absolute top-4 left-4 sm:top-5 sm:left-5 bg-slate-950/80 backdrop-blur-md px-3 sm:px-4 py-1.5 rounded-lg border border-slate-700/50 text-[10px] font-black text-white uppercase tracking-widest shadow-lg z-20">${b.category}</div>
+                        ${BlogBookmarks.has(b.id) ? '<div class="absolute top-4 right-4 sm:top-5 sm:right-5 bg-amber-950/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-amber-500/40 text-[10px] font-black text-amber-300 tracking-widest shadow-lg z-20">★ 已收藏</div>' : ''}
                     </div>
                     <div class="${contentWrapperClass}">
                         <div class="flex items-center gap-3 mb-4 sm:mb-5 text-[9px] sm:text-[10px] text-slate-400 font-mono uppercase tracking-widest font-bold shrink-0">
@@ -431,6 +476,7 @@ const Renderers = {
                 </button>
             `;
         }).join('');
+        }
 
         document.querySelectorAll('#blog-filters .filter-btn').forEach(function (el) {
             const c = el.getAttribute('data-cat');
@@ -918,6 +964,28 @@ const Handlers = {
             fallback() ? done() : failed();
         }
     },
+        Handlers.updateBookmarkBtn();
+    },
+    updateBookmarkBtn: function () {
+        const btn = document.getElementById('blog-bookmark-btn');
+        if (!btn || currentBlogId === null || currentBlogId === undefined) return;
+        const saved = BlogBookmarks.has(currentBlogId);
+        btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+        const icon = btn.querySelector('.bm-icon'); if (icon) icon.textContent = saved ? '★' : '☆';
+        const label = btn.querySelector('.bm-label'); if (label) label.textContent = saved ? '已收藏' : '收藏';
+        btn.classList.toggle('text-amber-400', saved);
+        btn.classList.toggle('border-amber-500/50', saved);
+        btn.classList.toggle('bg-amber-950/50', saved);
+        btn.classList.toggle('text-slate-300', !saved);
+    },
+    toggleBlogBookmark: function () {
+        if (currentBlogId === null || currentBlogId === undefined) return;
+        BlogBookmarks.toggle(currentBlogId);
+        Handlers.updateBookmarkBtn();
+        // 列表在阅读器背后也要同步：收藏角标出现/消失，收藏视图下取消收藏即移出列表
+        Renderers.renderBlogPosts(currentBlogCat);
+    },
+    closeBlog: function () { const m = document.getElementById('blog-modal'); if (m) { m.style.display = 'none'; document.body.style.overflow = ''; } currentBlogId = null; },
     openPolicy: function (type) {
         const policy = SITE_CONFIG_DATA.policies && SITE_CONFIG_DATA.policies[type];
         if (!policy) return;
@@ -1721,6 +1789,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'blog-font-smaller') { e.preventDefault(); Handlers.adjustBlogFontSize(-1); }
     else if (action === 'blog-font-larger') { e.preventDefault(); Handlers.adjustBlogFontSize(1); }
     else if (action === 'copy-blog-link') { e.preventDefault(); Handlers.copyBlogLink(target); }
+    else if (action === 'toggle-blog-bookmark') { e.preventDefault(); Handlers.toggleBlogBookmark(); }
     else if (action === 'open-policy') { e.preventDefault(); Handlers.openPolicy(target.getAttribute('data-policy')); }
     else if (action === 'close-policy') { e.preventDefault(); Handlers.closePolicy(); }
     else if (action === 'open-gallery') { e.preventDefault(); Handlers.openGallery(parseInt(target.getAttribute('data-id'))); }

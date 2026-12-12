@@ -228,6 +228,10 @@
                 </div>
                 <button type="button" data-action="copy-blog-link" aria-label="复制文章链接"
                     class="h-10 px-4 rounded-full bg-slate-800 text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors focus:outline-none"><span data-copy-label>🔗 复制链接</span></button>
+                <button type="button" id="blog-bookmark-btn" data-action="toggle-blog-bookmark" aria-pressed="false"
+                    aria-label="收藏这篇文章"
+                    class="h-10 px-4 rounded-full bg-slate-800 border border-slate-700 text-slate-300 hover:text-amber-400 hover:border-amber-500/50 flex items-center justify-center gap-1.5 transition-colors focus:outline-none text-xs sm:text-sm font-bold"><span
+                        class="bm-icon text-base leading-none">☆</span><span class="bm-label">收藏</span></button>
                 <button type="button" data-action="close-blog" aria-label="关闭文章"
                     class="w-10 h-10 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors focus:outline-none">✕</button>
             </div>
