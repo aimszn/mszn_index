@@ -255,7 +255,18 @@
                 <p class="text-slate-400 text-base max-w-2xl mx-auto">跳出“做个工具”的思维陷阱。我们为您交付的，是具备特定岗位技能、立即可以计算出商业 ROI
                     的“AI 员工”。</p>
             </div>
+            <div class="max-w-xl mx-auto mb-10">
+                <label class="sr-only" for="digital-employee-search">搜索数字员工</label>
+                <input type="search" id="digital-employee-search" placeholder="搜索岗位、技能或场景，如：电商、财报、n8n"
+                    class="w-full px-5 py-3.5 rounded-2xl bg-slate-900/80 border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/20 transition-colors">
+                <p id="digital-employee-count" class="text-center text-xs text-slate-500 mt-3" aria-live="polite"></p>
+            </div>
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" id="digital-employees-grid"></div>
+            <div id="digital-employee-empty" class="hidden text-center py-16">
+                <p class="text-slate-400 text-sm mb-5">没有找到匹配的数字员工，换个关键词试试，或直接告诉我们您的岗位需求。</p>
+                <button type="button" id="digital-employee-clear"
+                    class="px-6 py-2.5 rounded-full border border-cyan-500/50 text-cyan-300 bg-cyan-950/50 text-xs font-bold hover:bg-cyan-900/50 transition-colors focus:outline-none">清除搜索，查看全部</button>
+            </div>
         </div>
 
         <!-- ROI 计算器 -->

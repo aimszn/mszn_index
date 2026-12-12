@@ -292,10 +292,17 @@ const Renderers = {
             `).join('');
         }
     },
-    renderDigitalEmployees: () => {
+    renderDigitalEmployees: (keyword) => {
         const grid = document.getElementById('digital-employees-grid');
         if (!grid || !SITE_CONFIG_DATA.content || !SITE_CONFIG_DATA.content.digitalEmployees) return;
-        grid.innerHTML = SITE_CONFIG_DATA.content.digitalEmployees.map((emp, idx) => {
+        const all = SITE_CONFIG_DATA.content.digitalEmployees;
+        const kw = (keyword || '').trim().toLowerCase();
+        const filtered = kw ? all.filter(emp => [emp.title, emp.desc, emp.metric, ...(emp.tags || [])].join(' ').toLowerCase().includes(kw)) : all;
+        const countEl = document.getElementById('digital-employee-count');
+        if (countEl) countEl.textContent = kw ? `找到 ${filtered.length} 位匹配的数字员工（共 ${all.length} 位）` : `共 ${all.length} 位数字员工随时待命`;
+        const emptyEl = document.getElementById('digital-employee-empty');
+        if (emptyEl) emptyEl.classList.toggle('hidden', filtered.length > 0);
+        grid.innerHTML = filtered.map((emp, idx) => {
             const tagsHtml = emp.tags.map(t => `<span class="px-2 py-0.5 rounded text-[9px] font-mono border border-${emp.color}-500/30 text-${emp.color}-400 bg-${emp.color}-950/30 shadow-sm">${t}</span>`).join('');
             return `
                 <div class="glass-card p-6 sm:p-8 rounded-[32px] border border-slate-700/80 hover:border-${emp.color}-500/60 transition-all duration-300 group shadow-lg flex flex-col h-full bg-slate-900/60 hover:-translate-y-2 reveal-on-scroll" style="transition-delay: ${idx * 0.1}s">
@@ -310,10 +317,11 @@ const Renderers = {
                         <span>🚀 【进入沉浸工作台】</span>
                         <span class="opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all">→</span>
                     </button>
-                    <button data-action="copy-employee-brief" data-idx="${idx}" class="w-full mt-2 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-xs font-bold hover:text-white hover:border-${emp.color}-500/50 transition-colors focus:outline-none">📋 复制员工简介</button>
+                    <button data-action="copy-employee-brief" data-idx="${all.indexOf(emp)}" class="w-full mt-2 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-xs font-bold hover:text-white hover:border-${emp.color}-500/50 transition-colors focus:outline-none">📋 复制员工简介</button>
                 </div>
             `;
         }).join('');
+        if (keyword !== undefined) grid.querySelectorAll('.reveal-on-scroll').forEach(el => el.classList.add('is-visible'));
     },
     renderGallery: (filterCategory) => {
         if (filterCategory) currentGalleryCat = filterCategory;
@@ -2761,6 +2769,7 @@ document.addEventListener('click', function (e) {
 document.addEventListener('input', function (e) {
     if (e.target.id === 'roi-emp' || e.target.id === 'roi-sal') { Handlers.calculateROI(); }
     if (e.target.id === 'roi-c-count' || e.target.id === 'roi-c-cost') { Handlers.calculateROIC(); }
+    if (e.target.id === 'digital-employee-search') { Renderers.renderDigitalEmployees(e.target.value); }
     if (e.target.id === 'blog-search') {
         const clearBtn = document.getElementById('blog-search-clear');
         if (clearBtn) clearBtn.classList.toggle('hidden', e.target.value.trim() === '');
@@ -2780,6 +2789,13 @@ document.addEventListener('input', function (e) {
             clearBtn.classList.toggle('hidden', !hasKw);
             clearBtn.classList.toggle('flex', hasKw);
         }
+    }
+});
+document.addEventListener('click', function (e) {
+    if (e.target.id === 'digital-employee-clear') {
+        const input = document.getElementById('digital-employee-search');
+        if (input) { input.value = ''; input.focus(); }
+        Renderers.renderDigitalEmployees('');
     }
 });
 document.addEventListener('change', function (e) {
