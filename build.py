@@ -186,7 +186,7 @@ def build():
         shutil.copytree(assets_src, assets_dst)
 
     # 复制 SEO 与智能体入口文件到 dist/（Cloudflare Pages 需直接 serving）
-    for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt'):
+    for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', 'manifest.webmanifest', 'favicon.ico'):
         seo_src = os.path.join(ROOT, seo_file)
         if os.path.exists(seo_src):
             shutil.copy2(seo_src, os.path.join(DIST, seo_file))
