@@ -59,6 +59,7 @@
 - 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）
 - 站点地图：https://msznsi.com/sitemap.xml
 - 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService / Person / Offer 服务定价 / FAQPage，与页面数据一致）
+- 交付案例索引：https://msznsi.com/cases.json（36 个案例的标题/分类/技术栈/交付周期/成效/简介，构建时从官网案例卡片解析生成，与案例板块一致）
 - 博客 RSS：https://msznsi.com/feed.xml（40 篇文章的标题/日期/分类/摘要，条目链接以 #blog=<id> 直达站内阅读器）
 - 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService）
 - 未找到页面：访问不存在的路径返回 404 页面，含首页与上述智能体入口链接

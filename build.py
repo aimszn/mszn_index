@@ -94,6 +94,7 @@ def build_site_json():
             'robotsTxt': 'https://msznsi.com/robots.txt',
             'sitemapXml': 'https://msznsi.com/sitemap.xml',
             'siteJson': 'https://msznsi.com/site.json',
+            'casesJson': 'https://msznsi.com/cases.json',
         },
     }
 
@@ -151,6 +152,75 @@ def build_feed_xml():
         with open(out, 'w', encoding='utf-8') as f:
             f.write(feed)
     print(f'  [OK] data/blogs.json -> feed.xml + dist/feed.xml ({len(items)} 篇)')
+def parse_cases():
+    """从 partials/cases.txt 的案例卡片解析交付案例索引。
+
+    案例卡片是页面唯一事实源（标题/分类/技术栈/周期/成效/简介均在
+    卡片 HTML 中），构建时解析生成机器可读索引，保证与真人可见
+    内容一致、不手工维护第二份。解析不到卡片时返回空列表。
+    """
+    html = read_file(os.path.join(ROOT, 'partials', 'cases.txt'))
+
+    def clean(fragment):
+        text = re.sub(r'<[^>]+>', '', fragment or '')
+        return re.sub(r'\s+', ' ', _html.unescape(text)).strip()
+
+    cases = []
+    for card in re.split(r'(?=<div onclick="openCaseModal\(this\)")', html):
+        if not card.startswith('<div onclick="openCaseModal(this)"'):
+            continue
+        category = re.search(r'data-category="([^"]+)"', card)
+        title = re.search(r'<h3[^>]*>(.*?)</h3>', card, re.S)
+        summary = re.search(r'<p class="text-sm text-slate-400[^"]*">(.*?)</p>', card, re.S)
+        spans = [clean(x) for x in re.findall(r'<span[^>]*>(.*?)</span>', card, re.S)]
+        cycle_idx = next((i for i, x in enumerate(spans) if x.startswith('周期')), None)
+        if not (category and title and cycle_idx is not None and cycle_idx >= 2):
+            continue
+        cases.append({
+            'title': clean(title.group(1)),
+            'category': category.group(1),
+            'categoryLabel': spans[cycle_idx - 2],
+            'techStack': spans[cycle_idx - 1],
+            'cycle': spans[cycle_idx].replace('周期:', '').replace('周期：', '').strip(),
+            'outcome': spans[cycle_idx + 1] if cycle_idx + 1 < len(spans) else '',
+            'summary': clean(summary.group(1)) if summary else '',
+            'url': f'{SITE_URL}/#view=cases',
+        })
+    return cases
+
+def build_cases_json():
+    """生成 cases.json：36 个交付案例的机器可读索引。
+
+    真人可在案例板块浏览，智能体可按标准 JSON 直接获取案例标题/
+    分类/技术栈/交付周期/成效/简介，无需解析单页 HTML 与 JS。
+    根目录与 dist/ 各写一份：前者供本地开发服务直接访问，
+    后者供 Cloudflare Pages 部署。
+    """
+    cases = parse_cases()
+    categories = []
+    for case in cases:
+        if case['category'] not in [c['id'] for c in categories]:
+            categories.append({'id': case['category'], 'label': case['categoryLabel'],
+                               'count': sum(1 for c in cases if c['category'] == case['category'])})
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室交付案例索引',
+        'url': f'{SITE_URL}/cases.json',
+        'language': 'zh-CN',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#view=cases',
+        'generatedFrom': 'partials/cases.txt（官网案例卡片，构建时解析）',
+        'note': '本文件由构建脚本从官网案例卡片解析生成，内容与官网页面一致；案例周期与成效以官网当前展示为准，页面中的示例/演示数据不构成承诺，正式合作请通过官网联系方式确认。',
+        'count': len(cases),
+        'categories': categories,
+        'cases': cases,
+    }
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'cases.json'), os.path.join(DIST, 'cases.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] partials/cases.txt -> cases.json + dist/cases.json ({len(cases)} 个案例)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -311,6 +381,17 @@ def generate_llms_full():
             line += f"：{work['prompt']}"
         out.append(line)
     out.append('')
+    cases = parse_cases()
+    out.append(f'## 交付案例（{len(cases)} 个）')
+    out.append('')
+    out.append('以下案例与官网案例板块 https://msznsi.com/#view=cases 一致；机器可读索引见 https://msznsi.com/cases.json 。周期与成效以官网当前展示为准，示例/演示数据不构成承诺。')
+    for case in cases:
+        out.append('')
+        out.append(f"### {case['title']}")
+        out.append(f"- 分类：{case['categoryLabel']}；技术栈：{case['techStack']}；周期：{case['cycle']}；成效：{case['outcome']}")
+        if case['summary']:
+            out.append(f"- 简介：{case['summary']}")
+    out.append('')
     out.append(f"## 博客全文（{len(blogs)} 篇）")
     for blog in blogs:
         out.append('')
@@ -345,6 +426,7 @@ def generate_llms_full():
     out.append('- 全文入口（本文件）：https://msznsi.com/llms-full.txt')
     out.append('- 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）')
     out.append('- 站点地图：https://msznsi.com/sitemap.xml')
+    out.append('- 交付案例索引：https://msznsi.com/cases.json（36 个案例的分类/技术栈/周期/成效/简介，构建时从案例卡片解析）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -535,6 +617,8 @@ def build():
     build_site_json()
     # 生成博客 RSS 订阅源（真人订阅 + 智能体标准格式获取文章讯息）
     build_feed_xml()
+    # 生成交付案例机器可读索引（真人案例板块 + 智能体标准 JSON 获取）
+    build_cases_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
 

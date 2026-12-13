@@ -10,6 +10,7 @@
                     Cases</span>
                 <h2 class="text-4xl md:text-5xl font-black text-white mb-6 tracking-tight">标杆交付案例</h2>
                 <p class="text-xl text-slate-400">实打实的商业落地，看得见的降本增效。</p>
+                <p class="text-sm text-slate-500 mt-4">智能体与开发者可通过 <a href="/cases.json" class="text-purple-300 underline decoration-purple-500/40 underline-offset-4 hover:text-purple-200" title="交付案例机器可读索引（JSON）">cases.json</a> 获取全部 36 个案例的机器可读索引（分类 / 技术栈 / 周期 / 成效）。</p>
             </div>
 
             <!-- Case Search -->
