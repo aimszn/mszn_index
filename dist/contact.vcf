@@ -1,0 +1,22 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:麻升智能工作室
+N:麻升智能工作室;;;;
+ORG:麻升智能工作室
+TITLE:企业级 AI 自动化工作流定制与数字人文视听资产创
+ 作
+item1.EMAIL;TYPE=WORK:mszn@msznsi.com
+item1.X-ABLabel:官网主邮箱
+item2.EMAIL;TYPE=WORK:sales@msznsi.com
+item2.X-ABLabel:商务合作
+item3.EMAIL;TYPE=WORK:support@msznsi.com
+item3.X-ABLabel:售后客服
+item4.EMAIL;TYPE=WORK:course@msznsi.com
+item4.X-ABLabel:课程咨询
+URL:https://msznsi.com/
+PHOTO;VALUE=URI:https://msznsi.com/assets/images/aimszn_studio_logo.png
+NOTE:微信：AIMSZN。一人公司，创始人级别端到端交付。
+CATEGORIES:AI自动化,数字人文
+UID:https://msznsi.com/contact.vcf
+REV:2026-12-13T01:55:14Z
+END:VCARD

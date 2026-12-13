@@ -7,6 +7,8 @@
     <title>一人公司：麻升智能工作室 | 自动化与数字人文</title>
 
     <meta name="description" content="麻升智能工作室：提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风）。">
+    <meta name="author" content="麻升智能工作室">
+    <meta name="theme-color" content="#020617">
     <link rel="canonical" href="https://msznsi.com/">
     <link rel="alternate" type="text/plain" href="https://msznsi.com/llms.txt" title="llms.txt（智能体入口）">
     <meta name="theme-color" content="#020617">
@@ -20,7 +22,17 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="麻升智能">
     <link rel="alternate" type="application/rss+xml" title="麻升智能工作室博客 RSS" href="https://msznsi.com/feed.xml">
+    <link rel="alternate" type="application/feed+json" title="麻升智能工作室博客 JSON Feed" href="https://msznsi.com/feed.json">
     <link rel="alternate" type="text/plain" title="llms-full.txt（全文版智能体入口）" href="https://msznsi.com/llms-full.txt">
+    <link rel="alternate" hreflang="zh-CN" href="https://msznsi.com/">
+    <link rel="alternate" hreflang="x-default" href="https://msznsi.com/">
+    <!-- 智能体发现：机器可读入口与站点地图，供 AI agent / LLM 爬虫直接定位 -->
+    <link rel="sitemap" type="application/xml" href="https://msznsi.com/sitemap.xml" title="麻升智能工作室站点地图">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:site_name" content="麻升智能工作室">
+    <link rel="search" type="application/opensearchdescription+xml" title="麻升智能工作室全站搜索" href="/opensearch.xml">
+    <link rel="alternate" type="application/json" title="交付案例机器可读索引 cases.json" href="https://msznsi.com/cases.json">
     <meta property="og:title" content="一人公司：麻升智能工作室 | 自动化与数字人文">
     <meta property="og:description" content="左脑构建自动化提效齿轮，右脑创作视听数字艺术。提供创始人级别的端到端交付。">
     <meta property="og:url" content="https://msznsi.com/">
@@ -29,6 +41,7 @@
     <meta name="twitter:title" content="麻升智能工作室 | 自动化与数字人文">
     <meta name="twitter:description" content="左脑构建自动化提效齿轮，右脑创作视听数字艺术。提供创始人级别的端到端交付。">
     <meta name="twitter:image" content="https://msznsi.com/assets/images/aimszn_studio_logo.png">
+    <link rel="alternate" type="text/vcard" title="麻升智能工作室联系人卡片（vCard）" href="https://msznsi.com/contact.vcf">
 
     <!-- SEO / 智能体结构化数据 JSON-LD：与 data/pricing.json、data/faqs.json、data/profile.json、data/config.json 保持一致 -->
     <script type="application/ld+json">
@@ -1393,6 +1406,37 @@ details > summary::-webkit-details-marker {
 
     <!-- 全局安全防盗水印层 -->
     <div id="security-watermark"></div>
+
+    <!-- 无 JS 兜底：Tailwind CDN 与内容渲染均依赖 JS，无 JS 的真人访客、
+         不执行 JS 的爬虫与智能体在此获得与 llms.txt 一致的静态讯息。
+         此处必须用内联样式（无 JS 时工具类不生成），勿改为 class。 -->
+    <noscript>
+        <div style="max-width:760px;margin:0 auto;padding:48px 24px;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#e2e8f0;background:#020617;line-height:1.7">
+            <h1 style="font-size:28px;margin:0 0 12px">麻升智能工作室（MSZN Studio）</h1>
+            <p style="margin:0 0 16px">一人公司：提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风），创始人级别端到端交付。左脑构建自动化提效齿轮，右脑创作视听数字艺术。</p>
+            <p style="margin:0 0 24px;color:#94a3b8">本站交互功能需要启用 JavaScript；以下为静态版关键讯息，与官网页面一致。</p>
+            <h2 style="font-size:20px;margin:24px 0 8px">服务与定价</h2>
+            <ul style="margin:0;padding-left:20px">
+                <li>云端敏捷工作流：¥2,999 / 一次性交付（Dify / n8n 云端轻量部署）</li>
+                <li>OpenClaw 私有化：¥8,999 + ¥899/月运维（服务器本地隔离部署）</li>
+                <li>单源视听概念：¥199 / 首支定制</li>
+                <li>历史 IP 全案复刻：¥1,999 / 终身商用</li>
+            </ul>
+            <h2 style="font-size:20px;margin:24px 0 8px">联系方式</h2>
+            <ul style="margin:0;padding-left:20px">
+                <li>邮箱：<a href="mailto:mszn@msznsi.com" style="color:#22d3ee">mszn@msznsi.com</a>（商务合作与咨询）</li>
+                <li>商务合作：<a href="mailto:sales@msznsi.com" style="color:#22d3ee">sales@msznsi.com</a></li>
+                <li>售后客服：<a href="mailto:support@msznsi.com" style="color:#22d3ee">support@msznsi.com</a></li>
+                <li>课程咨询：<a href="mailto:course@msznsi.com" style="color:#22d3ee">course@msznsi.com</a></li>
+                <li>微信：AIMSZN</li>
+            </ul>
+            <h2 style="font-size:20px;margin:24px 0 8px">智能体入口</h2>
+            <p style="margin:0">本站目标用户包括真人用户与智能体。结构化讯息见
+                <a href="https://msznsi.com/llms.txt" style="color:#22d3ee">llms.txt</a>、
+                <a href="https://msznsi.com/robots.txt" style="color:#22d3ee">robots.txt</a> 与
+                <a href="https://msznsi.com/sitemap.xml" style="color:#22d3ee">sitemap.xml</a>。</p>
+        </div>
+    </noscript>
 
 
     <script>
@@ -3039,6 +3083,7 @@ details > summary::-webkit-details-marker {
                     Cases</span>
                 <h2 class="text-4xl md:text-5xl font-black text-white mb-6 tracking-tight">标杆交付案例</h2>
                 <p class="text-xl text-slate-400">实打实的商业落地，看得见的降本增效。</p>
+                <p class="text-sm text-slate-500 mt-4">智能体与开发者可通过 <a href="/cases.json" class="text-purple-300 underline decoration-purple-500/40 underline-offset-4 hover:text-purple-200" title="交付案例机器可读索引（JSON）">cases.json</a> 获取全部 36 个案例的机器可读索引（分类 / 技术栈 / 周期 / 成效）。</p>
             </div>
 
             <!-- Case Search -->
@@ -4663,6 +4708,9 @@ details > summary::-webkit-details-marker {
                         class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors hidden">✕</button>
                 </div>
                 <p id="arsenal-search-count" class="text-center text-xs text-slate-500 mt-3 font-mono"></p>
+                <p class="text-center text-xs text-slate-500 mt-2">智能体与开发者：全部工具的机器可读索引
+                    <a href="/arsenal.json" class="text-pink-400 hover:text-pink-300 font-mono underline underline-offset-2">arsenal.json</a>
+                    （分类 / 标题 / 说明 / 示例输入，与本页卡片同源生成）</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10" id="arsenal-grid">
@@ -5837,6 +5885,16 @@ details > summary::-webkit-details-marker {
                             <span data-copy-label>复制</span>
                         </button>
                     </div>
+                    <a href="/contact.vcf" download="mszn-studio.vcf"
+                        class="flex items-center gap-5 bg-slate-900/80 p-5 rounded-3xl border border-slate-800 shadow-inner group hover:border-cyan-500/30 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500/50">
+                        <span
+                            class="w-12 h-12 rounded-2xl bg-cyan-950/50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform text-cyan-400 shrink-0">🪪</span>
+                        <span class="flex-1 min-w-0">
+                            <span class="block text-white font-bold">保存联系人卡片</span>
+                            <span class="block text-slate-400 text-sm mt-0.5">vCard 格式，一键导入手机通讯录（含邮箱、微信与官网）</span>
+                        </span>
+                        <svg class="w-5 h-5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"></path></svg>
+                    </a>
                 </div>
             </div>
 
@@ -9838,7 +9896,7 @@ const GlobalSearch = {
             if (i === GlobalSearch.activeIdx) el.scrollIntoView({ block: 'nearest' });
         });
     },
-    open: function () {
+    open: function (kw) {
         const modal = document.getElementById('global-search-modal');
         const input = document.getElementById('global-search-input');
         if (!modal) return;
@@ -9846,6 +9904,7 @@ const GlobalSearch = {
         modal.classList.remove('hidden');
         modal.style.display = 'flex';
         document.body.style.overflow = 'hidden';
+        if (input && typeof kw === 'string') input.value = kw;
         GlobalSearch.render();
         if (input) { input.focus(); input.select(); }
     },
@@ -9855,6 +9914,7 @@ const GlobalSearch = {
         modal.style.display = 'none';
         modal.classList.add('hidden');
         document.body.style.overflow = '';
+        syncSearchQuery('');
     },
     scrollToEl: function (id) {
         // switchView 会平滑滚回顶部，等它结束再滚到目标区块，避免两次滚动打架
@@ -9891,6 +9951,27 @@ const GlobalSearch = {
         else if (item.kind === 'faq') { GlobalSearch.prefillSearch('faq-search', kw.trim() || item.title); GlobalSearch.scrollToEl('faq-list'); }
     }
 };
+
+// ---- 全站搜索深链接：地址栏 ?q=<关键词> ----
+// 带 ?q= 打开本站会直接唤起搜索面板并预填关键词（浏览器 OpenSearch 与智能体构造搜索 URL 均走此入口）；
+// 面板内输入时同步回地址栏，链接可直接分享；关闭面板时清除 ?q=，刷新不再自动唤起。
+let searchQuerySyncTimer = null;
+function syncSearchQuery(kw) {
+    try {
+        const params = new URLSearchParams(location.search);
+        const q = (kw || '').trim().slice(0, 80);
+        if (q) params.set('q', q); else params.delete('q');
+        const qs = params.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+}
+
+function openSearchFromQuery() {
+    let q = '';
+    try { q = (new URLSearchParams(location.search).get('q') || '').trim().slice(0, 80); } catch (e) { return; }
+    if (!q) return;
+    GlobalSearch.open(q);
+}
 
 // Ctrl/⌘+K 唤起全站搜索；面板内 ↑↓ 选择、Enter 打开（Esc 由既有 closeTopmostOverlay 处理）
 document.addEventListener('keydown', function (e) {
@@ -10069,7 +10150,13 @@ document.addEventListener('click', function (e) {
 });
 
 document.addEventListener('input', function (e) {
-    if (e.target.id === 'global-search-input') { GlobalSearch.render(); }
+    if (e.target.id === 'global-search-input') {
+        GlobalSearch.render();
+        // 输入停顿后把关键词同步到地址栏 ?q=，当前搜索链接可直接复制分享
+        clearTimeout(searchQuerySyncTimer);
+        const kw = e.target.value;
+        searchQuerySyncTimer = setTimeout(() => syncSearchQuery(kw), 300);
+    }
     if (e.target.id === 'roi-emp' || e.target.id === 'roi-sal') { Handlers.calculateROI(); }
     if (e.target.id === 'roi-c-count' || e.target.id === 'roi-c-cost') { Handlers.calculateROIC(); }
     if (e.target.id === 'digital-employee-search') { Renderers.renderDigitalEmployees(e.target.value); }
@@ -10322,6 +10409,8 @@ async function bootstrap() {
         window.addEventListener('hashchange', applyViewFromHash);
         // 带 #blog=<id> 打开本站时，直达对应文章的阅读器
         openBlogFromHash();
+        // 带 ?q=<关键词> 打开本站时（且未直达文章），唤起全站搜索并预填关键词
+        if (!getBlogIdFromHash()) openSearchFromQuery();
     } catch (e) {
         triggerErrorBoundary(e);
     }
@@ -16676,7 +16765,7 @@ function openCaseModal(cardElement) {
         const descEl = cardElement.querySelector('p');
         const roiEl = cardElement.querySelector('.flex.items-center.justify-between span:last-child');
         
-        const title = titleEl ? titleEl.innerText : 'Case Study';
+        const title = titleEl ? titleEl.innerText.trim() : 'Case Study';
         const fallbackDesc = descEl ? descEl.innerText : '';
         const roi = roiEl ? roiEl.innerText : '';
 
@@ -16763,17 +16852,20 @@ function openCaseModal(cardElement) {
         // Reset to first tab
         switchCaseTab('topology');
 
-        // Show modal
+        // Show modal（内联样式兜底，不依赖 Tailwind CDN 是否已生成 hidden/flex 类）
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+        modal.style.display = 'flex';
 
         // Trigger animation
         setTimeout(() => {
             modal.classList.remove('opacity-0');
             modal.classList.add('opacity-100');
+            modal.style.opacity = '1';
             if(content) {
                 content.classList.remove('translate-x-full');
                 content.classList.add('translate-x-0');
+                content.style.transform = 'translateX(0)';
             }
         }, 10);
 
@@ -16857,9 +16949,13 @@ function closeCaseModal() {
     content.classList.remove('translate-x-0');
     content.classList.add('translate-x-full');
 
+    modal.style.opacity = '0';
+    if (content) content.style.transform = '';
     setTimeout(() => {
         modal.classList.remove('flex');
         modal.classList.add('hidden');
+        modal.style.display = '';
+        modal.style.opacity = '';
         document.body.style.overflow = '';
     }, 300);
 }
