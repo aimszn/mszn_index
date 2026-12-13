@@ -4,6 +4,7 @@
 # 机器可读站点讯息: https://msznsi.com/site.json
 # 博客 RSS 订阅源: https://msznsi.com/feed.xml
 # 全文版智能体入口: https://msznsi.com/llms-full.txt
+# 行业方案机器可读索引: https://msznsi.com/solutions.json
 
 User-agent: *
 Allow: /
