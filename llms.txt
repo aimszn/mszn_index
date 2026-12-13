@@ -60,6 +60,7 @@
 - 站点地图：https://msznsi.com/sitemap.xml
 - 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService / Person / Offer 服务定价 / FAQPage，与页面数据一致）
 - 博客 RSS：https://msznsi.com/feed.xml（40 篇文章的标题/日期/分类/摘要，条目链接以 #blog=<id> 直达站内阅读器）
+- 博客 JSON Feed：https://msznsi.com/feed.json（JSON Feed 1.1，与 RSS 同源同条目，含正文 HTML，智能体可直接解析 JSON）
 - 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService）
 - 未找到页面：访问不存在的路径返回 404 页面，含首页与上述智能体入口链接
 - 价格、案例成效等数字以官网页面当前展示为准；页面中的示例/演示数据不构成承诺，正式合作请通过上述联系方式确认。

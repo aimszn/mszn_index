@@ -80,8 +80,8 @@ def build_site_json():
         'faqs': [{'question': f['q'], 'answer': f['a']} for f in faqs],
         'blog': {
             'count': len(blogs),
-            'location': 'https://msznsi.com/#view-blog',
-            'note': '官网为单页站点，文章在博客板块内打开，无独立文章 URL；请按标题在博客板块检索。',
+            'location': 'https://msznsi.com/#view=blog',
+            'note': '官网为单页站点，单篇文章深链接为 https://msznsi.com/#blog=<文章 id>，打开即直达站内阅读器；博客全文亦可通过 feed.json / feed.xml 获取。',
             'articles': [{
                 'id': b['id'], 'title': b['title'], 'date': b['date'],
                 'category': b['category'], 'readTime': b['readTime'],
@@ -94,6 +94,9 @@ def build_site_json():
             'robotsTxt': 'https://msznsi.com/robots.txt',
             'sitemapXml': 'https://msznsi.com/sitemap.xml',
             'siteJson': 'https://msznsi.com/site.json',
+            'blogFeedJson': 'https://msznsi.com/feed.json',
+            'blogFeedXml': 'https://msznsi.com/feed.xml',
+            'llmsFullTxt': 'https://msznsi.com/llms-full.txt',
         },
     }
 
@@ -151,6 +154,46 @@ def build_feed_xml():
         with open(out, 'w', encoding='utf-8') as f:
             f.write(feed)
     print(f'  [OK] data/blogs.json -> feed.xml + dist/feed.xml ({len(items)} 篇)')
+def build_feed_json():
+    """由页面同源 data/blogs.json 生成博客 JSON Feed 1.1 订阅源 feed.json。
+
+    与 feed.xml（RSS 2.0）同源、同条目：真人可用支持 JSON Feed 的阅读器
+    订阅，智能体可直接解析 JSON 获取文章标题/日期/分类/摘要/正文 HTML，
+    无需解析 XML 或单页 HTML+JS。条目链接使用站内 #blog=<id> 深链接。
+    根目录与 dist/ 各写一份，与 feed.xml 的做法一致。
+    """
+    blogs = json.loads(read_file(os.path.join(ROOT, 'data/blogs.json')))
+    items = sorted(blogs, key=lambda b: (b['date'], b['id']), reverse=True)
+
+    feed = {
+        'version': 'https://jsonfeed.org/version/1.1',
+        'title': '麻升智能工作室博客',
+        'home_page_url': f'{SITE_URL}/#view=blog',
+        'feed_url': f'{SITE_URL}/feed.json',
+        'description': '深度解析 Multi-Agent 架构与 AGI 落地实践，'
+                       '含架构前沿、同城实体、自媒体IP、学术科研、职场效能分类文章。',
+        'language': 'zh-CN',
+        'icon': f'{SITE_URL}/assets/images/aimszn_studio_logo.png',
+        'favicon': f'{SITE_URL}/favicon.ico',
+        'authors': [{'name': '麻升智能工作室', 'url': f'{SITE_URL}/'}],
+        'items': [{
+            'id': f'{SITE_URL}/#blog={b["id"]}',
+            'url': f'{SITE_URL}/#blog={b["id"]}',
+            'title': b['title'],
+            'summary': b['summary'],
+            'content_html': b['content'],
+            'date_published': f'{b["date"]}T00:00:00+08:00',
+            'tags': [b['category']],
+            'language': 'zh-CN',
+            **({'image': b['image']} if b.get('image') else {}),
+        } for b in items],
+    }
+    text = json.dumps(feed, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'feed.json'), os.path.join(DIST, 'feed.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/blogs.json -> feed.json + dist/feed.json ({len(items)} 篇)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -535,6 +578,8 @@ def build():
     build_site_json()
     # 生成博客 RSS 订阅源（真人订阅 + 智能体标准格式获取文章讯息）
     build_feed_xml()
+    # 生成博客 JSON Feed 订阅源（与 RSS 同源，智能体免解析 XML）
+    build_feed_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
 
