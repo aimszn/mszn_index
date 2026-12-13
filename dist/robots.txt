@@ -5,6 +5,7 @@
 # 博客 RSS 订阅源: https://msznsi.com/feed.xml
 # 博客 JSON Feed 订阅源: https://msznsi.com/feed.json
 # 全文版智能体入口: https://msznsi.com/llms-full.txt
+# AI 兵器谱机器可读索引: https://msznsi.com/arsenal.json
 
 User-agent: *
 Allow: /
