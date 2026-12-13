@@ -438,6 +438,7 @@
     "llmsTxt": "https://msznsi.com/llms.txt",
     "robotsTxt": "https://msznsi.com/robots.txt",
     "sitemapXml": "https://msznsi.com/sitemap.xml",
-    "siteJson": "https://msznsi.com/site.json"
+    "siteJson": "https://msznsi.com/site.json",
+    "solutionsJson": "https://msznsi.com/solutions.json"
   }
 }

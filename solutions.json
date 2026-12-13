@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室行业解决方案",
+  "url": "https://msznsi.com/#view=solutions",
+  "language": "zh-CN",
+  "description": "针对垂直领域的专属工作流编排，直击业务痛点：7 个行业的传统痛点、麻升解法与场景化 ROI 测算示例。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "sourceOfTruth": "https://msznsi.com/#view=solutions",
+  "generatedFrom": [
+    "js/cases.js (solutionsData)",
+    "partials/solutions.txt (行业页签)"
+  ],
+  "note": "本文件由构建脚本从官网行业方案板块同源数据生成，内容与官网页面一致；roiExample 为页面测算器示例默认值推算，不构成效果承诺，正式合作请通过官网联系方式确认。官网为单页站点，单个行业方案无独立 URL，请在行业方案板块按行业页签切换查看。",
+  "count": 7,
+  "solutions": [
+    {
+      "id": "ecommerce",
+      "industry": "跨境电商与零售",
+      "title": "跨境电商全链路 AI 引擎",
+      "description": "打破语言壁垒与时差限制，实现从获客、售后到履约的全自动化流转。",
+      "painPoints": [
+        "多语种客服人力成本高，响应慢",
+        "跨国物流状态追踪异常排查繁琐",
+        "多平台商品上架文案撰写耗时"
+      ],
+      "solutions": [
+        "部署多语种独立站客服智能体 (支持 50+ 语言)",
+        "n8n 接管 Shopify 订单流与物流预警",
+        "结合 RAG 批量生成本土化营销文案"
+      ],
+      "roiExample": {
+        "efficiencyGainPercent": 35,
+        "defaultHeadcount": 5,
+        "defaultMonthlySalaryCNY": 8000,
+        "estimatedAnnualSavingCNY": 168000,
+        "note": "页面场景化 ROI 测算器的示例默认值与提效比率推算，仅供测算参考，不构成效果或节省承诺。"
+      },
+      "location": "https://msznsi.com/#view=solutions"
+    },
+    {
+      "id": "manufacturing",
+      "industry": "智能制造与供应链",
+      "title": "智能制造与供应链 AI 大脑",
+      "description": "打通排产、质检与仓储环节，降低人为失误，提升设备利用率。",
+      "painPoints": [
+        "纸质工单流转慢，易丢失或出错",
+        "人工质检标准不一，漏检率高",
+        "供应链上下游信息协同滞后"
+      ],
+      "solutions": [
+        "工单自动 OCR 识别与 ERP 录入",
+        "机器视觉结合大模型进行微小瑕疵判定",
+        "自动汇总供应商邮件生成排产预警"
+      ],
+      "roiExample": {
+        "efficiencyGainPercent": 45,
+        "defaultHeadcount": 12,
+        "defaultMonthlySalaryCNY": 7000,
+        "estimatedAnnualSavingCNY": 453600,
+        "note": "页面场景化 ROI 测算器的示例默认值与提效比率推算，仅供测算参考，不构成效果或节省承诺。"
+      },
+      "location": "https://msznsi.com/#view=solutions"
+    },
+    {
+      "id": "enterprise",
+      "industry": "政企服务与金融",
+      "title": "政企与金融级私有化 AI 专家",
+      "description": "在确保数据不出域的前提下，赋能知识密集型岗位，打造全天候业务专家。",
+      "painPoints": [
+        "内部规章制度多，新人培训成本极高",
+        "政策文件解读耗时，且易出现偏差",
+        "数据隐私要求高，无法使用公有云服务"
+      ],
+      "solutions": [
+        "本地化部署企业私有大模型与知识库",
+        "秒级检索并解读万字长文/财报/政策",
+        "合规性自动审查与风险预警提示"
+      ],
+      "roiExample": {
+        "efficiencyGainPercent": 25,
+        "defaultHeadcount": 8,
+        "defaultMonthlySalaryCNY": 12000,
+        "estimatedAnnualSavingCNY": 288000,
+        "note": "页面场景化 ROI 测算器的示例默认值与提效比率推算，仅供测算参考，不构成效果或节省承诺。"
+      },
+      "location": "https://msznsi.com/#view=solutions"
+    },
+    {
+      "id": "media",
+      "industry": "自媒体与泛娱乐",
+      "title": "自媒体与内容工厂爆款流水线",
+      "description": "10 倍速放大创作者产能，从选题、文案、分发全自动一条龙。",
+      "painPoints": [
+        "爆款选题极度依赖个人网感，不稳定",
+        "多平台图文/短视频脚本产出效率低",
+        "评论区互动少，难以形成私域转化"
+      ],
+      "solutions": [
+        "24 小时监控对标账号，自动抓取热门选题",
+        "一键生成符合多平台调性的脚本文案",
+        "智能体接管评论区，根据人设自动回复"
+      ],
+      "roiExample": {
+        "efficiencyGainPercent": 60,
+        "defaultHeadcount": 3,
+        "defaultMonthlySalaryCNY": 9000,
+        "estimatedAnnualSavingCNY": 194400,
+        "note": "页面场景化 ROI 测算器的示例默认值与提效比率推算，仅供测算参考，不构成效果或节省承诺。"
+      },
+      "location": "https://msznsi.com/#view=solutions"
+    },
+    {
+      "id": "campus",
+      "industry": "校园科研与学习",
+      "title": "个人学术科研 Copilot",
+      "description": "文献阅读效率飙升 10x，为你打造无死角的专属私教答疑。",
+      "painPoints": [
+        "英文前沿文献阅读低效，抓不住重点",
+        "缺乏专属导师针对性答疑解惑",
+        "学术论文翻译、排版和润色繁琐耗时"
+      ],
+      "solutions": [
+        "一键上传海量 PDF 与教材，自动总结摘要",
+        "教育级 RAG 模型 (苏格拉底式追问)",
+        "无缝联动飞书/Notion 自动整理结构化笔记"
+      ],
+      "roiExample": {
+        "efficiencyGainPercent": 80,
+        "defaultHeadcount": 1,
+        "defaultMonthlySalaryCNY": 3000,
+        "estimatedAnnualSavingCNY": 28800,
+        "note": "页面场景化 ROI 测算器的示例默认值与提效比率推算，仅供测算参考，不构成效果或节省承诺。"
+      },
+      "location": "https://msznsi.com/#view=solutions"
+    },
+    {
+      "id": "localstore",
+      "industry": "街边实体门店",
+      "title": "同城实体门店拓客雷达",
+      "description": "私域复购转化率飙升 40%，打造本地生活智能化中控台。",
+      "painPoints": [
+        "群发营销消息枯燥，极易被客户拉黑",
+        "大众点评/美团差评难以及时监控回防",
+        "探店软文、朋友圈素材撰写成本高"
+      ],
+      "solutions": [
+        "微信/点评全渠道触点统一接入与自动回复",
+        "自动化中控台实现精准客户打标",
+        "千人千面私域自动触达，生成个性化话术"
+      ],
+      "roiExample": {
+        "efficiencyGainPercent": 40,
+        "defaultHeadcount": 2,
+        "defaultMonthlySalaryCNY": 5000,
+        "estimatedAnnualSavingCNY": 48000,
+        "note": "页面场景化 ROI 测算器的示例默认值与提效比率推算，仅供测算参考，不构成效果或节省承诺。"
+      },
+      "location": "https://msznsi.com/#view=solutions"
+    },
+    {
+      "id": "office",
+      "industry": "职场超级助手",
+      "title": "职场超级办公助手",
+      "description": "周报撰写耗时压缩至 1 分钟，强力抹除 80% 枯燥系统劳动。",
+      "painPoints": [
+        "深陷每周写周报、做 PPT 等重复粘贴泥沼",
+        "跨部门、多维度的表格数据统计极易出错",
+        "会议与待办等海量碎片信息难以沉淀"
+      ],
+      "solutions": [
+        "会议录音一键转写、提炼核心结论与待办流转",
+        "个人云端大脑 (大模型 + n8n 工作流)",
+        "一键分析数据并生成排版精美的 PPT/Excel"
+      ],
+      "roiExample": {
+        "efficiencyGainPercent": 80,
+        "defaultHeadcount": 1,
+        "defaultMonthlySalaryCNY": 10000,
+        "estimatedAnnualSavingCNY": 96000,
+        "note": "页面场景化 ROI 测算器的示例默认值与提效比率推算，仅供测算参考，不构成效果或节省承诺。"
+      },
+      "location": "https://msznsi.com/#view=solutions"
+    }
+  ],
+  "links": {
+    "home": "https://msznsi.com/",
+    "solutions": "https://msznsi.com/#view=solutions",
+    "solutionsJson": "https://msznsi.com/solutions.json",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}
