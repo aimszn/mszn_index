@@ -1,0 +1,29 @@
+# Cloudflare Pages 响应头
+# 安全基线：防 MIME 嗅探、点击劫持与跨源引用泄露；不设 CSP，避免误伤 CDN/Dify 嵌入。
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+# 静态资源：文件名未带哈希，只给一周缓存、不加 immutable
+/assets/*
+  Cache-Control: public, max-age=604800
+
+# 智能体入口与爬虫文件：明确 UTF-8 纯文本，短缓存保证更新及时被抓取
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600

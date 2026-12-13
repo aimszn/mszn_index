@@ -524,6 +524,7 @@ def build():
     # 复制 SEO 与智能体入口文件到 dist/（Cloudflare Pages 需直接 serving）
     # 404.html 位于 dist 根目录时，Cloudflare Pages 对未匹配路径以 404 状态返回该页
     for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', 'manifest.webmanifest', 'favicon.ico', '404.html'):
+    for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', '_headers'):
         seo_src = os.path.join(ROOT, seo_file)
         if os.path.exists(seo_src):
             shutil.copy2(seo_src, os.path.join(DIST, seo_file))
@@ -537,6 +538,14 @@ def build():
     build_feed_xml()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
+    # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
+    security_src = os.path.join(ROOT, '.well-known', 'security.txt')
+    if os.path.exists(security_src):
+        os.makedirs(os.path.join(DIST, '.well-known'), exist_ok=True)
+        shutil.copy2(security_src, os.path.join(DIST, '.well-known', 'security.txt'))
+        print('  [OK] .well-known/security.txt -> dist/.well-known/security.txt')
+    else:
+        print('  [WARN] 文件不存在: .well-known/security.txt')
 
     size_kb = os.path.getsize(out_path) / 1024
     print(f'\n构建完成: {out_path} ({size_kb:.0f} KB)')
