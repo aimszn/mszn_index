@@ -523,6 +523,8 @@ def build():
 
     # 复制 SEO 与智能体入口文件到 dist/（Cloudflare Pages 需直接 serving）
     for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', 'manifest.webmanifest', 'favicon.ico'):
+    # 404.html 位于 dist 根目录时，Cloudflare Pages 对未匹配路径以 404 状态返回该页
+    for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', '404.html'):
         seo_src = os.path.join(ROOT, seo_file)
         if os.path.exists(seo_src):
             shutil.copy2(seo_src, os.path.join(DIST, seo_file))
