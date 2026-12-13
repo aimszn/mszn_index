@@ -715,5 +715,6 @@
 - 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）
 - 站点地图：https://msznsi.com/sitemap.xml
 - 交付案例索引：https://msznsi.com/cases.json（36 个案例的分类/技术栈/周期/成效/简介，构建时从案例卡片解析）
+- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）
 - 结构化数据：官网首页内嵌 JSON-LD
 - 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。

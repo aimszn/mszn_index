@@ -4,6 +4,7 @@
 # 机器可读站点讯息: https://msznsi.com/site.json
 # 博客 RSS 订阅源: https://msznsi.com/feed.xml
 # 博客 JSON Feed 订阅源: https://msznsi.com/feed.json
+# 交付案例机器可读索引: https://msznsi.com/cases.json
 # 全文版智能体入口: https://msznsi.com/llms-full.txt
 # AI 兵器谱机器可读索引: https://msznsi.com/arsenal.json
 

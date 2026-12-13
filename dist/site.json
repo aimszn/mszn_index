@@ -441,6 +441,8 @@
     "siteJson": "https://msznsi.com/site.json",
     "blogFeedJson": "https://msznsi.com/feed.json",
     "blogFeedXml": "https://msznsi.com/feed.xml",
-    "llmsFullTxt": "https://msznsi.com/llms-full.txt"
+    "llmsFullTxt": "https://msznsi.com/llms-full.txt",
+    "casesJson": "https://msznsi.com/cases.json",
+    "arsenalJson": "https://msznsi.com/arsenal.json"
   }
 }

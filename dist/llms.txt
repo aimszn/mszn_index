@@ -38,7 +38,7 @@
 - 墨影聆风（ToC）：https://msznsi.com/#view=moying —— AI 视觉沙盒与过往生成档案（数字人文视听作品）
 - 交付案例：https://msznsi.com/#view=cases —— 按行业分类的自动化交付案例（36 个），含周期与成效
 - 行业方案：https://msznsi.com/#view=solutions —— 分行业的痛点、解决方案与 ROI 测算
-- AI 兵器谱：https://msznsi.com/#view=arsenal —— 45 件 AI 工具/武器条目，按分类检索
+- AI 兵器谱：https://msznsi.com/#view=arsenal —— 45 件 AI 工具/武器条目，按分类检索；机器可读索引 https://msznsi.com/arsenal.json
 - 博客：https://msznsi.com/#view=blog —— 40 篇文章，含架构前沿、同城实体、自媒体 IP、学术科研、职场效能分类；单篇文章深链接为 https://msznsi.com/#blog=<文章 id>
 - 运营大盘：https://msznsi.com/#view=dashboard —— 需求动态与运营数据图表
 
@@ -49,6 +49,7 @@
 - 商务合作：sales@msznsi.com
 - 售后客服：support@msznsi.com
 - 课程咨询：course@msznsi.com
+- 联系人卡片（vCard，可导入通讯录）：https://msznsi.com/contact.vcf
 
 ## 智能体获取讯息说明
 
@@ -56,12 +57,18 @@
 - 机器可读站点讯息：https://msznsi.com/site.json（服务与定价、FAQ、联系方式、博客索引，构建时从页面同源数据生成，与页面一致）
 - 本文件（简版）：https://msznsi.com/llms.txt
 - 全文版：https://msznsi.com/llms-full.txt（服务定价、方案蓝图、FAQ、博客全文、服务条款与隐私政策，由构建时从与页面相同的数据源自动生成）
+- 发现方式：官网首页 <head> 内含 rel="alternate" type="text/plain" 指向本文件、rel="sitemap" 指向站点地图，智能体可从首页自动发现机器可读入口
 - 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）
 - 站点地图：https://msznsi.com/sitemap.xml
 - 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService / Person / Offer 服务定价 / FAQPage，与页面数据一致）
 - 交付案例索引：https://msznsi.com/cases.json（36 个案例的标题/分类/技术栈/交付周期/成效/简介，构建时从官网案例卡片解析生成，与案例板块一致）
 - 博客 RSS：https://msznsi.com/feed.xml（40 篇文章的标题/日期/分类/摘要，条目链接以 #blog=<id> 直达站内阅读器）
+- 安全联系：https://msznsi.com/.well-known/security.txt（RFC 9116，安全问题请联系 support@msznsi.com）
+- 联系人卡片：https://msznsi.com/contact.vcf（vCard 3.0，含上述邮箱、微信与官网）
+- 全站搜索：https://msznsi.com/?q=<关键词>（打开后自动唤起搜索面板并预填关键词，覆盖博客、数字员工、日常智能体、资源库、数字画廊、工作流蓝图、定价、需求动态与 FAQ；例如 https://msznsi.com/?q=n8n ）
+- OpenSearch 描述：https://msznsi.com/opensearch.xml（浏览器地址栏搜索集成，模板同上）
 - 博客 JSON Feed：https://msznsi.com/feed.json（JSON Feed 1.1，与 RSS 同源同条目，含正文 HTML，智能体可直接解析 JSON）
+- AI 兵器谱索引：https://msznsi.com/arsenal.json（45 件工具的分类/标签/标题/说明/示例输入，构建时从页面同源数据生成；示例输入为演示，沙盒演示结果不构成承诺）
 - 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService）
 - 未找到页面：访问不存在的路径返回 404 页面，含首页与上述智能体入口链接
 - 价格、案例成效等数字以官网页面当前展示为准；页面中的示例/演示数据不构成承诺，正式合作请通过上述联系方式确认。
