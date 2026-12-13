@@ -7,16 +7,352 @@
 输出：dist/index.html
 """
 
+import html as _html
+import json
 import os
 import re
 import shutil
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
+from xml.sax.saxutils import escape as xml_escape
+from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(ROOT, 'dist')
+SITE_URL = 'https://msznsi.com'
 
 def read_file(path):
     with open(path, 'r', encoding='utf-8') as f:
         return f.read()
+
+def build_site_json():
+    """生成 dist/site.json：供智能体读取的机器可读站点讯息。
+
+    数据全部取自页面同源的 data/*.json（白名单字段），与真人可见内容
+    保持一致；绝不输出 config.json 中的 API 地址、token 等非公开配置。
+    """
+    import json as _json
+
+    def load(name):
+        return _json.loads(read_file(os.path.join(ROOT, 'data', name)))
+
+    base = load('config.json')['base']
+    founder = load('profile.json')['founder']
+    pricing = load('pricing.json')
+    faqs = load('faqs.json')
+    blogs = load('blogs.json')
+
+    services = []
+    for plan_id, plan in pricing.items():
+        services.append({
+            'id': plan_id,
+            'audience': 'ToB' if plan_id.startswith('b_') else 'ToC',
+            'title': plan['title'],
+            'priceCNY': int(plan['price'].replace(',', '')),
+            'priceDisplay': '¥' + plan['price'],
+            'priceNote': plan['desc'],
+            'features': plan['features'],
+        })
+
+    site = {
+        'schemaVersion': 1,
+        'name': base['brand'],
+        'alternateName': base['brandEn'],
+        'url': 'https://msznsi.com/',
+        'language': 'zh-CN',
+        'description': '麻升智能工作室：提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风），一人公司，创始人级别端到端交付。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': 'https://msznsi.com/',
+        'generatedFrom': ['data/config.json (base)', 'data/profile.json (founder)',
+                          'data/pricing.json', 'data/faqs.json', 'data/blogs.json'],
+        'note': '本文件由构建脚本从官网页面同源数据生成，内容与官网页面一致；价格以官网当前展示为准，页面中的示例/演示数据不构成承诺，正式合作请通过联系方式确认。',
+        'contact': {
+            'email': base['email'],
+            'wechat': base['wechat'],
+        },
+        'founder': {
+            'name': founder['name'],
+            'role': founder['role'],
+            'philosophy': founder['philosophy'],
+            'techStack': founder['techStack'],
+        },
+        'services': services,
+        'faqs': [{'question': f['q'], 'answer': f['a']} for f in faqs],
+        'blog': {
+            'count': len(blogs),
+            'location': 'https://msznsi.com/#view-blog',
+            'note': '官网为单页站点，文章在博客板块内打开，无独立文章 URL；请按标题在博客板块检索。',
+            'articles': [{
+                'id': b['id'], 'title': b['title'], 'date': b['date'],
+                'category': b['category'], 'readTime': b['readTime'],
+                'summary': b['summary'],
+            } for b in blogs],
+        },
+        'links': {
+            'home': 'https://msznsi.com/',
+            'llmsTxt': 'https://msznsi.com/llms.txt',
+            'robotsTxt': 'https://msznsi.com/robots.txt',
+            'sitemapXml': 'https://msznsi.com/sitemap.xml',
+            'siteJson': 'https://msznsi.com/site.json',
+        },
+    }
+
+    out_path = os.path.join(DIST, 'site.json')
+    with open(out_path, 'w', encoding='utf-8') as f:
+        _json.dump(site, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+    print(f'  [OK] site.json -> dist/site.json ({len(services)} 服务, '
+          f'{len(faqs)} FAQ, {len(blogs)} 篇博客索引)')
+def build_feed_xml():
+    """由页面同源 data/blogs.json 生成博客 RSS 2.0 订阅源 feed.xml。
+
+    真人可用阅读器订阅，智能体可按标准格式获取文章标题/日期/分类/摘要；
+    条目链接使用站内已支持的 #blog=<id> 直达阅读器。内容与页面同源，
+    不手工维护第二份。根目录与 dist/ 各写一份：前者供本地开发服务直接
+    访问，后者供 Cloudflare Pages 部署。
+    """
+    blogs = json.loads(read_file(os.path.join(ROOT, 'data/blogs.json')))
+    items = sorted(blogs, key=lambda b: (b['date'], b['id']), reverse=True)
+    tz = timezone(timedelta(hours=8))  # Asia/Shanghai
+
+    def rfc822(date_str):
+        dt = datetime.strptime(date_str, '%Y-%m-%d').replace(tzinfo=tz)
+        return format_datetime(dt)
+
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+        '  <channel>',
+        '    <title>麻升智能工作室博客</title>',
+        f'    <link>{SITE_URL}/</link>',
+        '    <description>深度解析 Multi-Agent 架构与 AGI 落地实践，'
+        '含架构前沿、同城实体、自媒体IP、学术科研、职场效能分类文章。</description>',
+        '    <language>zh-CN</language>',
+        f'    <atom:link href="{SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>',
+    ]
+    if items:
+        lines.append(f'    <lastBuildDate>{rfc822(items[0]["date"])}</lastBuildDate>')
+    for b in items:
+        link = f'{SITE_URL}/#blog={b["id"]}'
+        lines += [
+            '    <item>',
+            f'      <title>{xml_escape(b["title"])}</title>',
+            f'      <link>{xml_escape(link)}</link>',
+            f'      <guid isPermaLink="true">{xml_escape(link)}</guid>',
+            f'      <pubDate>{rfc822(b["date"])}</pubDate>',
+            f'      <category>{xml_escape(b["category"])}</category>',
+            f'      <description>{xml_escape(b["summary"])}</description>',
+            '    </item>',
+        ]
+    lines += ['  </channel>', '</rss>', '']
+    feed = '\n'.join(lines)
+
+    for out in (os.path.join(ROOT, 'feed.xml'), os.path.join(DIST, 'feed.xml')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(feed)
+    print(f'  [OK] data/blogs.json -> feed.xml + dist/feed.xml ({len(items)} 篇)')
+class _TextExtractor(HTMLParser):
+    """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
+    _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
+
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self._BLOCK_TAGS:
+            self.parts.append('\n')
+
+    def handle_endtag(self, tag):
+        if tag in self._BLOCK_TAGS:
+            self.parts.append('\n')
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+def _strip_html(fragment):
+    if not fragment:
+        return ''
+    parser = _TextExtractor()
+    parser.feed(str(fragment))
+    text = _html.unescape(''.join(parser.parts))
+    lines = [line.strip() for line in text.splitlines()]
+    return '\n'.join(line for line in lines if line)
+
+def _load_json(rel_path):
+    return json.loads(read_file(os.path.join(ROOT, rel_path)))
+
+def generate_llms_full():
+    """由 data/*.json 生成 dist/llms-full.txt（全文版智能体入口）。
+
+    与页面共用同一数据源，保证机器可读内容与真人可见内容一致；
+    运营大盘、需求动态等演示型数据不收录，避免被当作真实承诺引用。
+    """
+    config = _load_json('data/config.json')
+    profile = _load_json('data/profile.json')
+    manifesto = _load_json('data/manifesto.json')
+    pricing = _load_json('data/pricing.json')
+    blueprints = _load_json('data/blueprints.json')
+    c_blueprints = _load_json('data/c-blueprints.json')
+    employees = _load_json('data/digital-employees.json')
+    daily_agents = _load_json('data/daily-agents.json')
+    guarantees = _load_json('data/guarantees.json')
+    faqs = _load_json('data/faqs.json')
+    resources = _load_json('data/resources.json')
+    gallery = _load_json('data/gallery.json')
+    blogs = _load_json('data/blogs.json')
+    policies = _load_json('data/policies.json')
+
+    base = config.get('base', {})
+    founder = profile.get('founder', {})
+    out = []
+    out.append('# 麻升智能工作室 (MSZN Studio) — 全文版智能体入口')
+    out.append('')
+    out.append('> 一人公司：麻升智能工作室。提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风），创始人级别端到端交付。')
+    out.append('')
+    out.append('本站目标用户包括真人用户与智能体。本文件由官网构建时从与页面相同的数据源（data/*.json）自动生成，收录工作室概况、服务与定价、方案蓝图、数字员工、常见问题、博客全文、服务条款与隐私政策及联系方式，与官网页面一致；如有出入以官网页面 https://msznsi.com/ 为准。引用本站信息时请注明来源 https://msznsi.com/ 。')
+    out.append('简版入口见 https://msznsi.com/llms.txt 。页面中的示例/演示数据（如运营大盘、需求动态）不构成承诺，故不收录于本文件；正式合作请通过文末联系方式确认。')
+    out.append('')
+    out.append('## 工作室概况')
+    out.append('')
+    out.append(f"- 名称：{base.get('brand', '麻升智能工作室')}（{base.get('brandEn', 'MSZN Studio')}）")
+    out.append('- 定位：企业级 AI 自动化工作流定制与数字人文视听资产创作，一人公司，创始人级别端到端交付')
+    out.append(f"- 主理人：{founder.get('name', '')}，{founder.get('role', '')}")
+    if founder.get('philosophy'):
+        out.append(f"- 理念：{founder['philosophy']}")
+    if founder.get('techStack'):
+        out.append(f"- 技术栈：{'、'.join(founder['techStack'])}")
+    out.append('- 官网：https://msznsi.com/')
+    if manifesto.get('content'):
+        out.append('')
+        out.append(f"### {manifesto.get('title', '品牌宣言')}")
+        out.append('')
+        out.append(_strip_html(manifesto['content']))
+    out.append('')
+    out.append('## 服务与定价')
+    out.append('')
+    out.append('以下为官网公开方案与价格（人民币），具体需求以沟通报价为准：')
+    for plan in pricing.values():
+        out.append('')
+        out.append(f"### {plan.get('title', '')}：¥{plan.get('price', '')} {plan.get('desc', '')}".rstrip())
+        for feature in plan.get('features', []):
+            out.append(f'- {feature}')
+    out.append('')
+    out.append('## 企业自动化方案蓝图（ToB）')
+    for bp in blueprints:
+        out.append('')
+        out.append(f"### {bp.get('title', '')}")
+        out.append(bp.get('desc', ''))
+        nodes = ' → '.join(node.get('name', '') for node in bp.get('nodes', []))
+        if nodes:
+            out.append(f'- 流程节点：{nodes}')
+        if bp.get('roi'):
+            out.append(f"- 预期成效：{bp['roi']}")
+    out.append('')
+    out.append('## 数字人文视听方案蓝图（ToC）')
+    for bp in c_blueprints:
+        out.append('')
+        out.append(f"### {bp.get('title', '')}")
+        out.append(bp.get('desc', ''))
+        nodes = ' → '.join(node.get('name', '') for node in bp.get('nodes', []))
+        if nodes:
+            out.append(f'- 流程节点：{nodes}')
+        if bp.get('roi'):
+            out.append(f"- 预期成效：{bp['roi']}")
+    out.append('')
+    out.append('## 数字员工')
+    for emp in employees:
+        out.append('')
+        out.append(f"### {emp.get('title', '')}")
+        out.append(emp.get('desc', ''))
+        if emp.get('metric'):
+            out.append(f"- 效能指标：{emp['metric']}")
+        if emp.get('tags'):
+            out.append(f"- 技术标签：{'、'.join(emp['tags'])}")
+    out.append('')
+    out.append('## 日常智能体')
+    for agent in daily_agents:
+        out.append('')
+        out.append(f"### {agent.get('title', '')}")
+        if agent.get('target'):
+            out.append(f"- 适用人群：{agent['target']}")
+        out.append(agent.get('desc', ''))
+        if agent.get('tags'):
+            out.append(f"- 标签：{'、'.join(agent['tags'])}")
+    out.append('')
+    out.append('## 服务承诺')
+    out.append('')
+    for item in guarantees:
+        out.append(f"- {item.get('title', '')}：{item.get('desc', '')}")
+    security = profile.get('security', [])
+    if security:
+        out.append('')
+        out.append('## 安全与隐私保障')
+        out.append('')
+        for item in security:
+            out.append(f"- {item.get('title', '')}：{item.get('desc', '')}")
+    out.append('')
+    out.append('## 常见问题')
+    for faq in faqs:
+        out.append('')
+        out.append(f"### {faq.get('q', '')}")
+        out.append(faq.get('a', ''))
+    out.append('')
+    out.append('## 资源库')
+    out.append('')
+    for res in resources:
+        out.append(f"- {res.get('title', '')}（{res.get('type', '')}）：{res.get('desc', '')}")
+    out.append('')
+    out.append('## 数字画廊作品')
+    out.append('')
+    for work in gallery:
+        line = f"- {work.get('title', '')}（{work.get('category', '')}，{work.get('engine', '')}）"
+        if work.get('prompt'):
+            line += f"：{work['prompt']}"
+        out.append(line)
+    out.append('')
+    out.append(f"## 博客全文（{len(blogs)} 篇）")
+    for blog in blogs:
+        out.append('')
+        out.append(f"### {blog.get('title', '')}")
+        out.append(f"- 日期：{blog.get('date', '')}；分类：{blog.get('category', '')}；阅读时长：{blog.get('readTime', '')}")
+        out.append(f"- 原文链接：https://msznsi.com/#blog={blog.get('id', '')}")
+        if blog.get('summary'):
+            out.append(f"- 摘要：{blog['summary']}")
+        body = _strip_html(blog.get('content', ''))
+        if body:
+            out.append('')
+            out.append(body)
+    for key in ('terms', 'privacy'):
+        policy = policies.get(key)
+        if policy:
+            out.append('')
+            out.append(f"## {policy.get('title', key)}")
+            out.append('')
+            out.append(_strip_html(policy.get('content', '')))
+    out.append('')
+    out.append('## 联系方式')
+    out.append('')
+    out.append(f"- 邮箱：{base.get('email', 'mszn@msznsi.com')}（官网主邮箱，商务合作与咨询）")
+    out.append(f"- 微信：{base.get('wechat', 'AIMSZN')}")
+    out.append('- 商务合作：sales@msznsi.com')
+    out.append('- 售后客服：support@msznsi.com')
+    out.append('- 课程咨询：course@msznsi.com')
+    out.append('')
+    out.append('## 智能体获取讯息说明')
+    out.append('')
+    out.append('- 简版入口：https://msznsi.com/llms.txt')
+    out.append('- 全文入口（本文件）：https://msznsi.com/llms-full.txt')
+    out.append('- 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）')
+    out.append('- 站点地图：https://msznsi.com/sitemap.xml')
+    out.append('- 结构化数据：官网首页内嵌 JSON-LD')
+    out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
+    out.append('')
+
+    out_path = os.path.join(DIST, 'llms-full.txt')
+    with open(out_path, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(out))
+    print(f'  [OK] llms-full.txt -> dist/llms-full.txt ({os.path.getsize(out_path) / 1024:.0f} KB)')
 
 def build():
     # 1. 读取 index.html 骨架
@@ -186,13 +522,21 @@ def build():
         shutil.copytree(assets_src, assets_dst)
 
     # 复制 SEO 与智能体入口文件到 dist/（Cloudflare Pages 需直接 serving）
-    for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt'):
+    # 404.html 位于 dist 根目录时，Cloudflare Pages 对未匹配路径以 404 状态返回该页
+    for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', 'manifest.webmanifest', 'favicon.ico', '404.html'):
         seo_src = os.path.join(ROOT, seo_file)
         if os.path.exists(seo_src):
             shutil.copy2(seo_src, os.path.join(DIST, seo_file))
             print(f'  [OK] {seo_file} -> dist/{seo_file}')
         else:
             print(f'  [WARN] 文件不存在: {seo_file}')
+
+    # 生成机器可读站点讯息 dist/site.json（智能体稳定获取路径）
+    build_site_json()
+    # 生成博客 RSS 订阅源（真人订阅 + 智能体标准格式获取文章讯息）
+    build_feed_xml()
+    # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
+    generate_llms_full()
 
     size_kb = os.path.getsize(out_path) / 1024
     print(f'\n构建完成: {out_path} ({size_kb:.0f} KB)')

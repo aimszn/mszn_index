@@ -232,7 +232,7 @@
             <!-- 1. 品牌主张区 -->
             <div class="ms-footer-col ms-footer-c1">
                 <div class="flex items-center gap-3 mb-6">
-                    <img class="global-logo-img w-8 h-8 rounded-lg object-cover shadow-lg shadow-cyan-500/20 border border-slate-700/50" alt="Logo">
+                    <img class="global-logo-img w-8 h-8 rounded-lg object-cover shadow-lg shadow-cyan-500/20 border border-slate-700/50" alt="麻升智能工作室 Logo">
                     <span class="brand-name-zh text-lg font-bold text-white tracking-widest"></span>
                 </div>
                 <p class="text-slate-400 text-sm leading-relaxed mb-8 max-w-sm">

@@ -427,6 +427,7 @@ const Renderers = {
         const avatarEl = document.getElementById('founder-avatar');
         if (avatarEl && f.avatar) {
             avatarEl.src = f.avatar;
+            avatarEl.alt = f.name + '，麻升智能工作室创始人头像';
             avatarEl.onerror = function () {
                 avatarEl.onerror = null;
                 avatarEl.src = 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=200&auto=format&fit=crop';
@@ -754,7 +755,7 @@ const Renderers = {
                         <h5 class="${titleClass} font-black text-white group-hover:text-cyan-400 transition-colors tracking-tight">${b.title}</h5>
                         <p class="text-slate-400 ${summaryClass} leading-relaxed font-light">${b.summary}</p>
                         <div class="mt-auto flex items-center gap-3 sm:gap-4 pt-5 sm:pt-6 border-t border-slate-800/80 w-full shrink-0">
-                            <img src="${SITE_CONFIG_DATA.founder ? SITE_CONFIG_DATA.founder.avatar : ''}" class="w-8 h-8 rounded-xl object-cover border border-slate-700 shadow-inner shrink-0" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=100&auto=format&fit=crop';">
+                            <img src="${SITE_CONFIG_DATA.founder ? SITE_CONFIG_DATA.founder.avatar : ''}" alt="${SITE_CONFIG_DATA.founder ? SITE_CONFIG_DATA.founder.name + ' 头像' : '作者头像'}" class="w-8 h-8 rounded-xl object-cover border border-slate-700 shadow-inner shrink-0" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=100&auto=format&fit=crop';">
                             <div class="min-w-0 flex-1">
                                 <span class="block text-[11px] sm:text-xs font-bold text-slate-200 mb-0.5 truncate">${SITE_CONFIG_DATA.founder ? SITE_CONFIG_DATA.founder.name : 'Author'}</span>
                                 <span class="block text-[8px] sm:text-[9px] text-slate-500 font-mono uppercase tracking-widest truncate">Architect</span>
@@ -950,6 +951,49 @@ const Renderers = {
     }
 };
 
+// ---- 板块深链接：地址栏 #view=<板块 id> ----
+// 切换板块时同步 hash 与标题，真人可复制链接直达某板块，智能体可引用具体板块；
+// 带 #view= 打开本站会直接定位到对应板块。首页对应根路径（不写 hash），
+// 但 #view=home 同样可识别。#blog=/#case=/#radar=/#roi= 等专属深链接
+// 在 switchView 之后写入，最终以专属 hash 为准，互不覆盖。
+const VIEW_TITLES = {
+    home: '首页',
+    masheng: '麻升智能 (To B)',
+    moying: '墨影聆风 (To C)',
+    cases: '交付案例',
+    solutions: '行业方案',
+    arsenal: 'AI 兵器谱',
+    blog: 'AI 洞察',
+    dashboard: '监控大盘'
+};
+const DEFAULT_DOCUMENT_TITLE = document.title;
+
+function isValidView(id) {
+    return Object.prototype.hasOwnProperty.call(VIEW_TITLES, id);
+}
+
+function syncViewHashAndTitle(id) {
+    if (!isValidView(id)) return;
+    try {
+        history.replaceState(null, '', id === 'home' ? location.pathname + location.search : '#view=' + id);
+    } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+    document.title = id === 'home' ? DEFAULT_DOCUMENT_TITLE : VIEW_TITLES[id] + ' | 麻升智能工作室';
+}
+
+function getViewFromHash() {
+    if (location.hash.indexOf('#view=') !== 0) return '';
+    const id = location.hash.slice(6);
+    return isValidView(id) ? id : '';
+}
+
+function applyViewFromHash() {
+    const id = getViewFromHash();
+    if (!id) return; // 无效链接：静默放弃，不报错
+    const active = document.querySelector('.view-section.active');
+    if (active && active.id === 'view-' + id) return;
+    Handlers.switchView(id);
+}
+
 const Handlers = {
     copyContact: function (btn) {
         const targetId = btn.getAttribute('data-copy-target');
@@ -1002,7 +1046,10 @@ const Handlers = {
         document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
         document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
         const targetView = document.getElementById('view-' + id);
-        if (targetView) targetView.classList.add('active');
+        if (targetView) {
+            targetView.classList.add('active');
+            syncViewHashAndTitle(id);
+        }
         const link = document.querySelector(`.nav-link[data-view="${id}"]`);
         if (link) link.classList.add('active');
         document.body.style.backgroundColor = (id === 'moying') ? '#0f0514' : (id === 'masheng' ? '#020617' : 'var(--bg-dark)');
@@ -1335,12 +1382,12 @@ const Handlers = {
         setBlogHash(id);
         BlogReadStore.mark(id);
         Renderers.renderBlogPosts(currentBlogCat);
-        const img = document.getElementById('blog-modal-img'); if (img) img.src = b.image;
+        const img = document.getElementById('blog-modal-img'); if (img) { img.src = b.image; img.alt = b.title + '（文章头图）'; }
         const cat = document.getElementById('blog-modal-category'); if (cat) cat.innerText = b.category;
         const dt = document.getElementById('blog-modal-date'); if (dt) dt.innerText = b.date;
         const title = document.getElementById('blog-modal-title'); if (title) title.innerText = b.title;
         const author = document.getElementById('blog-modal-author'); if (author && SITE_CONFIG_DATA.founder) author.innerText = SITE_CONFIG_DATA.founder.name;
-        const avatar = document.getElementById('blog-modal-avatar'); if (avatar && SITE_CONFIG_DATA.founder) avatar.src = SITE_CONFIG_DATA.founder.avatar;
+        const avatar = document.getElementById('blog-modal-avatar'); if (avatar && SITE_CONFIG_DATA.founder) { avatar.src = SITE_CONFIG_DATA.founder.avatar; avatar.alt = SITE_CONFIG_DATA.founder.name + ' 头像'; }
         const content = document.getElementById('blog-modal-content'); if (content) content.innerHTML = b.content;
         const scroll = document.getElementById('blog-modal-scroll'); if (scroll) scroll.scrollTop = 0;
         Handlers.updateBlogNav();
@@ -1511,7 +1558,7 @@ const Handlers = {
         currentGalleryId = id;
         const copyBtn = document.querySelector('[data-action="copy-gallery-prompt"]'); if (copyBtn) copyBtn.innerText = '复制提示词';
         galleryCurrentId = id;
-        const imgEl = document.getElementById('gallery-modal-img'); if (imgEl) imgEl.src = item.image;
+        const imgEl = document.getElementById('gallery-modal-img'); if (imgEl) { imgEl.src = item.image; imgEl.alt = item.title + '（' + item.category + '）'; }
         const catEl = document.getElementById('gallery-modal-category'); if (catEl) catEl.innerText = item.category;
         const engEl = document.getElementById('gallery-modal-engine'); if (engEl) engEl.innerText = item.engine;
         const titleEl = document.getElementById('gallery-modal-title'); if (titleEl) titleEl.innerText = item.title;
@@ -1658,7 +1705,7 @@ const Handlers = {
         document.getElementById('qr-modal-title').innerText = data.title;
         document.getElementById('qr-modal-desc').innerText = data.desc;
         document.getElementById('qr-modal-icon').innerText = data.icon;
-        document.getElementById('qr-modal-img').src = data.qrUrl;
+        const qrImg = document.getElementById('qr-modal-img'); qrImg.src = data.qrUrl; qrImg.alt = data.title + '二维码，扫码关注';
         const iconContainer = document.getElementById('qr-modal-icon');
         iconContainer.className = `w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-inner border ${data.bgClass} ${data.colorClass} ${data.borderClass}`;
         const m = document.getElementById('qrcode-modal');
@@ -1766,7 +1813,7 @@ const Handlers = {
                 if (index === logs.length - 1) {
                     setTimeout(() => {
                         terminal.classList.add('hidden');
-                        document.getElementById('sandbox-img').src = mockData.resultImg;
+                        const sbImg = document.getElementById('sandbox-img'); sbImg.src = mockData.resultImg; sbImg.alt = 'AI 生成图：' + subj + '，' + light;
                         document.getElementById('sandbox-final-prompt').innerText = mockData.prompt;
                         resultContainer.classList.remove('hidden');
                         setTimeout(() => { resultContainer.classList.add('opacity-100'); }, 50);
@@ -1867,7 +1914,7 @@ const Handlers = {
         if (idle) idle.classList.add('hidden');
         if (terminal) terminal.classList.add('hidden');
         const img = document.getElementById('sandbox-img');
-        if (img) img.src = h.img;
+        if (img) { img.src = h.img; img.alt = 'AI 生成图：' + h.subj + '，' + h.light; }
         const promptEl = document.getElementById('sandbox-final-prompt');
         if (promptEl) promptEl.innerText = h.prompt;
         if (resultContainer) {
@@ -2468,7 +2515,7 @@ const Handlers = {
                 clearInterval(window.diagProgressInterval);
             }
             if (msgBox) {
-                msgBox.innerHTML = `⚠️ <b>网络超时或接口异常：</b><br>无法连接至自动化网关，请检查 n8n 工作流是否已启动或跨域配置是否正确。<br><img src="${SITE_CONFIG_DATA.media.wechatQrCode}" class="w-24 h-24 mx-auto mt-4 rounded-xl shadow-lg border border-slate-700">`;
+                msgBox.innerHTML = `⚠️ <b>网络超时或接口异常：</b><br>无法连接至自动化网关，请检查 n8n 工作流是否已启动或跨域配置是否正确。<br><img src="${SITE_CONFIG_DATA.media.wechatQrCode}" alt="麻升智能工作室微信二维码，扫码添加客服" class="w-24 h-24 mx-auto mt-4 rounded-xl shadow-lg border border-slate-700">`;
                 msgBox.className = "text-sm text-center mt-6 font-bold p-5 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/30 block";
                 msgBox.classList.remove('hidden');
                 if (progressContainer) progressContainer.classList.add('hidden');
@@ -2589,7 +2636,8 @@ function setBlogHash(id) {
 function clearBlogHash() {
     try {
         if (location.hash.indexOf('#blog=') === 0) {
-            history.replaceState(null, '', location.pathname + location.search);
+            // 关闭阅读器后回到博客板块深链接，而非根路径（当前仍停留在博客板块）
+            history.replaceState(null, '', '#view=blog');
         }
     } catch (e) { /* ignore */ }
 }
@@ -3189,6 +3237,9 @@ async function bootstrap() {
                 Handlers.closeTopmostOverlay();
             }
         });
+        // 带 #view=<板块> 打开本站时，直达对应板块；之后手动改 hash 也能切换
+        applyViewFromHash();
+        window.addEventListener('hashchange', applyViewFromHash);
         // 带 #blog=<id> 打开本站时，直达对应文章的阅读器
         openBlogFromHash();
     } catch (e) {
