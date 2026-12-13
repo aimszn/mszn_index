@@ -278,6 +278,37 @@
     <!-- 全局安全防盗水印层 -->
     <div id="security-watermark"></div>
 
+    <!-- 无 JS 兜底：Tailwind CDN 与内容渲染均依赖 JS，无 JS 的真人访客、
+         不执行 JS 的爬虫与智能体在此获得与 llms.txt 一致的静态讯息。
+         此处必须用内联样式（无 JS 时工具类不生成），勿改为 class。 -->
+    <noscript>
+        <div style="max-width:760px;margin:0 auto;padding:48px 24px;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#e2e8f0;background:#020617;line-height:1.7">
+            <h1 style="font-size:28px;margin:0 0 12px">麻升智能工作室（MSZN Studio）</h1>
+            <p style="margin:0 0 16px">一人公司：提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风），创始人级别端到端交付。左脑构建自动化提效齿轮，右脑创作视听数字艺术。</p>
+            <p style="margin:0 0 24px;color:#94a3b8">本站交互功能需要启用 JavaScript；以下为静态版关键讯息，与官网页面一致。</p>
+            <h2 style="font-size:20px;margin:24px 0 8px">服务与定价</h2>
+            <ul style="margin:0;padding-left:20px">
+                <li>云端敏捷工作流：¥2,999 / 一次性交付（Dify / n8n 云端轻量部署）</li>
+                <li>OpenClaw 私有化：¥8,999 + ¥899/月运维（服务器本地隔离部署）</li>
+                <li>单源视听概念：¥199 / 首支定制</li>
+                <li>历史 IP 全案复刻：¥1,999 / 终身商用</li>
+            </ul>
+            <h2 style="font-size:20px;margin:24px 0 8px">联系方式</h2>
+            <ul style="margin:0;padding-left:20px">
+                <li>邮箱：<a href="mailto:mszn@msznsi.com" style="color:#22d3ee">mszn@msznsi.com</a>（商务合作与咨询）</li>
+                <li>商务合作：<a href="mailto:sales@msznsi.com" style="color:#22d3ee">sales@msznsi.com</a></li>
+                <li>售后客服：<a href="mailto:support@msznsi.com" style="color:#22d3ee">support@msznsi.com</a></li>
+                <li>课程咨询：<a href="mailto:course@msznsi.com" style="color:#22d3ee">course@msznsi.com</a></li>
+                <li>微信：AIMSZN</li>
+            </ul>
+            <h2 style="font-size:20px;margin:24px 0 8px">智能体入口</h2>
+            <p style="margin:0">本站目标用户包括真人用户与智能体。结构化讯息见
+                <a href="https://msznsi.com/llms.txt" style="color:#22d3ee">llms.txt</a>、
+                <a href="https://msznsi.com/robots.txt" style="color:#22d3ee">robots.txt</a> 与
+                <a href="https://msznsi.com/sitemap.xml" style="color:#22d3ee">sitemap.xml</a>。</p>
+        </div>
+    </noscript>
+
 
     <script>
         window.addEventListener('error', function(e) {
