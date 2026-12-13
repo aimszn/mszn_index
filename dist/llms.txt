@@ -47,5 +47,7 @@
 - 本文件：https://msznsi.com/llms.txt
 - 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）
 - 站点地图：https://msznsi.com/sitemap.xml
+- 全站搜索：https://msznsi.com/?q=<关键词>（打开后自动唤起搜索面板并预填关键词，覆盖博客、数字员工、日常智能体、资源库、数字画廊、工作流蓝图、定价、需求动态与 FAQ；例如 https://msznsi.com/?q=n8n ）
+- OpenSearch 描述：https://msznsi.com/opensearch.xml（浏览器地址栏搜索集成，模板同上）
 - 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService）
 - 价格、案例成效等数字以官网页面当前展示为准；页面中的示例/演示数据不构成承诺，正式合作请通过上述联系方式确认。

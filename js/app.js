@@ -2710,7 +2710,7 @@ const GlobalSearch = {
             if (i === GlobalSearch.activeIdx) el.scrollIntoView({ block: 'nearest' });
         });
     },
-    open: function () {
+    open: function (kw) {
         const modal = document.getElementById('global-search-modal');
         const input = document.getElementById('global-search-input');
         if (!modal) return;
@@ -2718,6 +2718,7 @@ const GlobalSearch = {
         modal.classList.remove('hidden');
         modal.style.display = 'flex';
         document.body.style.overflow = 'hidden';
+        if (input && typeof kw === 'string') input.value = kw;
         GlobalSearch.render();
         if (input) { input.focus(); input.select(); }
     },
@@ -2727,6 +2728,7 @@ const GlobalSearch = {
         modal.style.display = 'none';
         modal.classList.add('hidden');
         document.body.style.overflow = '';
+        syncSearchQuery('');
     },
     scrollToEl: function (id) {
         // switchView 会平滑滚回顶部，等它结束再滚到目标区块，避免两次滚动打架
@@ -2763,6 +2765,27 @@ const GlobalSearch = {
         else if (item.kind === 'faq') { GlobalSearch.prefillSearch('faq-search', kw.trim() || item.title); GlobalSearch.scrollToEl('faq-list'); }
     }
 };
+
+// ---- 全站搜索深链接：地址栏 ?q=<关键词> ----
+// 带 ?q= 打开本站会直接唤起搜索面板并预填关键词（浏览器 OpenSearch 与智能体构造搜索 URL 均走此入口）；
+// 面板内输入时同步回地址栏，链接可直接分享；关闭面板时清除 ?q=，刷新不再自动唤起。
+let searchQuerySyncTimer = null;
+function syncSearchQuery(kw) {
+    try {
+        const params = new URLSearchParams(location.search);
+        const q = (kw || '').trim().slice(0, 80);
+        if (q) params.set('q', q); else params.delete('q');
+        const qs = params.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+}
+
+function openSearchFromQuery() {
+    let q = '';
+    try { q = (new URLSearchParams(location.search).get('q') || '').trim().slice(0, 80); } catch (e) { return; }
+    if (!q) return;
+    GlobalSearch.open(q);
+}
 
 // Ctrl/⌘+K 唤起全站搜索；面板内 ↑↓ 选择、Enter 打开（Esc 由既有 closeTopmostOverlay 处理）
 document.addEventListener('keydown', function (e) {
@@ -2941,7 +2964,13 @@ document.addEventListener('click', function (e) {
 });
 
 document.addEventListener('input', function (e) {
-    if (e.target.id === 'global-search-input') { GlobalSearch.render(); }
+    if (e.target.id === 'global-search-input') {
+        GlobalSearch.render();
+        // 输入停顿后把关键词同步到地址栏 ?q=，当前搜索链接可直接复制分享
+        clearTimeout(searchQuerySyncTimer);
+        const kw = e.target.value;
+        searchQuerySyncTimer = setTimeout(() => syncSearchQuery(kw), 300);
+    }
     if (e.target.id === 'roi-emp' || e.target.id === 'roi-sal') { Handlers.calculateROI(); }
     if (e.target.id === 'roi-c-count' || e.target.id === 'roi-c-cost') { Handlers.calculateROIC(); }
     if (e.target.id === 'digital-employee-search') { Renderers.renderDigitalEmployees(e.target.value); }
@@ -3191,6 +3220,8 @@ async function bootstrap() {
         });
         // 带 #blog=<id> 打开本站时，直达对应文章的阅读器
         openBlogFromHash();
+        // 带 ?q=<关键词> 打开本站时（且未直达文章），唤起全站搜索并预填关键词
+        if (!getBlogIdFromHash()) openSearchFromQuery();
     } catch (e) {
         triggerErrorBoundary(e);
     }
