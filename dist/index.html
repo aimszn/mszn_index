@@ -8,6 +8,19 @@
 
     <meta name="description" content="麻升智能工作室：提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风）。">
     <link rel="canonical" href="https://msznsi.com/">
+    <link rel="alternate" type="text/plain" href="https://msznsi.com/llms.txt" title="llms.txt（智能体入口）">
+    <meta name="theme-color" content="#020617">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="麻升智能">
+    <link rel="alternate" type="application/rss+xml" title="麻升智能工作室博客 RSS" href="https://msznsi.com/feed.xml">
+    <link rel="alternate" type="text/plain" title="llms-full.txt（全文版智能体入口）" href="https://msznsi.com/llms-full.txt">
     <meta property="og:title" content="一人公司：麻升智能工作室 | 自动化与数字人文">
     <meta property="og:description" content="左脑构建自动化提效齿轮，右脑创作视听数字艺术。提供创始人级别的端到端交付。">
     <meta property="og:url" content="https://msznsi.com/">
@@ -17,16 +30,165 @@
     <meta name="twitter:description" content="左脑构建自动化提效齿轮，右脑创作视听数字艺术。提供创始人级别的端到端交付。">
     <meta name="twitter:image" content="https://msznsi.com/assets/images/aimszn_studio_logo.png">
 
-    <!-- SEO JSON-LD -->
+    <!-- SEO / 智能体结构化数据 JSON-LD：与 data/pricing.json、data/faqs.json、data/profile.json、data/config.json 保持一致 -->
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
       "@type": "ProfessionalService",
+      "@id": "https://msznsi.com/#studio",
       "name": "麻升智能工作室",
+      "alternateName": "AIMSZN Studio",
       "image": "https://msznsi.com/assets/images/aimszn_studio_logo.png",
       "description": "提供基于 OpenClaw 与 n8n 的企业级 AI 智能体工作流定制与数字人文资产创作",
-      "url": "https://msznsi.com"
+      "url": "https://msznsi.com/",
+      "email": "mszn@msznsi.com",
+      "founder": {
+        "@id": "https://msznsi.com/#founder"
+      },
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "sales",
+          "email": "sales@msznsi.com"
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "support@msznsi.com"
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "education",
+          "email": "course@msznsi.com"
+        }
+      ],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "服务与定价",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "name": "云端敏捷工作流",
+            "description": "Dify / n8n 云端轻量部署；锁定 3 个核心平台抓取；专属 Prompt 业务打磨；单节点自动化流闭环（/ 一次性交付）",
+            "price": "2999",
+            "priceCurrency": "CNY",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "云端敏捷工作流",
+              "provider": {
+                "@id": "https://msznsi.com/#studio"
+              }
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "OpenClaw 私有化",
+            "description": "服务器本地隔离部署；赋予宿主机文件/系统权限；企业级混合 RAG 知识库；多智能体 (Multi-Agent) 协同（+ ¥899/月 运维）",
+            "price": "8999",
+            "priceCurrency": "CNY",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "OpenClaw 私有化",
+              "provider": {
+                "@id": "https://msznsi.com/#studio"
+              }
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "单源视听概念",
+            "description": "1对1分镜共创支持；MJ/Runway 高清源文件；非商用授权限制（/ 首支定制）",
+            "price": "199",
+            "priceCurrency": "CNY",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "单源视听概念",
+              "provider": {
+                "@id": "https://msznsi.com/#studio"
+              }
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "历史 IP 全案复刻",
+            "description": "百万字古籍知识库精调；专属声纹情感克隆 (TTS)；多模态完整视听作品交付（/ 终身商用）",
+            "price": "1999",
+            "priceCurrency": "CNY",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "历史 IP 全案复刻",
+              "provider": {
+                "@id": "https://msznsi.com/#studio"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://msznsi.com/#founder",
+      "name": "IronEngine",
+      "jobTitle": "全栈自动化架构师 / 独立主理人",
+      "description": "在这个算力不再稀缺的时代，真正稀缺的是将前沿技术转化为真实利润的『工程判断力』。我坚信小团队+极客工具将战胜臃肿的传统架构。",
+      "image": "https://msznsi.com/assets/images/aimszn_studio_logo.png",
+      "worksFor": {
+        "@id": "https://msznsi.com/#studio"
+      },
+      "knowsAbout": [
+        "OpenClaw",
+        "n8n Workflow",
+        "Dify LLMOps",
+        "Python",
+        "LangChain",
+        "Feishu API",
+        "Midjourney V6"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://msznsi.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "采用 OpenClaw 私有化部署和普通的 Dify 机器人有什么区别？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "普通大模型被困在聊天框中，只能输出建议；而基于 OpenClaw 部署的「数字员工」拥有系统的执行权限。它可以真正帮您自动操作本地文件、读写企业内部数据库、运行脚本，是真正能干活的自动化引擎。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "一人公司交付周期大概是多久？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "这取决于业务复杂度。通常轻量级的敏捷自动化工作流 (n8n+Dify) MVP 交付仅需 3-5 个工作日；而涉及本地部署及多 Agent 协同的架构需要 2-3 周。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "我完全不懂代码，能接手这些系统吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "完全可以！我们的设计模式遵循“人类在环 (Human-in-the-Loop)”。交付给您的是已经配置好的飞书表格面板或微信机器人，您只需要在审批环节点击“同意”，底层所有复杂的运行都会自动完成。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://msznsi.com/#website",
+      "name": "麻升智能工作室",
+      "url": "https://msznsi.com/",
+      "inLanguage": "zh-CN",
+      "publisher": {
+        "@id": "https://msznsi.com/#studio"
+      }
     }
+  ]
+}
     </script>
 
     <!-- 高级字体系统注入 -->
@@ -1252,7 +1414,7 @@ details > summary::-webkit-details-marker {
                 data-action="switch-view" data-view-target="home" aria-label="返回首页">
                 <img src=""
                     class="global-logo-img w-9 h-9 sm:w-11 sm:h-11 rounded-xl object-cover shadow-[0_0_20px_rgba(6,182,212,0.3)] border border-slate-700/80 group-hover:scale-105 transition-transform duration-300"
-                    alt="Logo">
+                    alt="麻升智能工作室 Logo">
                 <div class="flex flex-col shrink-0 whitespace-nowrap">
                     <span
                         class="brand-name-zh text-base sm:text-lg font-black text-white leading-tight tracking-tight"></span>
@@ -2314,7 +2476,7 @@ details > summary::-webkit-details-marker {
                                 <span class="text-slate-300">1. 当前同类岗位员工数</span>
                                 <span class="text-cyan-400"><span id="val-emp">5</span> 人</span>
                             </div>
-                            <input type="range" id="roi-emp" min="1" max="50" value="5"
+                            <input type="range" id="roi-emp" aria-label="当前同类岗位员工数" min="1" max="50" value="5"
                                 class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500">
                         </div>
 
@@ -2323,7 +2485,7 @@ details > summary::-webkit-details-marker {
                                 <span class="text-slate-300">2. 该岗位员工平均月薪</span>
                                 <span class="text-cyan-400">¥ <span id="val-sal">8000</span></span>
                             </div>
-                            <input type="range" id="roi-sal" min="3000" max="30000" step="500" value="8000"
+                            <input type="range" id="roi-sal" aria-label="该岗位员工平均月薪（元）" min="3000" max="30000" step="500" value="8000"
                                 class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500">
                         </div>
 
@@ -2369,7 +2531,7 @@ details > summary::-webkit-details-marker {
                     <div class="mt-8 relative z-10">
                         <p class="text-xs text-slate-400 mb-3">将这套降本增效方案带回公司：</p>
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="email" placeholder="输入您的企业邮箱"
+                            <input type="email" aria-label="企业邮箱" placeholder="输入您的企业邮箱"
                                 class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-cyan-500 focus:outline-none placeholder-slate-600">
                             <button
                                 class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-3 rounded-xl transition-colors shadow-lg whitespace-nowrap">免费获取诊断报告</button>
@@ -2551,7 +2713,7 @@ details > summary::-webkit-details-marker {
                             <div
                                 class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent z-10 opacity-80">
                             </div>
-                            <img id="sandbox-img" src="" class="w-full h-full object-cover">
+                            <img id="sandbox-img" src="" alt="墨影聆风 AI 视觉沙盒生成结果图" class="w-full h-full object-cover">
                             <div class="absolute bottom-6 left-6 right-6 z-20">
                                 <div
                                     class="bg-slate-900/80 backdrop-blur-md p-4 rounded-xl border border-slate-700/50 shadow-xl">
@@ -2825,14 +2987,14 @@ details > summary::-webkit-details-marker {
                                     class="text-slate-300">每日计划矩阵产出</span><span
                                     class="text-pink-400 font-bold bg-pink-900/30 px-3 py-0.5 rounded-full border border-pink-500/30"><span
                                         id="val-c-count">5</span> 篇/条</span></div>
-                            <input type="range" id="roi-c-count" min="1" max="50" value="5" class="w-full">
+                            <input type="range" id="roi-c-count" aria-label="每日计划矩阵产出（篇/条）" min="1" max="50" value="5" class="w-full">
                         </div>
                         <div>
                             <div class="flex justify-between mb-4 text-sm"><span
                                     class="text-slate-300">传统单条外包/人工制作成本</span><span
                                     class="text-pink-400 font-bold bg-pink-900/30 px-3 py-0.5 rounded-full border border-pink-500/30">¥<span
                                         id="val-c-cost">200</span></span></div>
-                            <input type="range" id="roi-c-cost" min="50" max="1000" step="50" value="200"
+                            <input type="range" id="roi-c-cost" aria-label="传统单条外包或人工制作成本（元）" min="50" max="1000" step="50" value="200"
                                 class="w-full">
                         </div>
                     </div>
@@ -2942,7 +3104,7 @@ details > summary::-webkit-details-marker {
                     class="case-card group cursor-pointer relative bg-slate-800/40 border border-slate-700/50 rounded-[2rem] overflow-hidden hover:border-purple-500/50 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(168,85,247,0.15)]"
                     data-category="ecommerce">
                     <div class="h-48 relative overflow-hidden flex items-center justify-center bg-slate-900">
-                        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800" alt="Bot Chat Workflow"
+                        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800" alt="智能客服机器人对话工作流示意图"
                             class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
                         <div
                             class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-80">
@@ -2983,7 +3145,7 @@ details > summary::-webkit-details-marker {
                     class="case-card group cursor-pointer relative bg-slate-800/40 border border-slate-700/50 rounded-[2rem] overflow-hidden hover:border-purple-500/50 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(168,85,247,0.15)]"
                     data-category="ecommerce">
                     <div class="h-48 relative overflow-hidden flex items-center justify-center bg-slate-900">
-                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800" alt="Workflow Setup"
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800" alt="自动化工作流搭建与数据看板示意图"
                             class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
                         <div
                             class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-80">
@@ -4225,7 +4387,7 @@ details > summary::-webkit-details-marker {
                         <form id="case-lead-form" class="flex flex-col gap-3" onsubmit="submitCaseLead(event)">
                             <label class="text-[10px] text-slate-500 font-bold uppercase tracking-widest pl-2">接收邮箱
                                 (Work Email)</label>
-                            <input type="email" id="case-lead-email" required placeholder="请输入工作邮箱"
+                            <input type="email" id="case-lead-email" aria-label="工作邮箱（获取案例方案）" required placeholder="请输入工作邮箱"
                                 class="w-full bg-slate-950/80 border border-slate-700 p-4 rounded-xl text-white outline-none focus:border-purple-500 transition-colors text-sm font-mono shadow-inner">
                             <button type="submit" id="case-lead-btn"
                                 class="w-full mt-1 py-4 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 text-white font-black text-sm hover:scale-[1.02] transition-transform shadow-[0_10px_20px_rgba(168,85,247,0.3)] flex justify-center items-center">
@@ -4417,7 +4579,7 @@ details > summary::-webkit-details-marker {
                                         <span class="text-cyan-400 font-mono font-bold" id="sol-roi-emp-val">5
                                             人</span>
                                     </div>
-                                    <input type="range" id="sol-roi-emp" min="1" max="50" value="5"
+                                    <input type="range" id="sol-roi-emp" aria-label="目前投入该业务流程的人数" min="1" max="50" value="5"
                                         class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400 transition-all">
                                 </div>
                                 <div>
@@ -4426,7 +4588,7 @@ details > summary::-webkit-details-marker {
                                         <span class="text-cyan-400 font-mono font-bold"
                                             id="sol-roi-sal-val">8,000</span>
                                     </div>
-                                    <input type="range" id="sol-roi-sal" min="3000" max="30000" step="1000"
+                                    <input type="range" id="sol-roi-sal" aria-label="对应岗位平均月薪（元）" min="3000" max="30000" step="1000"
                                         value="8000"
                                         class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400 transition-all">
                                 </div>
@@ -4495,7 +4657,7 @@ details > summary::-webkit-details-marker {
             <div class="max-w-xl mx-auto mb-6 relative z-20">
                 <div class="relative">
                     <span class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none">🔍</span>
-                    <input id="arsenal-search" type="text" placeholder="搜索武器名称、功能或标签，如：文案、视频、数据…" autocomplete="off"
+                    <input id="arsenal-search" type="text" aria-label="搜索 AI 兵器谱工具" placeholder="搜索武器名称、功能或标签，如：文案、视频、数据…" autocomplete="off"
                         class="w-full bg-slate-900/60 border border-slate-700/80 rounded-full pl-12 pr-12 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pink-500/50 transition-colors shadow-inner" />
                     <button id="arsenal-search-clear" type="button" aria-label="清空搜索"
                         class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors hidden">✕</button>
@@ -4531,7 +4693,7 @@ details > summary::-webkit-details-marker {
                         Endpoint: <span id="sandbox-endpoint"
                             class="bg-slate-800 px-2 py-1 rounded text-pink-400 border border-slate-700"></span>
                     </div>
-                    <button onclick="closeSandbox()"
+                    <button onclick="closeSandbox()" aria-label="关闭智能体沙盒"
                         class="text-slate-500 hover:text-white bg-slate-800/50 hover:bg-slate-700 p-2 rounded-full transition-colors shrink-0">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -4572,10 +4734,10 @@ details > summary::-webkit-details-marker {
             <!-- Input Area -->
             <div class="p-4 sm:p-6 bg-slate-900/80 border-t border-slate-800 z-10 relative backdrop-blur-md">
                 <form id="sandbox-form" class="relative max-w-4xl mx-auto">
-                    <textarea id="sandbox-input" rows="2"
+                    <textarea id="sandbox-input" aria-label="向智能体发送的消息" rows="2"
                         class="w-full bg-slate-950/80 border border-slate-700/80 rounded-2xl px-6 py-4 text-sm text-white focus:outline-none focus:border-pink-500/50 resize-none transition-colors shadow-inner pr-16"
                         placeholder=""></textarea>
-                    <button type="submit"
+                    <button type="submit" aria-label="发送"
                         class="absolute bottom-4 right-4 bg-pink-600 hover:bg-pink-500 text-white p-3 rounded-xl transition-all shadow-[0_0_20px_rgba(236,72,153,0.4)] hover:shadow-[0_0_30px_rgba(236,72,153,0.6)] flex items-center justify-center group">
                         <svg class="w-5 h-5 transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -4601,6 +4763,15 @@ details > summary::-webkit-details-marker {
             <h1 class="text-5xl sm:text-6xl font-black mb-6 text-white tracking-tight relative z-10">AI 智能体前沿研究</h1>
             <p class="text-amber-100/60 text-lg relative z-10 font-light max-w-2xl mx-auto">深度解析 Multi-Agent 架构与 AGI
                 落地实践。海量真实商业案例，毫无保留的技术复盘。</p>
+            <div class="relative z-10 mt-6">
+                <a href="/feed.xml" rel="alternate" type="application/rss+xml" aria-label="订阅博客 RSS"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-amber-500/40 text-amber-300 text-sm font-bold hover:bg-amber-500/10 hover:border-amber-400/60 transition-all focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6.503 20.752c0 1.794-1.456 3.248-3.251 3.248-1.796 0-3.252-1.454-3.252-3.248 0-1.794 1.456-3.248 3.252-3.248 1.795.001 3.251 1.454 3.251 3.248zm-6.503-12.572v4.811c6.05.062 10.96 4.966 11.022 11.009h4.817c-.062-8.71-7.118-15.758-15.839-15.82zm0-3.368c10.58.046 19.152 8.594 19.183 19.188h4.817c-.03-13.231-10.755-23.954-24-24v4.812z"/>
+                    </svg>
+                    RSS 订阅博客
+                </a>
+            </div>
 
             <!-- 🌟 高转化交互：知识库 RAG 问答入口 -->
             <div class="max-w-3xl mx-auto mt-12 relative z-10 reveal-on-scroll">
@@ -4608,7 +4779,7 @@ details > summary::-webkit-details-marker {
                     class="bg-slate-900/80 border border-slate-700 p-2 rounded-2xl flex flex-col sm:flex-row items-center gap-2 shadow-2xl backdrop-blur-xl focus-within:border-amber-500/50 transition-colors">
                     <div class="flex items-center flex-1 w-full pl-4">
                         <span class="text-amber-500 text-xl animate-pulse">✨</span>
-                        <input type="text" placeholder="向专属知识库 Agent 提问，例如：企业如何低成本部署 Multi-Agent？"
+                        <input type="text" aria-label="向专属知识库 Agent 提问" placeholder="向专属知识库 Agent 提问，例如：企业如何低成本部署 Multi-Agent？"
                             class="flex-1 bg-transparent border-none text-white outline-none px-4 py-3 text-sm font-light w-full">
                     </div>
                     <button type="button" data-action="open-agent" data-title="博客专属 RAG 知识库问答"
@@ -4700,7 +4871,7 @@ details > summary::-webkit-details-marker {
                 <div class="max-w-xl mx-auto mb-6 relative">
                     <div class="relative">
                         <span class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none">🔍</span>
-                        <input id="resources-search" type="text" placeholder="搜索资源名称、类型或描述，如：工作流、Prompt、私域…" autocomplete="off"
+                        <input id="resources-search" type="text" aria-label="搜索资源" placeholder="搜索资源名称、类型或描述，如：工作流、Prompt、私域…" autocomplete="off"
                             class="w-full bg-slate-900/60 border border-slate-700/80 rounded-full pl-12 pr-12 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/50 transition-colors shadow-inner" />
                         <button id="resources-search-clear" type="button" aria-label="清空搜索"
                             class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors hidden">✕</button>
@@ -4754,7 +4925,7 @@ details > summary::-webkit-details-marker {
                     <form id="newsletter-form" class="flex flex-col gap-4">
                         <label class="text-xs text-slate-400 font-bold uppercase tracking-widest pl-1">工作邮箱 Work
                             Email</label>
-                        <input type="email" id="nl-email" required placeholder="请输入工作邮箱"
+                        <input type="email" id="nl-email" aria-label="工作邮箱（订阅资讯）" required placeholder="请输入工作邮箱"
                             class="w-full bg-slate-950/80 border border-slate-700 p-4 rounded-2xl text-white outline-none focus:border-cyan-500 transition-colors text-sm shadow-inner font-mono">
                         <button type="submit" id="nl-submit-btn"
                             class="w-full mt-2 py-4 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-black text-sm hover:scale-[1.02] transition-transform shadow-[0_10px_20px_rgba(6,182,212,0.3)] relative flex justify-center items-center border border-cyan-400/30">
@@ -5243,7 +5414,7 @@ details > summary::-webkit-details-marker {
                     class="absolute top-0 right-0 w-80 h-80 bg-cyan-500/10 blur-[100px] rounded-full pointer-events-none group-hover:bg-cyan-500/20 transition-colors duration-700">
                 </div>
                 <div class="flex items-center gap-8 mb-10 relative z-10">
-                    <img id="founder-avatar" src="" alt="Founder"
+                    <img id="founder-avatar" src="" alt="麻升智能工作室创始人头像"
                         class="w-32 h-32 rounded-3xl object-cover border-2 border-slate-700 shadow-[0_20px_40px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform duration-500"
                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=200&auto=format&fit=crop';">
                     <div>
@@ -5674,13 +5845,13 @@ details > summary::-webkit-details-marker {
                 <h3 class="text-3xl font-black text-white mb-8 tracking-tight">商务合作咨询</h3>
                 <form id="contact-form" class="space-y-6 relative z-10">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <input required type="text" id="contact-name" name="name" placeholder="您的称呼"
+                        <input required type="text" id="contact-name" aria-label="您的称呼" name="name" placeholder="您的称呼"
                             class="bg-slate-900/80 border border-slate-700 p-5 rounded-2xl text-white outline-none focus:border-cyan-500 transition-colors shadow-inner text-sm">
-                        <input required type="text" id="contact-contact" name="contact" placeholder="微信号/电话/邮箱"
+                        <input required type="text" id="contact-contact" aria-label="微信号、电话或邮箱" name="contact" placeholder="微信号/电话/邮箱"
                             class="bg-slate-900/80 border border-slate-700 p-5 rounded-2xl text-white outline-none focus:border-cyan-500 transition-colors shadow-inner text-sm">
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <select id="contact-budget" name="budget"
+                        <select id="contact-budget" aria-label="预算范围（可选）" name="budget"
                             class="w-full bg-slate-900/80 border border-slate-700 p-5 rounded-2xl text-slate-300 outline-none focus:border-cyan-500 transition-colors shadow-inner text-sm appearance-none">
                             <option value="">预算范围（可选）</option>
                             <option value="5千以内">5千以内</option>
@@ -5689,7 +5860,7 @@ details > summary::-webkit-details-marker {
                             <option value="5万以上">5万以上</option>
                             <option value="待沟通">待沟通</option>
                         </select>
-                        <select id="contact-timeline" name="timeline"
+                        <select id="contact-timeline" aria-label="期望交付时间（可选）" name="timeline"
                             class="w-full bg-slate-900/80 border border-slate-700 p-5 rounded-2xl text-slate-300 outline-none focus:border-cyan-500 transition-colors shadow-inner text-sm appearance-none">
                             <option value="">期望交付时间（可选）</option>
                             <option value="越快越好">越快越好</option>
@@ -5722,7 +5893,7 @@ details > summary::-webkit-details-marker {
                             </select>
                         </div>
                     </div>
-                    <textarea required id="contact-desc" name="desc" rows="5" placeholder="简述您的合作需求或业务场景痛点..."
+                    <textarea required id="contact-desc" aria-label="合作需求或业务场景痛点" name="desc" rows="5" placeholder="简述您的合作需求或业务场景痛点..."
                         class="w-full bg-slate-900/80 border border-slate-700 p-5 rounded-2xl text-white outline-none resize-none focus:border-cyan-500 transition-colors shadow-inner text-sm leading-relaxed"></textarea>
                     <button id="contact-submit-btn" type="submit"
                         class="w-full py-5 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-700 text-white font-black text-lg relative flex justify-center items-center hover:scale-[1.02] transition-transform shadow-[0_10px_30px_rgba(6,182,212,0.3)] border border-cyan-400/30 mt-4 disabled:opacity-50 disabled:hover:scale-100 focus:outline-none">
@@ -5986,7 +6157,7 @@ details > summary::-webkit-details-marker {
             <!-- 1. 品牌主张区 -->
             <div class="ms-footer-col ms-footer-c1">
                 <div class="flex items-center gap-3 mb-6">
-                    <img class="global-logo-img w-8 h-8 rounded-lg object-cover shadow-lg shadow-cyan-500/20 border border-slate-700/50" alt="Logo">
+                    <img class="global-logo-img w-8 h-8 rounded-lg object-cover shadow-lg shadow-cyan-500/20 border border-slate-700/50" alt="麻升智能工作室 Logo">
                     <span class="brand-name-zh text-lg font-bold text-white tracking-widest"></span>
                 </div>
                 <p class="text-slate-400 text-sm leading-relaxed mb-8 max-w-sm">
@@ -6095,7 +6266,7 @@ details > summary::-webkit-details-marker {
     class="fixed inset-0 z-[140] bg-slate-950/90 hidden items-center justify-center p-4 backdrop-blur-xl transition-opacity duration-300">
     <div
         class="glass-card w-full max-w-sm rounded-[40px] flex flex-col overflow-hidden relative border border-slate-700 shadow-[0_0_80px_rgba(0,0,0,0.6)] text-center p-10">
-        <button type="button" data-action="close-qrcode"
+        <button type="button" data-action="close-qrcode" aria-label="关闭二维码弹窗"
             class="absolute top-5 right-5 w-10 h-10 bg-slate-800/80 rounded-full text-slate-400 hover:text-white flex items-center justify-center transition-colors border border-slate-700 focus:outline-none">✕</button>
         <div id="qr-modal-icon"
             class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-inner">📱
@@ -6104,7 +6275,7 @@ details > summary::-webkit-details-marker {
         <p id="qr-modal-desc" class="text-slate-400 text-sm mb-10 font-light">打开 App 扫一扫，获取最新动态</p>
         <div
             class="bg-white p-3 rounded-3xl mx-auto w-56 h-56 shadow-[0_20px_50px_rgba(0,0,0,0.5)] border-4 border-slate-800/50">
-            <img id="qr-modal-img" src="" class="w-full h-full object-cover rounded-xl" alt="QR Code" loading="lazy"
+            <img id="qr-modal-img" src="" class="w-full h-full object-cover rounded-xl" alt="扫码关注二维码" loading="lazy"
                 decoding="async">
         </div>
     </div>
@@ -6135,11 +6306,11 @@ details > summary::-webkit-details-marker {
                 <input type="text" id="diag-website" name="company_website" style="display:none;" tabindex="-1"
                     autocomplete="off">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                    <input required type="text" id="diag-name" placeholder="您的称呼"
+                    <input required type="text" id="diag-name" aria-label="您的称呼" placeholder="您的称呼"
                         class="bg-slate-950/80 border border-slate-700 p-5 rounded-2xl text-white outline-none focus:border-cyan-500 transition-colors shadow-inner text-sm">
-                    <input required type="text" id="diag-contact" placeholder="微信号/电话/邮箱"
+                    <input required type="text" id="diag-contact" aria-label="微信号、电话或邮箱" placeholder="微信号/电话/邮箱"
                         class="bg-slate-950/80 border border-slate-700 p-5 rounded-2xl text-white outline-none focus:border-cyan-500 transition-colors shadow-inner text-sm">
-                    <select id="diag-industry" style="color-scheme: dark;"
+                    <select id="diag-industry" aria-label="选择您的行业大类" style="color-scheme: dark;"
                         class="bg-slate-950/80 border border-slate-700 p-5 rounded-2xl text-slate-300 outline-none focus:border-cyan-500 transition-colors shadow-inner text-sm">
                         <option value="" disabled selected>选择您的行业大类</option>
                         <option value="电商/零售">电商/零售</option>
@@ -6157,14 +6328,14 @@ details > summary::-webkit-details-marker {
 
                 <div id="diag-extra-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-5 hidden">
                     <div class="sm:col-span-1">
-                        <input type="text" id="diag-time" placeholder="预约时间 (点击选择日期和时间)"
+                        <input type="text" id="diag-time" aria-label="预约时间" placeholder="预约时间 (点击选择日期和时间)"
                             class="w-full bg-slate-950/80 border border-slate-700 p-5 rounded-2xl text-slate-300 outline-none focus:border-cyan-500 transition-colors shadow-inner text-sm cursor-pointer">
                     </div>
-                    <input type="text" id="diag-budget" placeholder="预算 (如: 500元)"
+                    <input type="text" id="diag-budget" aria-label="预算" placeholder="预算 (如: 500元)"
                         class="bg-slate-950/80 border border-slate-700 p-5 rounded-2xl text-white outline-none focus:border-cyan-500 transition-colors shadow-inner text-sm">
                 </div>
 
-                <textarea required id="diag-req" rows="4" placeholder="详细描述目前最耗费团队人力的业务流或痛点..." maxlength="500"
+                <textarea required id="diag-req" aria-label="详细描述业务流或痛点" rows="4" placeholder="详细描述目前最耗费团队人力的业务流或痛点..." maxlength="500"
                     class="w-full bg-slate-950/80 border border-slate-700 p-5 rounded-2xl text-white outline-none resize-none focus:border-cyan-500 transition-colors shadow-inner text-sm leading-relaxed"></textarea>
 
                 <button id="diag-submit-btn" type="submit"
@@ -6359,7 +6530,7 @@ details > summary::-webkit-details-marker {
                 <!-- 分割线与作者信息 -->
                 <div class="flex items-center gap-4 py-4 border-y border-slate-800 mb-8">
                     <img id="blog-modal-avatar" src=""
-                        class="w-10 h-10 rounded-full object-cover border border-slate-700" alt="Author"
+                        class="w-10 h-10 rounded-full object-cover border border-slate-700" alt="文章作者头像"
                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=100&auto=format&fit=crop';">
                     <div>
                         <div id="blog-modal-author" class="text-sm font-bold text-white"></div>
@@ -6423,7 +6594,7 @@ details > summary::-webkit-details-marker {
             <div class="absolute inset-0 opacity-20 pointer-events-none noise-overlay">
             </div>
             <img id="gallery-modal-img" src="" class="max-w-full max-h-full object-contain relative z-10"
-                alt="Artwork" loading="lazy" decoding="async">
+                alt="数字画廊作品大图" loading="lazy" decoding="async">
             <div class="absolute bottom-4 left-4 right-4 z-20 flex items-center justify-between gap-3">
                 <span id="gallery-modal-counter"
                     class="text-[11px] text-white/80 font-mono bg-black/50 px-3 py-1.5 rounded-full backdrop-blur-md"></span>
@@ -6641,7 +6812,7 @@ details > summary::-webkit-details-marker {
                     <button id="cm-bookmark-btn" onclick="toggleCurrentCaseBookmark()" aria-pressed="false"
                         class="px-3 py-2 rounded-full text-sm font-bold border border-slate-700 bg-slate-800/50 text-slate-400 hover:text-white hover:border-amber-400/50 transition-colors">☆
                         收藏</button>
-                    <button onclick="closeCaseModal()"
+                    <button onclick="closeCaseModal()" aria-label="关闭案例详情"
                         class="text-slate-500 hover:text-white bg-slate-800/50 hover:bg-slate-700 p-2 rounded-full transition-colors shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
@@ -7336,6 +7507,7 @@ const Renderers = {
         const avatarEl = document.getElementById('founder-avatar');
         if (avatarEl && f.avatar) {
             avatarEl.src = f.avatar;
+            avatarEl.alt = f.name + '，麻升智能工作室创始人头像';
             avatarEl.onerror = function () {
                 avatarEl.onerror = null;
                 avatarEl.src = 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=200&auto=format&fit=crop';
@@ -7663,7 +7835,7 @@ const Renderers = {
                         <h5 class="${titleClass} font-black text-white group-hover:text-cyan-400 transition-colors tracking-tight">${b.title}</h5>
                         <p class="text-slate-400 ${summaryClass} leading-relaxed font-light">${b.summary}</p>
                         <div class="mt-auto flex items-center gap-3 sm:gap-4 pt-5 sm:pt-6 border-t border-slate-800/80 w-full shrink-0">
-                            <img src="${SITE_CONFIG_DATA.founder ? SITE_CONFIG_DATA.founder.avatar : ''}" class="w-8 h-8 rounded-xl object-cover border border-slate-700 shadow-inner shrink-0" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=100&auto=format&fit=crop';">
+                            <img src="${SITE_CONFIG_DATA.founder ? SITE_CONFIG_DATA.founder.avatar : ''}" alt="${SITE_CONFIG_DATA.founder ? SITE_CONFIG_DATA.founder.name + ' 头像' : '作者头像'}" class="w-8 h-8 rounded-xl object-cover border border-slate-700 shadow-inner shrink-0" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=100&auto=format&fit=crop';">
                             <div class="min-w-0 flex-1">
                                 <span class="block text-[11px] sm:text-xs font-bold text-slate-200 mb-0.5 truncate">${SITE_CONFIG_DATA.founder ? SITE_CONFIG_DATA.founder.name : 'Author'}</span>
                                 <span class="block text-[8px] sm:text-[9px] text-slate-500 font-mono uppercase tracking-widest truncate">Architect</span>
@@ -7859,6 +8031,49 @@ const Renderers = {
     }
 };
 
+// ---- 板块深链接：地址栏 #view=<板块 id> ----
+// 切换板块时同步 hash 与标题，真人可复制链接直达某板块，智能体可引用具体板块；
+// 带 #view= 打开本站会直接定位到对应板块。首页对应根路径（不写 hash），
+// 但 #view=home 同样可识别。#blog=/#case=/#radar=/#roi= 等专属深链接
+// 在 switchView 之后写入，最终以专属 hash 为准，互不覆盖。
+const VIEW_TITLES = {
+    home: '首页',
+    masheng: '麻升智能 (To B)',
+    moying: '墨影聆风 (To C)',
+    cases: '交付案例',
+    solutions: '行业方案',
+    arsenal: 'AI 兵器谱',
+    blog: 'AI 洞察',
+    dashboard: '监控大盘'
+};
+const DEFAULT_DOCUMENT_TITLE = document.title;
+
+function isValidView(id) {
+    return Object.prototype.hasOwnProperty.call(VIEW_TITLES, id);
+}
+
+function syncViewHashAndTitle(id) {
+    if (!isValidView(id)) return;
+    try {
+        history.replaceState(null, '', id === 'home' ? location.pathname + location.search : '#view=' + id);
+    } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+    document.title = id === 'home' ? DEFAULT_DOCUMENT_TITLE : VIEW_TITLES[id] + ' | 麻升智能工作室';
+}
+
+function getViewFromHash() {
+    if (location.hash.indexOf('#view=') !== 0) return '';
+    const id = location.hash.slice(6);
+    return isValidView(id) ? id : '';
+}
+
+function applyViewFromHash() {
+    const id = getViewFromHash();
+    if (!id) return; // 无效链接：静默放弃，不报错
+    const active = document.querySelector('.view-section.active');
+    if (active && active.id === 'view-' + id) return;
+    Handlers.switchView(id);
+}
+
 const Handlers = {
     copyContact: function (btn) {
         const targetId = btn.getAttribute('data-copy-target');
@@ -7911,7 +8126,10 @@ const Handlers = {
         document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
         document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
         const targetView = document.getElementById('view-' + id);
-        if (targetView) targetView.classList.add('active');
+        if (targetView) {
+            targetView.classList.add('active');
+            syncViewHashAndTitle(id);
+        }
         const link = document.querySelector(`.nav-link[data-view="${id}"]`);
         if (link) link.classList.add('active');
         document.body.style.backgroundColor = (id === 'moying') ? '#0f0514' : (id === 'masheng' ? '#020617' : 'var(--bg-dark)');
@@ -8244,12 +8462,12 @@ const Handlers = {
         setBlogHash(id);
         BlogReadStore.mark(id);
         Renderers.renderBlogPosts(currentBlogCat);
-        const img = document.getElementById('blog-modal-img'); if (img) img.src = b.image;
+        const img = document.getElementById('blog-modal-img'); if (img) { img.src = b.image; img.alt = b.title + '（文章头图）'; }
         const cat = document.getElementById('blog-modal-category'); if (cat) cat.innerText = b.category;
         const dt = document.getElementById('blog-modal-date'); if (dt) dt.innerText = b.date;
         const title = document.getElementById('blog-modal-title'); if (title) title.innerText = b.title;
         const author = document.getElementById('blog-modal-author'); if (author && SITE_CONFIG_DATA.founder) author.innerText = SITE_CONFIG_DATA.founder.name;
-        const avatar = document.getElementById('blog-modal-avatar'); if (avatar && SITE_CONFIG_DATA.founder) avatar.src = SITE_CONFIG_DATA.founder.avatar;
+        const avatar = document.getElementById('blog-modal-avatar'); if (avatar && SITE_CONFIG_DATA.founder) { avatar.src = SITE_CONFIG_DATA.founder.avatar; avatar.alt = SITE_CONFIG_DATA.founder.name + ' 头像'; }
         const content = document.getElementById('blog-modal-content'); if (content) content.innerHTML = b.content;
         const scroll = document.getElementById('blog-modal-scroll'); if (scroll) scroll.scrollTop = 0;
         Handlers.updateBlogNav();
@@ -8420,7 +8638,7 @@ const Handlers = {
         currentGalleryId = id;
         const copyBtn = document.querySelector('[data-action="copy-gallery-prompt"]'); if (copyBtn) copyBtn.innerText = '复制提示词';
         galleryCurrentId = id;
-        const imgEl = document.getElementById('gallery-modal-img'); if (imgEl) imgEl.src = item.image;
+        const imgEl = document.getElementById('gallery-modal-img'); if (imgEl) { imgEl.src = item.image; imgEl.alt = item.title + '（' + item.category + '）'; }
         const catEl = document.getElementById('gallery-modal-category'); if (catEl) catEl.innerText = item.category;
         const engEl = document.getElementById('gallery-modal-engine'); if (engEl) engEl.innerText = item.engine;
         const titleEl = document.getElementById('gallery-modal-title'); if (titleEl) titleEl.innerText = item.title;
@@ -8567,7 +8785,7 @@ const Handlers = {
         document.getElementById('qr-modal-title').innerText = data.title;
         document.getElementById('qr-modal-desc').innerText = data.desc;
         document.getElementById('qr-modal-icon').innerText = data.icon;
-        document.getElementById('qr-modal-img').src = data.qrUrl;
+        const qrImg = document.getElementById('qr-modal-img'); qrImg.src = data.qrUrl; qrImg.alt = data.title + '二维码，扫码关注';
         const iconContainer = document.getElementById('qr-modal-icon');
         iconContainer.className = `w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-inner border ${data.bgClass} ${data.colorClass} ${data.borderClass}`;
         const m = document.getElementById('qrcode-modal');
@@ -8675,7 +8893,7 @@ const Handlers = {
                 if (index === logs.length - 1) {
                     setTimeout(() => {
                         terminal.classList.add('hidden');
-                        document.getElementById('sandbox-img').src = mockData.resultImg;
+                        const sbImg = document.getElementById('sandbox-img'); sbImg.src = mockData.resultImg; sbImg.alt = 'AI 生成图：' + subj + '，' + light;
                         document.getElementById('sandbox-final-prompt').innerText = mockData.prompt;
                         resultContainer.classList.remove('hidden');
                         setTimeout(() => { resultContainer.classList.add('opacity-100'); }, 50);
@@ -8776,7 +8994,7 @@ const Handlers = {
         if (idle) idle.classList.add('hidden');
         if (terminal) terminal.classList.add('hidden');
         const img = document.getElementById('sandbox-img');
-        if (img) img.src = h.img;
+        if (img) { img.src = h.img; img.alt = 'AI 生成图：' + h.subj + '，' + h.light; }
         const promptEl = document.getElementById('sandbox-final-prompt');
         if (promptEl) promptEl.innerText = h.prompt;
         if (resultContainer) {
@@ -9377,7 +9595,7 @@ const Handlers = {
                 clearInterval(window.diagProgressInterval);
             }
             if (msgBox) {
-                msgBox.innerHTML = `⚠️ <b>网络超时或接口异常：</b><br>无法连接至自动化网关，请检查 n8n 工作流是否已启动或跨域配置是否正确。<br><img src="${SITE_CONFIG_DATA.media.wechatQrCode}" class="w-24 h-24 mx-auto mt-4 rounded-xl shadow-lg border border-slate-700">`;
+                msgBox.innerHTML = `⚠️ <b>网络超时或接口异常：</b><br>无法连接至自动化网关，请检查 n8n 工作流是否已启动或跨域配置是否正确。<br><img src="${SITE_CONFIG_DATA.media.wechatQrCode}" alt="麻升智能工作室微信二维码，扫码添加客服" class="w-24 h-24 mx-auto mt-4 rounded-xl shadow-lg border border-slate-700">`;
                 msgBox.className = "text-sm text-center mt-6 font-bold p-5 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/30 block";
                 msgBox.classList.remove('hidden');
                 if (progressContainer) progressContainer.classList.add('hidden');
@@ -9498,7 +9716,8 @@ function setBlogHash(id) {
 function clearBlogHash() {
     try {
         if (location.hash.indexOf('#blog=') === 0) {
-            history.replaceState(null, '', location.pathname + location.search);
+            // 关闭阅读器后回到博客板块深链接，而非根路径（当前仍停留在博客板块）
+            history.replaceState(null, '', '#view=blog');
         }
     } catch (e) { /* ignore */ }
 }
@@ -10098,6 +10317,9 @@ async function bootstrap() {
                 Handlers.closeTopmostOverlay();
             }
         });
+        // 带 #view=<板块> 打开本站时，直达对应板块；之后手动改 hash 也能切换
+        applyViewFromHash();
+        window.addEventListener('hashchange', applyViewFromHash);
         // 带 #blog=<id> 打开本站时，直达对应文章的阅读器
         openBlogFromHash();
     } catch (e) {
@@ -12738,7 +12960,7 @@ Object.assign(window.WorkspaceUI, {
 
                                                 <!-- Post photo -->
                                                 <div class="w-48 rounded-lg overflow-hidden border border-slate-800 shadow-sm bg-[#121212]">
-                                                    <img id="moments-photo" class="w-full h-32 object-cover" src="" alt="Promo Photo">
+                                                    <img id="moments-photo" class="w-full h-32 object-cover" src="" alt="朋友圈推广配图">
                                                 </div>
 
                                                 <!-- Location & Time -->
@@ -16655,7 +16877,8 @@ function setCaseHash(title) {
 function clearCaseHash() {
     try {
         if (location.hash.indexOf('#case=') === 0) {
-            history.replaceState(null, '', location.pathname + location.search);
+            // 关闭案例抽屉后回到案例板块深链接，而非根路径（当前仍停留在案例板块）
+            history.replaceState(null, '', '#view=cases');
         }
     } catch (e) { /* ignore */ }
 }
