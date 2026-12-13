@@ -94,6 +94,7 @@ def build_site_json():
             'robotsTxt': 'https://msznsi.com/robots.txt',
             'sitemapXml': 'https://msznsi.com/sitemap.xml',
             'siteJson': 'https://msznsi.com/site.json',
+            'arsenalJson': 'https://msznsi.com/arsenal.json',
         },
     }
 
@@ -151,6 +152,98 @@ def build_feed_xml():
         with open(out, 'w', encoding='utf-8') as f:
             f.write(feed)
     print(f'  [OK] data/blogs.json -> feed.xml + dist/feed.xml ({len(items)} 篇)')
+
+def build_arsenal_json():
+    """由页面同源 js/cases.js 的 arsenalData 生成 arsenal.json。
+
+    AI 兵器谱卡片由该对象渲染，智能体此前只能解析 JS 才能拿到 45 件
+    工具的名称/分类/说明；本文件给稳定的机器可读索引。只输出卡片与
+    沙盒弹窗中真人可见的字段（分类/标签/标题/说明/示例输入），不输出
+    内部 endpoint 配置键名与 mockResult 演示结果，避免演示数据被当作
+    真实能力或承诺引用。解析条数与对象条目数不一致时构建直接失败，
+    防止数据源格式变化后静默产出残缺索引。根目录与 dist/ 各写一份：
+    前者供本地开发服务直接访问，后者供 Cloudflare Pages 部署。
+    """
+    src = read_file(os.path.join(ROOT, 'js/cases.js'))
+    start = src.index('const arsenalData = {')
+    end = src.index('\n    };', start)
+    block = src[start:end]
+
+    entry_starts = re.findall(r"^'[^']+': \{ category:", block, re.M)
+    pattern = re.compile(
+        r"^'([^']+)': \{ category: '([^']*)', tag: '([^']*)', "
+        r"title: '([^']*)', icon: '([^']*)', endpoint: '[^']*', "
+        r"desc: '([^']*)', placeholder: '([^']*)',", re.M)
+    rows = pattern.findall(block)
+    if len(rows) != len(entry_starts) or not rows:
+        raise ValueError(
+            f'arsenalData 解析条数 {len(rows)} 与条目数 '
+            f'{len(entry_starts)} 不一致，请检查 js/cases.js 格式')
+
+    # 分类标签与 partials/arsenal.txt 的筛选按钮文案保持一致
+    category_labels = {
+        'marketing': '流量与营销',
+        'data': '数据与分析',
+        'efficiency': '效率与服务',
+        'hr': '组织与协同',
+        'industry': '垂直行业专供',
+    }
+    tools = []
+    for tool_id, category, tag, title, icon, desc, placeholder in rows:
+        if category not in category_labels:
+            raise ValueError(f'arsenalData 出现未知分类: {category}')
+        tools.append({
+            'id': tool_id,
+            'category': category,
+            'categoryLabel': category_labels[category],
+            'tag': tag,
+            'title': title,
+            'icon': icon,
+            'description': desc,
+            'exampleInput': placeholder,
+            'location': f'{SITE_URL}/#view=arsenal',
+        })
+
+    arsenal = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室 AI 兵器谱',
+        'url': f'{SITE_URL}/#view=arsenal',
+        'language': 'zh-CN',
+        'description': 'AI 兵器谱实机沙盒：可直接上手体验的专属智能体应用，'
+                       '按流量与营销、数据与分析、效率与服务、组织与协同、'
+                       '垂直行业专供分类。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#view=arsenal',
+        'generatedFrom': ['js/cases.js (arsenalData)'],
+        'note': '本文件由构建脚本从官网兵器谱卡片同源数据生成，内容与官网'
+                '页面一致；exampleInput 为页面上的示例输入，沙盒演示结果'
+                '不构成真实能力或效果承诺，正式合作请通过官网联系方式确认。'
+                '官网为单页站点，单件工具无独立 URL，请在兵器谱板块按'
+                '标题检索并打开沙盒体验。',
+        'count': len(tools),
+        'categories': [{
+            'id': cat_id,
+            'label': label,
+            'count': sum(1 for t in tools if t['category'] == cat_id),
+        } for cat_id, label in category_labels.items()],
+        'tools': tools,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'arsenal': f'{SITE_URL}/#view=arsenal',
+            'arsenalJson': f'{SITE_URL}/arsenal.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+
+    for out in (os.path.join(ROOT, 'arsenal.json'),
+                os.path.join(DIST, 'arsenal.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            json.dump(arsenal, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+    print(f'  [OK] js/cases.js arsenalData -> arsenal.json + '
+          f'dist/arsenal.json ({len(tools)} 件工具)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -345,6 +438,7 @@ def generate_llms_full():
     out.append('- 全文入口（本文件）：https://msznsi.com/llms-full.txt')
     out.append('- 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）')
     out.append('- 站点地图：https://msznsi.com/sitemap.xml')
+    out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -535,6 +629,8 @@ def build():
     build_site_json()
     # 生成博客 RSS 订阅源（真人订阅 + 智能体标准格式获取文章讯息）
     build_feed_xml()
+    # 生成 AI 兵器谱机器可读索引（智能体免解析 JS 获取全部工具）
+    build_arsenal_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
 

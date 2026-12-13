@@ -566,5 +566,6 @@
 - 全文入口（本文件）：https://msznsi.com/llms-full.txt
 - 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）
 - 站点地图：https://msznsi.com/sitemap.xml
+- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）
 - 结构化数据：官网首页内嵌 JSON-LD
 - 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。
