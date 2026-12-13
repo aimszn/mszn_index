@@ -526,6 +526,7 @@ def build():
     for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', 'manifest.webmanifest', 'favicon.ico', '404.html'):
     for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', '_headers'):
     for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', 'contact.vcf'):
+    for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', 'opensearch.xml'):
         seo_src = os.path.join(ROOT, seo_file)
         if os.path.exists(seo_src):
             shutil.copy2(seo_src, os.path.join(DIST, seo_file))
