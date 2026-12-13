@@ -45,6 +45,7 @@
 ## 智能体获取讯息说明
 
 - 本文件：https://msznsi.com/llms.txt
+- 发现方式：官网首页 <head> 内含 rel="alternate" type="text/plain" 指向本文件、rel="sitemap" 指向站点地图，智能体可从首页自动发现机器可读入口
 - 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）
 - 站点地图：https://msznsi.com/sitemap.xml
 - 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService）
