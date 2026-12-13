@@ -57,6 +57,7 @@
 - 机器可读站点讯息：https://msznsi.com/site.json（服务与定价、FAQ、联系方式、博客索引，构建时从页面同源数据生成，与页面一致）
 - 本文件（简版）：https://msznsi.com/llms.txt
 - 全文版：https://msznsi.com/llms-full.txt（服务定价、方案蓝图、FAQ、博客全文、服务条款与隐私政策，由构建时从与页面相同的数据源自动生成）
+- 发现方式：官网首页 <head> 内含 rel="alternate" type="text/plain" 指向本文件、rel="sitemap" 指向站点地图，智能体可从首页自动发现机器可读入口
 - 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）
 - 站点地图：https://msznsi.com/sitemap.xml
 - 结构化数据：官网首页内嵌 JSON-LD（ProfessionalService / Person / Offer 服务定价 / FAQPage，与页面数据一致）
