@@ -525,6 +525,7 @@ def build():
     # 404.html 位于 dist 根目录时，Cloudflare Pages 对未匹配路径以 404 状态返回该页
     for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', 'manifest.webmanifest', 'favicon.ico', '404.html'):
     for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', '_headers'):
+    for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', 'contact.vcf'):
         seo_src = os.path.join(ROOT, seo_file)
         if os.path.exists(seo_src):
             shutil.copy2(seo_src, os.path.join(DIST, seo_file))
