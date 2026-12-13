@@ -2061,7 +2061,8 @@ function setCaseHash(title) {
 function clearCaseHash() {
     try {
         if (location.hash.indexOf('#case=') === 0) {
-            history.replaceState(null, '', location.pathname + location.search);
+            // 关闭案例抽屉后回到案例板块深链接，而非根路径（当前仍停留在案例板块）
+            history.replaceState(null, '', '#view=cases');
         }
     } catch (e) { /* ignore */ }
 }

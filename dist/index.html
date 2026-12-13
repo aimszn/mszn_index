@@ -8010,6 +8010,49 @@ const Renderers = {
     }
 };
 
+// ---- 板块深链接：地址栏 #view=<板块 id> ----
+// 切换板块时同步 hash 与标题，真人可复制链接直达某板块，智能体可引用具体板块；
+// 带 #view= 打开本站会直接定位到对应板块。首页对应根路径（不写 hash），
+// 但 #view=home 同样可识别。#blog=/#case=/#radar=/#roi= 等专属深链接
+// 在 switchView 之后写入，最终以专属 hash 为准，互不覆盖。
+const VIEW_TITLES = {
+    home: '首页',
+    masheng: '麻升智能 (To B)',
+    moying: '墨影聆风 (To C)',
+    cases: '交付案例',
+    solutions: '行业方案',
+    arsenal: 'AI 兵器谱',
+    blog: 'AI 洞察',
+    dashboard: '监控大盘'
+};
+const DEFAULT_DOCUMENT_TITLE = document.title;
+
+function isValidView(id) {
+    return Object.prototype.hasOwnProperty.call(VIEW_TITLES, id);
+}
+
+function syncViewHashAndTitle(id) {
+    if (!isValidView(id)) return;
+    try {
+        history.replaceState(null, '', id === 'home' ? location.pathname + location.search : '#view=' + id);
+    } catch (e) { /* 个别环境不支持 replaceState 时静默跳过 */ }
+    document.title = id === 'home' ? DEFAULT_DOCUMENT_TITLE : VIEW_TITLES[id] + ' | 麻升智能工作室';
+}
+
+function getViewFromHash() {
+    if (location.hash.indexOf('#view=') !== 0) return '';
+    const id = location.hash.slice(6);
+    return isValidView(id) ? id : '';
+}
+
+function applyViewFromHash() {
+    const id = getViewFromHash();
+    if (!id) return; // 无效链接：静默放弃，不报错
+    const active = document.querySelector('.view-section.active');
+    if (active && active.id === 'view-' + id) return;
+    Handlers.switchView(id);
+}
+
 const Handlers = {
     copyContact: function (btn) {
         const targetId = btn.getAttribute('data-copy-target');
@@ -8062,7 +8105,10 @@ const Handlers = {
         document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
         document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
         const targetView = document.getElementById('view-' + id);
-        if (targetView) targetView.classList.add('active');
+        if (targetView) {
+            targetView.classList.add('active');
+            syncViewHashAndTitle(id);
+        }
         const link = document.querySelector(`.nav-link[data-view="${id}"]`);
         if (link) link.classList.add('active');
         document.body.style.backgroundColor = (id === 'moying') ? '#0f0514' : (id === 'masheng' ? '#020617' : 'var(--bg-dark)');
@@ -9649,7 +9695,8 @@ function setBlogHash(id) {
 function clearBlogHash() {
     try {
         if (location.hash.indexOf('#blog=') === 0) {
-            history.replaceState(null, '', location.pathname + location.search);
+            // 关闭阅读器后回到博客板块深链接，而非根路径（当前仍停留在博客板块）
+            history.replaceState(null, '', '#view=blog');
         }
     } catch (e) { /* ignore */ }
 }
@@ -10249,6 +10296,9 @@ async function bootstrap() {
                 Handlers.closeTopmostOverlay();
             }
         });
+        // 带 #view=<板块> 打开本站时，直达对应板块；之后手动改 hash 也能切换
+        applyViewFromHash();
+        window.addEventListener('hashchange', applyViewFromHash);
         // 带 #blog=<id> 打开本站时，直达对应文章的阅读器
         openBlogFromHash();
     } catch (e) {
@@ -16806,7 +16856,8 @@ function setCaseHash(title) {
 function clearCaseHash() {
     try {
         if (location.hash.indexOf('#case=') === 0) {
-            history.replaceState(null, '', location.pathname + location.search);
+            // 关闭案例抽屉后回到案例板块深链接，而非根路径（当前仍停留在案例板块）
+            history.replaceState(null, '', '#view=cases');
         }
     } catch (e) { /* ignore */ }
 }
