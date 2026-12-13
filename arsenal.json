@@ -1,0 +1,548 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室 AI 兵器谱",
+  "url": "https://msznsi.com/#view=arsenal",
+  "language": "zh-CN",
+  "description": "AI 兵器谱实机沙盒：可直接上手体验的专属智能体应用，按流量与营销、数据与分析、效率与服务、组织与协同、垂直行业专供分类。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "sourceOfTruth": "https://msznsi.com/#view=arsenal",
+  "generatedFrom": [
+    "js/cases.js (arsenalData)"
+  ],
+  "note": "本文件由构建脚本从官网兵器谱卡片同源数据生成，内容与官网页面一致；exampleInput 为页面上的示例输入，沙盒演示结果不构成真实能力或效果承诺，正式合作请通过官网联系方式确认。官网为单页站点，单件工具无独立 URL，请在兵器谱板块按标题检索并打开沙盒体验。",
+  "count": 45,
+  "categories": [
+    {
+      "id": "marketing",
+      "label": "流量与营销",
+      "count": 9
+    },
+    {
+      "id": "data",
+      "label": "数据与分析",
+      "count": 9
+    },
+    {
+      "id": "efficiency",
+      "label": "效率与服务",
+      "count": 9
+    },
+    {
+      "id": "hr",
+      "label": "组织与协同",
+      "count": 9
+    },
+    {
+      "id": "industry",
+      "label": "垂直行业专供",
+      "count": 9
+    }
+  ],
+  "tools": [
+    {
+      "id": "seo",
+      "category": "marketing",
+      "categoryLabel": "流量与营销",
+      "tag": "🔥 必玩爆款",
+      "title": "SEO 爆款文案生成器",
+      "icon": "📝",
+      "description": "输入您的产品关键词、目标人群或竞品链接，我将调用 Dify API 生成高质量软文。",
+      "exampleInput": "输入测试内容，例如：降噪耳机，目标受众大学生",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "media",
+      "category": "marketing",
+      "categoryLabel": "流量与营销",
+      "tag": "🔥 必玩爆款",
+      "title": "爆款短视频脚本生成",
+      "icon": "📱",
+      "description": "输入主题，自动获取全网爆款模型并生成符合黄金3秒规律的口播脚本。",
+      "exampleInput": "输入主题，例如：职场新人如何高效使用 AI 工具",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "moments",
+      "category": "marketing",
+      "categoryLabel": "流量与营销",
+      "tag": "⚡ 零代码",
+      "title": "销冠朋友圈文案",
+      "icon": "💬",
+      "description": "输入简单的产品卖点，我会自动模仿“销售销冠”的语气，生成抓眼球的朋友圈文案。",
+      "exampleInput": "输入卖点：新上的胶原蛋白面膜，补水好，买一送一",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "localstore",
+      "category": "marketing",
+      "categoryLabel": "流量与营销",
+      "tag": "🤖 智能客服",
+      "title": "街边小店获客雷达",
+      "icon": "🏪",
+      "description": "模拟收到一条美团/点评的三星中评，我将生成高情商回复并顺势将其引流至微信私域。",
+      "exampleInput": "模拟客户点评：味道还行，就是今天排队太久了。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "xiaohongshu",
+      "category": "marketing",
+      "categoryLabel": "流量与营销",
+      "tag": "📈 流量密码",
+      "title": "小红书高赞种草机",
+      "icon": "📕",
+      "description": "解析小红书最新流量算法，根据您的产品图片/卖点一键生成图文排版指导与文案。",
+      "exampleInput": "输入产品：无糖黑咖啡，减脂期喝。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "livestream",
+      "category": "marketing",
+      "categoryLabel": "流量与营销",
+      "tag": "🎙️ 自动控场",
+      "title": "直播间逼单话术引擎",
+      "icon": "🎤",
+      "description": "根据当前在线人数和商品剩余库存，实时动态生成主播逼单话术。",
+      "exampleInput": "输入当前状态：在线5000人，爆款库存仅剩200单。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "community",
+      "category": "marketing",
+      "categoryLabel": "流量与营销",
+      "tag": "👥 自动化",
+      "title": "私域社群自动促活助手",
+      "icon": "🎪",
+      "description": "每日定时抓取行业热点，自动润色后发送至企业微信核心客户群，带动群内讨论。",
+      "exampleInput": "触发机制：模拟每日早晨9点发送早报。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "edm",
+      "category": "marketing",
+      "categoryLabel": "流量与营销",
+      "tag": "📧 增长黑客",
+      "title": "邮件营销 AB 测试引擎",
+      "icon": "✉️",
+      "description": "针对出海客户，自动生成两个版本的不同风格的 EDM 邮件标题与正文进行 A/B Test。",
+      "exampleInput": "目标：向欧美客户推送 SaaS 黑五大促。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "wechat",
+      "category": "marketing",
+      "categoryLabel": "流量与营销",
+      "tag": "🕵️ 竞品监控",
+      "title": "公众号竞品追踪雷达",
+      "icon": "👀",
+      "description": "监控竞争对手公众号，只要对方发文，立刻用大模型总结核心策略并推送到您的微信。",
+      "exampleInput": "输入竞品公众号名称：某知名营销大号",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "data_insight",
+      "category": "data",
+      "categoryLabel": "数据与分析",
+      "tag": "🛠️ 高级工作流",
+      "title": "销售数据深度洞察",
+      "icon": "📊",
+      "description": "粘贴销售流水数据，触发 n8n 多个智能体进行交叉分析。",
+      "exampleInput": "分析一下上个月华东区客单价下降的原因。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "manufacturing",
+      "category": "data",
+      "categoryLabel": "数据与分析",
+      "tag": "⚠️ 视觉感知",
+      "title": "供应链异常预警",
+      "icon": "⚙️",
+      "description": "输入模拟的生产线传感器数据或库存余量，联动大模型判断是否存在产能风险。",
+      "exampleInput": "输入：A产线机器温度持续在85度以上超过3小时",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "refund",
+      "category": "data",
+      "categoryLabel": "数据与分析",
+      "tag": "💰 智能止损",
+      "title": "财务退款异常侦测",
+      "icon": "💸",
+      "description": "对接支付网关流水，利用 AI 判断是否存在恶意薅羊毛或异常大额退款。",
+      "exampleInput": "模拟流水：同一IP在凌晨2点发起了15笔仅退款请求。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "price_crawler",
+      "category": "data",
+      "categoryLabel": "数据与分析",
+      "tag": "🕷️ 数据挖掘",
+      "title": "竞品价格动态爬虫",
+      "icon": "🏷️",
+      "description": "监控全网电商平台，当指定竞品的 SKU 价格低于安全线时，自动输出价格战应对策略。",
+      "exampleInput": "目标竞品：X品牌护肤套装",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "funnel",
+      "category": "data",
+      "categoryLabel": "数据与分析",
+      "tag": "📉 漏斗分析",
+      "title": "用户留存漏斗诊断",
+      "icon": "🕳️",
+      "description": "输入简单的日活与留存率变化趋势，AI自动诊断流失节点并给出产研建议。",
+      "exampleInput": "数据：注册到首次登录转化率 80%，但次日留存骤降到 15%。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "roi",
+      "category": "data",
+      "categoryLabel": "数据与分析",
+      "tag": "🎯 精准投放",
+      "title": "投放 ROI 智能归因",
+      "icon": "📈",
+      "description": "混合头条、广点通、百度的数据报表，自动清洗并计算出最真实的各渠道投资回报率。",
+      "exampleInput": "输入三个渠道的模糊 ROI 报表数据。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "heatmap",
+      "category": "data",
+      "categoryLabel": "数据与分析",
+      "tag": "🗺️ 空间感知",
+      "title": "门店客流热力图解读",
+      "icon": "🚶",
+      "description": "上传实体门店的高空监控热力图，AI 视觉模型自动帮您分析动线并优化商品陈列。",
+      "exampleInput": "模拟上传：便利店监控热力图。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "report",
+      "category": "data",
+      "categoryLabel": "数据与分析",
+      "tag": "📄 文档提炼",
+      "title": "行业财报关键数据提取",
+      "icon": "📰",
+      "description": "上传数百页的 PDF 财报，立刻提取营收、净利、研发投入等核心指标并生成简报。",
+      "exampleInput": "目标：提取某大厂Q3财报核心数据。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "inventory",
+      "category": "data",
+      "categoryLabel": "数据与分析",
+      "tag": "📦 智能供应链",
+      "title": "跨平台智能调拨中枢",
+      "icon": "🔄",
+      "description": "统筹天猫、京东、拼多多多仓库存，通过销量预测大模型自动生成调拨指令单。",
+      "exampleInput": "输入各平台库存和近期日均销量。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "cs",
+      "category": "efficiency",
+      "categoryLabel": "效率与服务",
+      "tag": "⚡ 零代码",
+      "title": "高情商私域客服",
+      "icon": "🎧",
+      "description": "基于知识库，演示如何带有温度地安抚客户投诉。",
+      "exampleInput": "客户：你们这破物流怎么那么慢！",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "campus",
+      "category": "efficiency",
+      "categoryLabel": "效率与服务",
+      "tag": "🎓 RAG引擎",
+      "title": "学术论文提炼助手",
+      "icon": "🎓",
+      "description": "基于教育级 RAG 模型提取 PDF 核心观点并开启苏格拉底式追问。",
+      "exampleInput": "输入一段复杂的英文学术摘要",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "office",
+      "category": "efficiency",
+      "categoryLabel": "效率与服务",
+      "tag": "⚡ 零代码",
+      "title": "会议纪要与待办流转",
+      "icon": "💼",
+      "description": "粘贴杂乱会议录音，自动排版提炼并生成飞书/钉钉待办事项。",
+      "exampleInput": "粘贴会议记录：老王前端周三搞定，小李给客户报价...",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "legal",
+      "category": "efficiency",
+      "categoryLabel": "效率与服务",
+      "tag": "⚖️ 风险识别",
+      "title": "法务合同风险高亮器",
+      "icon": "📜",
+      "description": "上传商务合同文本，AI 自动扫描并高亮出对己方不利的违约条款、管辖权条款。",
+      "exampleInput": "上传合作协议草案...",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "translate",
+      "category": "efficiency",
+      "categoryLabel": "效率与服务",
+      "tag": "🌍 跨国协同",
+      "title": "跨语言实时同传会议",
+      "icon": "🗣️",
+      "description": "接入跨国会议音频流，实时进行双语互译并自动总结各方核心述求。",
+      "exampleInput": "模拟：输入一段带中东口音的英语会议片段。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "bidding",
+      "category": "efficiency",
+      "categoryLabel": "效率与服务",
+      "tag": "📑 文案组装",
+      "title": "招投标书一键生成与校验",
+      "icon": "📁",
+      "description": "读取甲方招标文件（废标条款），根据公司历史标书库自动组装并进行废标排雷。",
+      "exampleInput": "输入甲方资质要求：必须具备 ISO9001 认证且盖公章。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "compensation",
+      "category": "efficiency",
+      "categoryLabel": "效率与服务",
+      "tag": "💰 智能理赔",
+      "title": "差评自动定损与快速赔付",
+      "icon": "🤝",
+      "description": "识别电商平台的中差评，结合商品价值和客户等级，自动决定是否触发秒赔/补发流程。",
+      "exampleInput": "买家反馈：水果收到坏了两个，太坑了。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "sop",
+      "category": "efficiency",
+      "categoryLabel": "效率与服务",
+      "tag": "🗺️ 架构可视化",
+      "title": "业务 SOP 流程图渲染引擎",
+      "icon": "📊",
+      "description": "用大白话输入您的业务流程，AI 将自动将其转化为专业的 Mermaid 流程图代码。",
+      "exampleInput": "描述：客户扫码，没填表就提醒，填了就推给销售。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "email_sort",
+      "category": "efficiency",
+      "categoryLabel": "效率与服务",
+      "tag": "🗂️ 智能分类",
+      "title": "VIP 客户邮件智能分类",
+      "icon": "📨",
+      "description": "接管企业邮箱，通过语义分析将询盘、客诉、垃圾邮件精准分类并打标签。",
+      "exampleInput": "新邮件：Product is totally broken and my boss is furious!",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "mood",
+      "category": "hr",
+      "categoryLabel": "组织与协同",
+      "tag": "❤️ 情感关怀",
+      "title": "员工情绪与离职预警",
+      "icon": "🎭",
+      "description": "分析内部通讯工具中的工作强度、请假频率等非敏感脱敏数据，预测离职风险。",
+      "exampleInput": "某核心骨干最近一个月请了3次半天假，钉钉回复字数变少。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "okr",
+      "category": "hr",
+      "categoryLabel": "组织与协同",
+      "tag": "🎯 目标管理",
+      "title": "千人千面 OKR 拆解助手",
+      "icon": "🎯",
+      "description": "输入公司年度战略大目标，AI 自动向下拆解到各部门乃至个人的周级别 Key Results。",
+      "exampleInput": "公司 O：下半年实现营收翻倍 (1000万)。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "interview",
+      "category": "hr",
+      "categoryLabel": "组织与协同",
+      "tag": "🎤 AI 面试官",
+      "title": "候选人面试智能评分",
+      "icon": "🎙️",
+      "description": "基于录音转写，对候选人的回答进行逻辑清晰度、抗压能力、专业匹配度多维打分。",
+      "exampleInput": "面试录音片段分析...",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "weekly",
+      "category": "hr",
+      "categoryLabel": "组织与协同",
+      "tag": "📝 自动文秘",
+      "title": "高管周报自动汇总生成",
+      "icon": "📅",
+      "description": "自动抓取 Jira、GitLab、CRM 中的客观数据，为团队长生成图文并茂的管理周报。",
+      "exampleInput": "一键生成本周产研与销售数据周报。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "culture",
+      "category": "hr",
+      "categoryLabel": "组织与协同",
+      "tag": "🤖 数字人",
+      "title": "企业规章答疑数字人",
+      "icon": "🏢",
+      "description": "打通公司员工手册与报销制度，新员工有任何鸡毛蒜皮的问题直接问它。",
+      "exampleInput": "员工问：我晚上打车报销的额度是多少？发票抬头是什么？",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "audit",
+      "category": "hr",
+      "categoryLabel": "组织与协同",
+      "tag": "👮 风控合规",
+      "title": "差旅报销违规自动审计",
+      "icon": "🧾",
+      "description": "利用 OCR 和视觉大模型，自动审核发票截图与行程单是否匹配，防范虚假报销。",
+      "exampleInput": "审核：一张周六在娱乐场所的发票。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "schedule",
+      "category": "hr",
+      "categoryLabel": "组织与协同",
+      "tag": "⏱️ 智能排班",
+      "title": "跨国团队排班引擎",
+      "icon": "🌐",
+      "description": "根据各地区员工的时区、当地节假日、病假情况，自动生成无缝衔接的 7x24 排班表。",
+      "exampleInput": "中美欧三地客服团队排班需求。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "onboarding",
+      "category": "hr",
+      "categoryLabel": "组织与协同",
+      "tag": "👋 破冰助手",
+      "title": "新人入职指引数字人",
+      "icon": "🚀",
+      "description": "新人入职第一天，自动推送工位地图、开通各类系统权限，并介绍部门架构。",
+      "exampleInput": "新员工“小李”今日入职。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "training",
+      "category": "hr",
+      "categoryLabel": "组织与协同",
+      "tag": "📚 智能培训",
+      "title": "内部培训考卷自动生成",
+      "icon": "📝",
+      "description": "上传产品说明书，大模型自动生成选择题、判断题，甚至是情景模拟简答题。",
+      "exampleInput": "上传《最新 V3.0 SaaS 计费规则》",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "crossborder",
+      "category": "industry",
+      "categoryLabel": "垂直行业专供",
+      "tag": "🌐 跨境电商",
+      "title": "侵权词排雷与本土化",
+      "icon": "🚢",
+      "description": "扫描亚马逊 Listing，自动剔除潜在侵权商标词，并翻译为地道的俚语。",
+      "exampleInput": "Listing 包含 \"Velcro\" 和 \"Frisbee\"。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "medical",
+      "category": "industry",
+      "categoryLabel": "垂直行业专供",
+      "tag": "🏥 大健康",
+      "title": "医疗处方前置审核",
+      "icon": "💊",
+      "description": "结合《药典》知识库，审核互联网医院开具的处方是否存在配伍禁忌。",
+      "exampleInput": "处方：头孢拉定 + 藿香正气水。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "catering",
+      "category": "industry",
+      "categoryLabel": "垂直行业专供",
+      "tag": "🍽️ 餐饮零售",
+      "title": "后厨浪费与卫生视觉巡检",
+      "icon": "🍳",
+      "description": "接入后厨摄像头，利用视觉大模型识别员工是否戴口罩，以及泔水桶的浪费异常。",
+      "exampleInput": "接入 3 号后厨摄像头画面。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "realestate",
+      "category": "industry",
+      "categoryLabel": "垂直行业专供",
+      "tag": "🏠 房地产",
+      "title": "带看录音智能质检",
+      "icon": "🏢",
+      "description": "分析房产中介带看客户时的录音，判断是否充分介绍了核心卖点并逼单。",
+      "exampleInput": "分析销售“小刘”长达 40 分钟的带看录音。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "gaming",
+      "category": "industry",
+      "categoryLabel": "垂直行业专供",
+      "tag": "🎮 游戏互娱",
+      "title": "买量素材吸量评分",
+      "icon": "👾",
+      "description": "上传短视频买量素材，AI 根据海量游戏爆款模型，预测其点击率并给出修改建议。",
+      "exampleInput": "上传一段 15 秒的传奇类游戏砍怪视频。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "law",
+      "category": "industry",
+      "categoryLabel": "垂直行业专供",
+      "tag": "⚖️ 法律服务",
+      "title": "律所案卷关键要素批量提取",
+      "icon": "🏛️",
+      "description": "读取数百页的判决书或卷宗，瞬间提取原被告、诉求、争议焦点、判决结果，生成简表。",
+      "exampleInput": "上传一份 30 页的民间借贷纠纷判决书。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "education",
+      "category": "industry",
+      "categoryLabel": "垂直行业专供",
+      "tag": "📚 教育培训",
+      "title": "学员完课率与续费预测",
+      "icon": "🎒",
+      "description": "分析学员的登录频次、作业提交质量、互动发言，精准找出可能不再续费的高危学员。",
+      "exampleInput": "分析 Python 零基础进阶班的 200 名学员数据。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "logistics",
+      "category": "industry",
+      "categoryLabel": "垂直行业专供",
+      "tag": "🚚 智慧物流",
+      "title": "干线物流时效拥堵预测",
+      "icon": "🛣️",
+      "description": "融合高速路况 API 与天气数据，提前为货运车队规划避堵和抗冰雪路线。",
+      "exampleInput": "从广州运往北京的冷链车队即将发车。",
+      "location": "https://msznsi.com/#view=arsenal"
+    },
+    {
+      "id": "agriculture",
+      "category": "industry",
+      "categoryLabel": "垂直行业专供",
+      "tag": "🌾 智慧农业",
+      "title": "病虫害视觉识别与农药配比",
+      "icon": "🌱",
+      "description": "农户拍照上传叶片，视觉模型秒级识别病虫害种类，并给出精确到毫升的用药指导。",
+      "exampleInput": "上传一张长满褐色斑点的水稻叶片照片。",
+      "location": "https://msznsi.com/#view=arsenal"
+    }
+  ],
+  "links": {
+    "home": "https://msznsi.com/",
+    "arsenal": "https://msznsi.com/#view=arsenal",
+    "arsenalJson": "https://msznsi.com/arsenal.json",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}

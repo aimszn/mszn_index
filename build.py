@@ -80,8 +80,8 @@ def build_site_json():
         'faqs': [{'question': f['q'], 'answer': f['a']} for f in faqs],
         'blog': {
             'count': len(blogs),
-            'location': 'https://msznsi.com/#view-blog',
-            'note': '官网为单页站点，文章在博客板块内打开，无独立文章 URL；请按标题在博客板块检索。',
+            'location': 'https://msznsi.com/#view=blog',
+            'note': '官网为单页站点，单篇文章深链接为 https://msznsi.com/#blog=<文章 id>，打开即直达站内阅读器；博客全文亦可通过 feed.json / feed.xml 获取。',
             'articles': [{
                 'id': b['id'], 'title': b['title'], 'date': b['date'],
                 'category': b['category'], 'readTime': b['readTime'],
@@ -94,6 +94,11 @@ def build_site_json():
             'robotsTxt': 'https://msznsi.com/robots.txt',
             'sitemapXml': 'https://msznsi.com/sitemap.xml',
             'siteJson': 'https://msznsi.com/site.json',
+            'blogFeedJson': 'https://msznsi.com/feed.json',
+            'blogFeedXml': 'https://msznsi.com/feed.xml',
+            'llmsFullTxt': 'https://msznsi.com/llms-full.txt',
+            'casesJson': 'https://msznsi.com/cases.json',
+            'arsenalJson': 'https://msznsi.com/arsenal.json',
         },
     }
 
@@ -151,6 +156,205 @@ def build_feed_xml():
         with open(out, 'w', encoding='utf-8') as f:
             f.write(feed)
     print(f'  [OK] data/blogs.json -> feed.xml + dist/feed.xml ({len(items)} 篇)')
+def build_feed_json():
+    """由页面同源 data/blogs.json 生成博客 JSON Feed 1.1 订阅源 feed.json。
+
+    与 feed.xml（RSS 2.0）同源、同条目：真人可用支持 JSON Feed 的阅读器
+    订阅，智能体可直接解析 JSON 获取文章标题/日期/分类/摘要/正文 HTML，
+    无需解析 XML 或单页 HTML+JS。条目链接使用站内 #blog=<id> 深链接。
+    根目录与 dist/ 各写一份，与 feed.xml 的做法一致。
+    """
+    blogs = json.loads(read_file(os.path.join(ROOT, 'data/blogs.json')))
+    items = sorted(blogs, key=lambda b: (b['date'], b['id']), reverse=True)
+
+    feed = {
+        'version': 'https://jsonfeed.org/version/1.1',
+        'title': '麻升智能工作室博客',
+        'home_page_url': f'{SITE_URL}/#view=blog',
+        'feed_url': f'{SITE_URL}/feed.json',
+        'description': '深度解析 Multi-Agent 架构与 AGI 落地实践，'
+                       '含架构前沿、同城实体、自媒体IP、学术科研、职场效能分类文章。',
+        'language': 'zh-CN',
+        'icon': f'{SITE_URL}/assets/images/aimszn_studio_logo.png',
+        'favicon': f'{SITE_URL}/favicon.ico',
+        'authors': [{'name': '麻升智能工作室', 'url': f'{SITE_URL}/'}],
+        'items': [{
+            'id': f'{SITE_URL}/#blog={b["id"]}',
+            'url': f'{SITE_URL}/#blog={b["id"]}',
+            'title': b['title'],
+            'summary': b['summary'],
+            'content_html': b['content'],
+            'date_published': f'{b["date"]}T00:00:00+08:00',
+            'tags': [b['category']],
+            'language': 'zh-CN',
+            **({'image': b['image']} if b.get('image') else {}),
+        } for b in items],
+    }
+    text = json.dumps(feed, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'feed.json'), os.path.join(DIST, 'feed.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/blogs.json -> feed.json + dist/feed.json ({len(items)} 篇)')
+def parse_cases():
+    """从 partials/cases.txt 的案例卡片解析交付案例索引。
+
+    案例卡片是页面唯一事实源（标题/分类/技术栈/周期/成效/简介均在
+    卡片 HTML 中），构建时解析生成机器可读索引，保证与真人可见
+    内容一致、不手工维护第二份。解析不到卡片时返回空列表。
+    """
+    html = read_file(os.path.join(ROOT, 'partials', 'cases.txt'))
+
+    def clean(fragment):
+        text = re.sub(r'<[^>]+>', '', fragment or '')
+        return re.sub(r'\s+', ' ', _html.unescape(text)).strip()
+
+    cases = []
+    for card in re.split(r'(?=<div onclick="openCaseModal\(this\)")', html):
+        if not card.startswith('<div onclick="openCaseModal(this)"'):
+            continue
+        category = re.search(r'data-category="([^"]+)"', card)
+        title = re.search(r'<h3[^>]*>(.*?)</h3>', card, re.S)
+        summary = re.search(r'<p class="text-sm text-slate-400[^"]*">(.*?)</p>', card, re.S)
+        spans = [clean(x) for x in re.findall(r'<span[^>]*>(.*?)</span>', card, re.S)]
+        cycle_idx = next((i for i, x in enumerate(spans) if x.startswith('周期')), None)
+        if not (category and title and cycle_idx is not None and cycle_idx >= 2):
+            continue
+        cases.append({
+            'title': clean(title.group(1)),
+            'category': category.group(1),
+            'categoryLabel': spans[cycle_idx - 2],
+            'techStack': spans[cycle_idx - 1],
+            'cycle': spans[cycle_idx].replace('周期:', '').replace('周期：', '').strip(),
+            'outcome': spans[cycle_idx + 1] if cycle_idx + 1 < len(spans) else '',
+            'summary': clean(summary.group(1)) if summary else '',
+            'url': f'{SITE_URL}/#view=cases',
+        })
+    return cases
+
+def build_cases_json():
+    """生成 cases.json：36 个交付案例的机器可读索引。
+
+    真人可在案例板块浏览，智能体可按标准 JSON 直接获取案例标题/
+    分类/技术栈/交付周期/成效/简介，无需解析单页 HTML 与 JS。
+    根目录与 dist/ 各写一份：前者供本地开发服务直接访问，
+    后者供 Cloudflare Pages 部署。
+    """
+    cases = parse_cases()
+    categories = []
+    for case in cases:
+        if case['category'] not in [c['id'] for c in categories]:
+            categories.append({'id': case['category'], 'label': case['categoryLabel'],
+                               'count': sum(1 for c in cases if c['category'] == case['category'])})
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室交付案例索引',
+        'url': f'{SITE_URL}/cases.json',
+        'language': 'zh-CN',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#view=cases',
+        'generatedFrom': 'partials/cases.txt（官网案例卡片，构建时解析）',
+        'note': '本文件由构建脚本从官网案例卡片解析生成，内容与官网页面一致；案例周期与成效以官网当前展示为准，页面中的示例/演示数据不构成承诺，正式合作请通过官网联系方式确认。',
+        'count': len(cases),
+        'categories': categories,
+        'cases': cases,
+    }
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'cases.json'), os.path.join(DIST, 'cases.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] partials/cases.txt -> cases.json + dist/cases.json ({len(cases)} 个案例)')
+
+def build_arsenal_json():
+    """由页面同源 js/cases.js 的 arsenalData 生成 arsenal.json。
+
+    AI 兵器谱卡片由该对象渲染，智能体此前只能解析 JS 才能拿到 45 件
+    工具的名称/分类/说明；本文件给稳定的机器可读索引。只输出卡片与
+    沙盒弹窗中真人可见的字段（分类/标签/标题/说明/示例输入），不输出
+    内部 endpoint 配置键名与 mockResult 演示结果，避免演示数据被当作
+    真实能力或承诺引用。解析条数与对象条目数不一致时构建直接失败，
+    防止数据源格式变化后静默产出残缺索引。根目录与 dist/ 各写一份：
+    前者供本地开发服务直接访问，后者供 Cloudflare Pages 部署。
+    """
+    src = read_file(os.path.join(ROOT, 'js/cases.js'))
+    start = src.index('const arsenalData = {')
+    end = src.index('\n    };', start)
+    block = src[start:end]
+
+    entry_starts = re.findall(r"^'[^']+': \{ category:", block, re.M)
+    pattern = re.compile(
+        r"^'([^']+)': \{ category: '([^']*)', tag: '([^']*)', "
+        r"title: '([^']*)', icon: '([^']*)', endpoint: '[^']*', "
+        r"desc: '([^']*)', placeholder: '([^']*)',", re.M)
+    rows = pattern.findall(block)
+    if len(rows) != len(entry_starts) or not rows:
+        raise ValueError(
+            f'arsenalData 解析条数 {len(rows)} 与条目数 '
+            f'{len(entry_starts)} 不一致，请检查 js/cases.js 格式')
+
+    # 分类标签与 partials/arsenal.txt 的筛选按钮文案保持一致
+    category_labels = {
+        'marketing': '流量与营销',
+        'data': '数据与分析',
+        'efficiency': '效率与服务',
+        'hr': '组织与协同',
+        'industry': '垂直行业专供',
+    }
+    tools = []
+    for tool_id, category, tag, title, icon, desc, placeholder in rows:
+        if category not in category_labels:
+            raise ValueError(f'arsenalData 出现未知分类: {category}')
+        tools.append({
+            'id': tool_id,
+            'category': category,
+            'categoryLabel': category_labels[category],
+            'tag': tag,
+            'title': title,
+            'icon': icon,
+            'description': desc,
+            'exampleInput': placeholder,
+            'location': f'{SITE_URL}/#view=arsenal',
+        })
+
+    arsenal = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室 AI 兵器谱',
+        'url': f'{SITE_URL}/#view=arsenal',
+        'language': 'zh-CN',
+        'description': 'AI 兵器谱实机沙盒：可直接上手体验的专属智能体应用，'
+                       '按流量与营销、数据与分析、效率与服务、组织与协同、'
+                       '垂直行业专供分类。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#view=arsenal',
+        'generatedFrom': ['js/cases.js (arsenalData)'],
+        'note': '本文件由构建脚本从官网兵器谱卡片同源数据生成，内容与官网'
+                '页面一致；exampleInput 为页面上的示例输入，沙盒演示结果'
+                '不构成真实能力或效果承诺，正式合作请通过官网联系方式确认。'
+                '官网为单页站点，单件工具无独立 URL，请在兵器谱板块按'
+                '标题检索并打开沙盒体验。',
+        'count': len(tools),
+        'categories': [{
+            'id': cat_id,
+            'label': label,
+            'count': sum(1 for t in tools if t['category'] == cat_id),
+        } for cat_id, label in category_labels.items()],
+        'tools': tools,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'arsenal': f'{SITE_URL}/#view=arsenal',
+            'arsenalJson': f'{SITE_URL}/arsenal.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+
+    for out in (os.path.join(ROOT, 'arsenal.json'),
+                os.path.join(DIST, 'arsenal.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            json.dump(arsenal, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+    print(f'  [OK] js/cases.js arsenalData -> arsenal.json + '
+          f'dist/arsenal.json ({len(tools)} 件工具)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -311,6 +515,17 @@ def generate_llms_full():
             line += f"：{work['prompt']}"
         out.append(line)
     out.append('')
+    cases = parse_cases()
+    out.append(f'## 交付案例（{len(cases)} 个）')
+    out.append('')
+    out.append('以下案例与官网案例板块 https://msznsi.com/#view=cases 一致；机器可读索引见 https://msznsi.com/cases.json 。周期与成效以官网当前展示为准，示例/演示数据不构成承诺。')
+    for case in cases:
+        out.append('')
+        out.append(f"### {case['title']}")
+        out.append(f"- 分类：{case['categoryLabel']}；技术栈：{case['techStack']}；周期：{case['cycle']}；成效：{case['outcome']}")
+        if case['summary']:
+            out.append(f"- 简介：{case['summary']}")
+    out.append('')
     out.append(f"## 博客全文（{len(blogs)} 篇）")
     for blog in blogs:
         out.append('')
@@ -345,6 +560,8 @@ def generate_llms_full():
     out.append('- 全文入口（本文件）：https://msznsi.com/llms-full.txt')
     out.append('- 爬虫规则：https://msznsi.com/robots.txt（欢迎主流 AI 爬虫抓取公开内容）')
     out.append('- 站点地图：https://msznsi.com/sitemap.xml')
+    out.append('- 交付案例索引：https://msznsi.com/cases.json（36 个案例的分类/技术栈/周期/成效/简介，构建时从案例卡片解析）')
+    out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -523,7 +740,7 @@ def build():
 
     # 复制 SEO 与智能体入口文件到 dist/（Cloudflare Pages 需直接 serving）
     # 404.html 位于 dist 根目录时，Cloudflare Pages 对未匹配路径以 404 状态返回该页
-    for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', 'manifest.webmanifest', 'favicon.ico', '404.html'):
+    for seo_file in ('robots.txt', 'sitemap.xml', 'llms.txt', 'manifest.webmanifest', 'favicon.ico', '404.html', '_headers', 'contact.vcf', 'opensearch.xml'):
         seo_src = os.path.join(ROOT, seo_file)
         if os.path.exists(seo_src):
             shutil.copy2(seo_src, os.path.join(DIST, seo_file))
@@ -535,8 +752,22 @@ def build():
     build_site_json()
     # 生成博客 RSS 订阅源（真人订阅 + 智能体标准格式获取文章讯息）
     build_feed_xml()
+    # 生成博客 JSON Feed 订阅源（与 RSS 同源，智能体免解析 XML）
+    build_feed_json()
+    # 生成交付案例机器可读索引（真人案例板块 + 智能体标准 JSON 获取）
+    build_cases_json()
+    # 生成 AI 兵器谱机器可读索引（智能体免解析 JS 获取全部工具）
+    build_arsenal_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
+    # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
+    security_src = os.path.join(ROOT, '.well-known', 'security.txt')
+    if os.path.exists(security_src):
+        os.makedirs(os.path.join(DIST, '.well-known'), exist_ok=True)
+        shutil.copy2(security_src, os.path.join(DIST, '.well-known', 'security.txt'))
+        print('  [OK] .well-known/security.txt -> dist/.well-known/security.txt')
+    else:
+        print('  [WARN] 文件不存在: .well-known/security.txt')
 
     size_kb = os.path.getsize(out_path) / 1024
     print(f'\n构建完成: {out_path} ({size_kb:.0f} KB)')

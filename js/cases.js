@@ -1860,7 +1860,7 @@ function openCaseModal(cardElement) {
         const descEl = cardElement.querySelector('p');
         const roiEl = cardElement.querySelector('.flex.items-center.justify-between span:last-child');
         
-        const title = titleEl ? titleEl.innerText : 'Case Study';
+        const title = titleEl ? titleEl.innerText.trim() : 'Case Study';
         const fallbackDesc = descEl ? descEl.innerText : '';
         const roi = roiEl ? roiEl.innerText : '';
 
@@ -1947,17 +1947,20 @@ function openCaseModal(cardElement) {
         // Reset to first tab
         switchCaseTab('topology');
 
-        // Show modal
+        // Show modal（内联样式兜底，不依赖 Tailwind CDN 是否已生成 hidden/flex 类）
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+        modal.style.display = 'flex';
 
         // Trigger animation
         setTimeout(() => {
             modal.classList.remove('opacity-0');
             modal.classList.add('opacity-100');
+            modal.style.opacity = '1';
             if(content) {
                 content.classList.remove('translate-x-full');
                 content.classList.add('translate-x-0');
+                content.style.transform = 'translateX(0)';
             }
         }, 10);
 
@@ -2041,9 +2044,13 @@ function closeCaseModal() {
     content.classList.remove('translate-x-0');
     content.classList.add('translate-x-full');
 
+    modal.style.opacity = '0';
+    if (content) content.style.transform = '';
     setTimeout(() => {
         modal.classList.remove('flex');
         modal.classList.add('hidden');
+        modal.style.display = '';
+        modal.style.opacity = '';
         document.body.style.overflow = '';
     }, 300);
 }

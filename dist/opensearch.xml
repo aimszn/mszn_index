@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>麻升智能搜索</ShortName>
+  <Description>搜索麻升智能工作室全站内容：博客文章、数字员工、日常智能体、资源库、数字画廊、工作流蓝图、定价方案、需求动态与常见问题。</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <OutputEncoding>UTF-8</OutputEncoding>
+  <Language>zh-CN</Language>
+  <Image height="64" width="64" type="image/png">https://msznsi.com/assets/images/aimszn_studio_logo.png</Image>
+  <Url type="text/html" template="https://msznsi.com/?q={searchTerms}"/>
+  <Query role="example" searchTerms="n8n"/>
+</OpenSearchDescription>

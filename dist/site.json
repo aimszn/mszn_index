@@ -108,8 +108,8 @@
   ],
   "blog": {
     "count": 40,
-    "location": "https://msznsi.com/#view-blog",
-    "note": "官网为单页站点，文章在博客板块内打开，无独立文章 URL；请按标题在博客板块检索。",
+    "location": "https://msznsi.com/#view=blog",
+    "note": "官网为单页站点，单篇文章深链接为 https://msznsi.com/#blog=<文章 id>，打开即直达站内阅读器；博客全文亦可通过 feed.json / feed.xml 获取。",
     "articles": [
       {
         "id": 1,
@@ -438,6 +438,11 @@
     "llmsTxt": "https://msznsi.com/llms.txt",
     "robotsTxt": "https://msznsi.com/robots.txt",
     "sitemapXml": "https://msznsi.com/sitemap.xml",
-    "siteJson": "https://msznsi.com/site.json"
+    "siteJson": "https://msznsi.com/site.json",
+    "blogFeedJson": "https://msznsi.com/feed.json",
+    "blogFeedXml": "https://msznsi.com/feed.xml",
+    "llmsFullTxt": "https://msznsi.com/llms-full.txt",
+    "casesJson": "https://msznsi.com/cases.json",
+    "arsenalJson": "https://msznsi.com/arsenal.json"
   }
 }
