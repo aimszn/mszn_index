@@ -443,6 +443,7 @@
     "blogFeedXml": "https://msznsi.com/feed.xml",
     "llmsFullTxt": "https://msznsi.com/llms-full.txt",
     "casesJson": "https://msznsi.com/cases.json",
-    "arsenalJson": "https://msznsi.com/arsenal.json"
+    "arsenalJson": "https://msznsi.com/arsenal.json",
+    "blueprintsJson": "https://msznsi.com/blueprints.json"
   }
 }
