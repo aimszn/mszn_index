@@ -1,22 +1,22 @@
 [
   {
-    "label": "交付流水线",
-    "value": 127,
-    "suffix": "+"
+    "label": "智能体可读入口",
+    "value": 10,
+    "suffix": " 个"
   },
   {
-    "label": "节省总时数",
-    "value": 15000,
-    "suffix": "h"
+    "label": "博客文章",
+    "value": 40,
+    "suffix": " 篇"
   },
   {
-    "label": "跨系统桥接",
-    "value": 340,
-    "suffix": "+"
+    "label": "行业方案示例",
+    "value": 36,
+    "suffix": " 个"
   },
   {
-    "label": "客户留存率",
-    "value": 98,
-    "suffix": "%"
+    "label": "可试用工具",
+    "value": 41,
+    "suffix": " 件"
   }
 ]

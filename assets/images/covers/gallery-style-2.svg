@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#500724"/><stop offset="1" stop-color="#831843"/></linearGradient></defs>
+<rect width="1200" height="800" fill="url(#g)"/>
+<circle cx="980" cy="140" r="260" fill="#ffffff" opacity="0.08"/><circle cx="160" cy="680" r="320" fill="#ffffff" opacity="0.06"/>
+<text x="80" y="400" font-family="sans-serif" font-size="72" font-weight="bold" fill="#ffffff">国风人物立绘</text>
+<text x="84" y="480" font-family="sans-serif" font-size="34" fill="#ffffff" opacity="0.75">角色立绘 · 风格示例</text>
+<text x="84" y="720" font-family="sans-serif" font-size="26" fill="#ffffff" opacity="0.55">麻升智能工作室 · AIMSZN Studio</text>
+</svg>

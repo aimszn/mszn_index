@@ -9,7 +9,7 @@
   ],
   "sourceOfTruth": "https://msznsi.com/#view=cases",
   "generatedFrom": "partials/cases.txt（官网案例卡片，构建时解析）",
-  "note": "本文件由构建脚本从官网案例卡片解析生成，内容与官网页面一致；案例周期与成效以官网当前展示为准，页面中的示例/演示数据不构成承诺，正式合作请通过官网联系方式确认。",
+  "note": "本文件由构建脚本从官网案例卡片解析生成，内容与官网页面一致；以下为行业方案示例，不构成真实客户交付记录；周期与成效为示例测算，不构成承诺，正式合作请通过官网联系方式确认。",
   "count": 36,
   "categories": [
     {
@@ -55,7 +55,7 @@
       "url": "https://msznsi.com/#view=cases"
     },
     {
-      "title": "TikTok 爆款短视频矩阵分发器",
+      "title": "原创短视频内容分发管线",
       "category": "ecommerce",
       "categoryLabel": "跨境电商",
       "techStack": "Dify + RAG",

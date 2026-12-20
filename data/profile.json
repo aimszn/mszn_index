@@ -6,12 +6,12 @@
     "philosophy": "在这个算力不再稀缺的时代，真正稀缺的是将前沿技术转化为真实利润的『工程判断力』。我坚信小团队+极客工具将战胜臃肿的传统架构。",
     "techStack": [
       "OpenClaw",
+      "MCP / A2A 协议接入",
       "n8n Workflow",
       "Dify LLMOps",
       "Python",
-      "LangChain",
-      "Feishu API",
-      "Midjourney V6"
+      "飞书 API",
+      "上下文工程与评测"
     ]
   },
   "security": [

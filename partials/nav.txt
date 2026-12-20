@@ -27,7 +27,7 @@
                     data-view="moying">🎨 墨影聆风</button>
                 <button type="button" data-action="switch-view" data-view-target="cases"
                     class="nav-link text-base font-bold text-slate-400 hover:text-white transition-colors"
-                    data-view="cases">💼 交付案例</button>
+                    data-view="cases">💼 方案示例</button>
                 <button type="button" data-action="switch-view" data-view-target="solutions"
                     class="nav-link text-base font-bold text-slate-400 hover:text-white transition-colors"
                     data-view="solutions">🏢 行业方案</button>
@@ -88,7 +88,7 @@
         <button type="button" data-action="switch-view" data-view-target="moying"
             class="block text-pink-400 hover:translate-x-2 transition-transform">🎨 墨影聆风</button>
         <button type="button" data-action="switch-view" data-view-target="cases"
-            class="block text-purple-400 hover:translate-x-2 transition-transform">💼 交付案例</button>
+            class="block text-purple-400 hover:translate-x-2 transition-transform">💼 方案示例</button>
         <button type="button" data-action="switch-view" data-view-target="solutions"
             class="block text-blue-400 hover:translate-x-2 transition-transform">🏢 行业方案</button>
         <button type="button" data-action="switch-view" data-view-target="arsenal"
