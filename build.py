@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'policiesJson': 'https://msznsi.com/policies.json',
         },
     }
 
@@ -558,6 +559,85 @@ def _strip_html(fragment):
 def _load_json(rel_path):
     return json.loads(read_file(os.path.join(ROOT, rel_path)))
 
+def build_policies_json():
+    """由页面同源 data/policies.json 生成 policies.json。
+
+    服务条款与隐私政策在真人页面上只出现在页脚弹窗里，智能体此前
+    只能解析单页 JS 或读 llms-full.txt 纯文本；本文件给稳定的机器
+    可读索引：每份政策拆为 intro（导语）与 sections（分节标题+正文
+    纯文本），并附 contentText 全文纯文本，字段与弹窗可见内容一致。
+    根目录与 dist/ 各写一份：前者供本地开发服务直接访问，后者供
+    Cloudflare Pages 部署。
+    """
+    source = _load_json('data/policies.json')
+    labels = {'terms': '服务条款', 'privacy': '隐私政策'}
+    policies = []
+    for policy_id, label in labels.items():
+        policy = source.get(policy_id)
+        if not policy or not policy.get('title') or not policy.get('content'):
+            raise ValueError(f'data/policies.json 缺少 {policy_id}，'
+                             '无法生成 policies.json')
+        content = policy['content']
+        # 首个 <h4> 之前为导语，其后按 <h4> 标题切分各节正文
+        parts = re.split(r'<h4[^>]*>(.*?)</h4>', content, flags=re.S)
+        intro = _strip_html(parts[0])
+        sections = []
+        for heading, body in zip(parts[1::2], parts[2::2]):
+            heading_text = _strip_html(heading)
+            body_text = _strip_html(body)
+            if not heading_text or not body_text:
+                raise ValueError(f'data/policies.json 的 {policy_id} '
+                                 '存在空标题或空正文节')
+            sections.append({'heading': heading_text, 'text': body_text})
+        if not intro or not sections:
+            raise ValueError(f'data/policies.json 的 {policy_id} '
+                             '导语或分节为空，无法生成 policies.json')
+        policies.append({
+            'id': policy_id,
+            'label': label,
+            'title': policy['title'],
+            'location': f'{SITE_URL}/',
+            'locationNote': f'官网页脚「{label}」按钮打开的弹窗',
+            'intro': intro,
+            'sections': sections,
+            'contentText': _strip_html(content),
+        })
+
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室服务条款与隐私政策索引',
+        'url': f'{SITE_URL}/policies.json',
+        'language': 'zh-CN',
+        'description': '服务条款（Terms of Service）与隐私与数据合规政策'
+                       '（Privacy Policy）的导语、分节标题与正文纯文本，'
+                       '与官网页脚弹窗内容一致。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/',
+        'generatedFrom': ['data/policies.json'],
+        'note': '本文件由构建脚本从官网政策弹窗同源数据生成，内容与官网'
+                '页面一致；条款以官网当前展示为准，正式合作的具体约定'
+                '以双方书面或通讯软件确认的需求与合同为准。全文纯文本'
+                f'亦见 {SITE_URL}/llms-full.txt 。',
+        'count': len(policies),
+        'policies': policies,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'policiesJson': f'{SITE_URL}/policies.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'llmsFullTxt': f'{SITE_URL}/llms-full.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'policies.json'),
+                os.path.join(DIST, 'policies.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    section_count = sum(len(p['sections']) for p in policies)
+    print(f'  [OK] data/policies.json -> policies.json + '
+          f'dist/policies.json ({len(policies)} 份政策, {section_count} 节)')
+
 def generate_llms_full():
     """由 data/*.json 生成 dist/llms-full.txt（全文版智能体入口）。
 
@@ -736,6 +816,7 @@ def generate_llms_full():
     out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
     out.append('- 行业方案机器可读索引：https://msznsi.com/solutions.json（7 个行业的痛点/解法/ROI 测算示例，构建时从页面同源数据生成）')
     out.append('- 工作流蓝图机器可读索引：https://msznsi.com/blueprints.json（ToB/ToC 全部蓝图的标题/说明/流程节点/预期成效，构建时从页面同源数据生成；预期成效为页面展示文案，不构成承诺）')
+    out.append('- 服务条款与隐私政策机器可读索引：https://msznsi.com/policies.json（两份政策的导语/分节标题/正文纯文本，构建时从页面同源数据生成，与页脚弹窗一致）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -936,6 +1017,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成服务条款与隐私政策机器可读索引（智能体免解析 JS 获取政策全文）
+    build_policies_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
