@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'digitalEmployeesJson': 'https://msznsi.com/digital-employees.json',
         },
     }
 
@@ -527,6 +528,77 @@ def build_blueprints_json():
     print(f'  [OK] data/blueprints.json + data/c-blueprints.json -> '
           f'blueprints.json + dist/blueprints.json ({len(blueprints)} 条蓝图)')
 
+def build_digital_employees_json():
+    """由页面同源 data/digital-employees.json 生成 digital-employees.json。
+
+    数字员工卡片（麻升智能 ToB 板块「超级个体大厅」，4 位）由该数据
+    渲染，智能体此前只能解析单页 JS 或读 llms-full.txt 纯文本才能
+    拿到岗位/能力标签/说明；本文件给稳定的机器可读索引，字段与
+    卡片真人可见内容一致。不输出 icon/color 等样式字段，也不输出
+    urlKey 内部路由键。metric 为卡片展示的能力文案（如「24h 全天候」），
+    在 note 中明确不构成效果承诺。根目录与 dist/ 各写一份：前者供
+    本地开发服务直接访问，后者供 Cloudflare Pages 部署。
+    """
+    from urllib.parse import quote as _quote
+    items = json.loads(read_file(os.path.join(
+        ROOT, 'data', 'digital-employees.json')))
+    if not items:
+        raise ValueError('data/digital-employees.json 为空，'
+                         '无法生成 digital-employees.json')
+    employees = []
+    for emp in items:
+        for field in ('title', 'metric', 'desc', 'tags'):
+            if not emp.get(field):
+                raise ValueError(
+                    f"data/digital-employees.json 条目缺必填字段 {field}: "
+                    f"{emp.get('title', '(无标题)')}")
+        employees.append({
+            'title': emp['title'],
+            'capability': emp['metric'],
+            'description': emp['desc'],
+            'tags': emp['tags'],
+            'location': f'{SITE_URL}/#view=masheng',
+            'searchUrl': f"{SITE_URL}/?q={_quote(emp['title'])}",
+        })
+
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室数字员工索引',
+        'url': f'{SITE_URL}/digital-employees.json',
+        'language': 'zh-CN',
+        'description': '数字员工：可咨询定制的 Agent 岗位（品牌内容编导、'
+                       '跨国电商跟单 SDR、财报分析审查员、门店客诉大管家）'
+                       '的能力文案、说明与技术标签。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#view=masheng',
+        'generatedFrom': ['data/digital-employees.json'],
+        'note': '本文件由构建脚本从官网数字员工卡片同源数据生成，内容与'
+                '官网页面一致；capability 为卡片展示的能力文案，'
+                '不构成效果承诺，实际交付范围以需求评估与正式合作为准。'
+                '官网为单页站点，单条数字员工无独立 URL，见 '
+                f'{SITE_URL}/#view=masheng 板块，或用每条的 searchUrl '
+                '经全站搜索定位；咨询请通过 site.json / llms.txt 中的'
+                '联系方式。',
+        'count': len(employees),
+        'employees': employees,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'masheng': f'{SITE_URL}/#view=masheng',
+            'digitalEmployeesJson': f'{SITE_URL}/digital-employees.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'digital-employees.json'),
+                os.path.join(DIST, 'digital-employees.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/digital-employees.json -> '
+          f'digital-employees.json + dist/digital-employees.json '
+          f'({len(employees)} 位数字员工)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -637,6 +709,8 @@ def generate_llms_full():
             out.append(f"- 预期成效：{bp['roi']}")
     out.append('')
     out.append('## 数字员工')
+    out.append('')
+    out.append('机器可读索引见 https://msznsi.com/digital-employees.json （全部数字员工的能力文案/说明/技术标签，构建时从页面同源数据生成）。')
     for emp in employees:
         out.append('')
         out.append(f"### {emp.get('title', '')}")
@@ -736,6 +810,7 @@ def generate_llms_full():
     out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
     out.append('- 行业方案机器可读索引：https://msznsi.com/solutions.json（7 个行业的痛点/解法/ROI 测算示例，构建时从页面同源数据生成）')
     out.append('- 工作流蓝图机器可读索引：https://msznsi.com/blueprints.json（ToB/ToC 全部蓝图的标题/说明/流程节点/预期成效，构建时从页面同源数据生成；预期成效为页面展示文案，不构成承诺）')
+    out.append('- 数字员工机器可读索引：https://msznsi.com/digital-employees.json（全部数字员工的能力文案/说明/技术标签，构建时从页面同源数据生成；能力文案为页面展示，不构成承诺）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -936,6 +1011,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成数字员工机器可读索引（智能体免解析 JS 获取 4 位数字员工）
+    build_digital_employees_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
