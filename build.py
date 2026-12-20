@@ -48,8 +48,8 @@ def build_site_json():
             'id': plan_id,
             'audience': 'ToB' if plan_id.startswith('b_') else 'ToC',
             'title': plan['title'],
-            'priceCNY': int(plan['price'].replace(',', '')),
-            'priceDisplay': '¥' + plan['price'],
+            'priceCNY': int(plan['price'].replace(',', '')) if plan['price'].replace(',', '').isdigit() else None,
+            'priceDisplay': ('¥' + plan['price']) if plan['price'].replace(',', '').isdigit() else plan['price'],
             'priceNote': plan['desc'],
             'features': plan['features'],
         })
@@ -60,7 +60,7 @@ def build_site_json():
         'alternateName': base['brandEn'],
         'url': 'https://msznsi.com/',
         'language': 'zh-CN',
-        'description': '麻升智能工作室：提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风），一人公司，创始人级别端到端交付。',
+        'description': '麻升智能工作室：企业级多智能体工程交付、超级个体获客与品牌内容产品化、数字人文视听创作（墨聆风），一人公司，创始人级别端到端交付。',
         'audience': ['human', 'ai-agent'],
         'sourceOfTruth': 'https://msznsi.com/',
         'generatedFrom': ['data/config.json (base)', 'data/profile.json (founder)',
@@ -99,6 +99,8 @@ def build_site_json():
             'llmsFullTxt': 'https://msznsi.com/llms-full.txt',
             'casesJson': 'https://msznsi.com/cases.json',
             'arsenalJson': 'https://msznsi.com/arsenal.json',
+            'solutionsJson': 'https://msznsi.com/solutions.json',
+            'blueprintsJson': 'https://msznsi.com/blueprints.json',
         },
     }
 
@@ -253,7 +255,7 @@ def build_cases_json():
         'audience': ['human', 'ai-agent'],
         'sourceOfTruth': f'{SITE_URL}/#view=cases',
         'generatedFrom': 'partials/cases.txt（官网案例卡片，构建时解析）',
-        'note': '本文件由构建脚本从官网案例卡片解析生成，内容与官网页面一致；案例周期与成效以官网当前展示为准，页面中的示例/演示数据不构成承诺，正式合作请通过官网联系方式确认。',
+        'note': '本文件由构建脚本从官网案例卡片解析生成，内容与官网页面一致；以下为行业方案示例，不构成真实客户交付记录；周期与成效为示例测算，不构成承诺，正式合作请通过官网联系方式确认。',
         'count': len(cases),
         'categories': categories,
         'cases': cases,
@@ -355,6 +357,176 @@ def build_arsenal_json():
     print(f'  [OK] js/cases.js arsenalData -> arsenal.json + '
           f'dist/arsenal.json ({len(tools)} 件工具)')
 
+def parse_solutions():
+    """解析 js/cases.js 的 solutionsData 与行业方案页签文案。
+
+    7 个行业方案此前只存在于 JS 对象中（真人点页签才渲染），智能体
+    无法稳定获取痛点/解法/ROI 参数。只取页面真人可见字段，不输出
+    diagram 架构图 HTML 与 color 等纯样式字段；ROI 为页面测算器的
+    示例默认值与提效比率，须标注为测算示例、不构成承诺。解析条数
+    与对象条目数、页签数任一不一致时构建直接失败，防止数据源格式
+    变化后静默产出残缺索引。
+    """
+    src = read_file(os.path.join(ROOT, 'js/cases.js'))
+    start = src.index('const solutionsData = {')
+    end = src.index('\n    };', start)
+    block = src[start:end]
+    entry_starts = re.findall(r"^        '[^']+': \{$", block, re.M)
+    pattern = re.compile(
+        r"^        '([^']+)': \{\n"
+        r"            title: '([^']*)',\n"
+        r"            desc: '([^']*)',\n"
+        r"            pains: \[([^\]]*)\],\n"
+        r"            solutions: \[([^\]]*)\],\n"
+        r"            roiMultiplier: ([0-9.]+),\n"
+        r"            defaultEmp: (\d+),\n"
+        r"            defaultSal: (\d+),", re.M)
+    rows = pattern.findall(block)
+    if len(rows) != len(entry_starts) or not rows:
+        raise ValueError(
+            f'solutionsData 解析条数 {len(rows)} 与条目数 '
+            f'{len(entry_starts)} 不一致，请检查 js/cases.js 格式')
+
+    partial = read_file(os.path.join(ROOT, 'partials/solutions.txt'))
+    labels = dict(re.findall(
+        r'data-sol="([^"]+)">\s*<div[^>]*>\s*<span class="text-xl">[^<]*</span>\s*'
+        r'<span class="text-sm">([^<]+)</span>', partial))
+    if set(labels) != {r[0] for r in rows}:
+        raise ValueError(
+            f'行业方案页签 {sorted(labels)} 与 solutionsData '
+            f'{sorted(r[0] for r in rows)} 不一致，请检查 partials/solutions.txt')
+
+    def quoted_list(raw):
+        return re.findall(r"'([^']*)'", raw)
+
+    solutions = []
+    for sol_id, title, desc, pains, sols, roi, emp, sal in rows:
+        solutions.append({
+            'id': sol_id,
+            'industry': labels[sol_id],
+            'title': title,
+            'description': desc,
+            'painPoints': quoted_list(pains),
+            'solutions': quoted_list(sols),
+            'roiExample': {
+                'efficiencyGainPercent': round(float(roi) * 100),
+                'defaultHeadcount': int(emp),
+                'defaultMonthlySalaryCNY': int(sal),
+                'estimatedAnnualSavingCNY': round(
+                    int(emp) * int(sal) * 12 * float(roi)),
+                'note': '页面场景化 ROI 测算器的示例默认值与提效比率推算，'
+                        '仅供测算参考，不构成效果或节省承诺。',
+            },
+            'location': f'{SITE_URL}/#view=solutions',
+        })
+    return solutions
+
+def build_solutions_json():
+    """由页面同源 solutionsData 生成 solutions.json（根目录与 dist 各一份）。"""
+    solutions = parse_solutions()
+    doc = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室行业解决方案',
+        'url': f'{SITE_URL}/#view=solutions',
+        'language': 'zh-CN',
+        'description': '针对垂直领域的专属工作流编排，直击业务痛点：'
+                       '7 个行业的传统痛点、麻升解法与场景化 ROI 测算示例。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#view=solutions',
+        'generatedFrom': ['js/cases.js (solutionsData)',
+                          'partials/solutions.txt (行业页签)'],
+        'note': '本文件由构建脚本从官网行业方案板块同源数据生成，内容与'
+                '官网页面一致；roiExample 为页面测算器示例默认值推算，'
+                '不构成效果承诺，正式合作请通过官网联系方式确认。官网为'
+                '单页站点，单个行业方案无独立 URL，请在行业方案板块按'
+                '行业页签切换查看。',
+        'count': len(solutions),
+        'solutions': solutions,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'solutions': f'{SITE_URL}/#view=solutions',
+            'solutionsJson': f'{SITE_URL}/solutions.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+    for out in (os.path.join(ROOT, 'solutions.json'),
+                os.path.join(DIST, 'solutions.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            json.dump(doc, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+    print(f'  [OK] js/cases.js solutionsData -> solutions.json + '
+          f'dist/solutions.json ({len(solutions)} 个行业方案)')
+
+def build_blueprints_json():
+    """由页面同源 data/blueprints.json 与 data/c-blueprints.json 生成 blueprints.json。
+
+    工作流蓝图卡片（麻升智能 ToB 4 条 + 墨影聆风 ToC 3 条）由这两份
+    数据渲染，智能体此前只能解析单页 JS 或读 llms-full.txt 纯文本才能
+    拿到标题/说明/流程节点/预期成效；本文件给稳定的机器可读索引，
+    字段与卡片真人可见内容一致。roi 为页面展示的预期成效文案，
+    在 note 中明确不构成效果承诺。根目录与 dist/ 各写一份：前者供
+    本地开发服务直接访问，后者供 Cloudflare Pages 部署。
+    """
+    groups = [
+        ('ToB', '企业自动化方案蓝图', 'data/blueprints.json', 'masheng'),
+        ('ToC', '数字人文视听方案蓝图', 'data/c-blueprints.json', 'moying'),
+    ]
+    blueprints = []
+    categories = []
+    for audience, label, rel_path, view in groups:
+        items = json.loads(read_file(os.path.join(ROOT, rel_path)))
+        if not items:
+            raise ValueError(f'{rel_path} 为空，无法生成 blueprints.json')
+        categories.append({'id': audience, 'label': label, 'count': len(items),
+                           'location': f'{SITE_URL}/#view={view}'})
+        for bp in items:
+            blueprints.append({
+                'audience': audience,
+                'audienceLabel': label,
+                'title': bp['title'],
+                'description': bp['desc'],
+                'workflow': [node['name'] for node in bp.get('nodes', [])],
+                'expectedOutcome': bp.get('roi', ''),
+                'location': f'{SITE_URL}/#view={view}',
+            })
+
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室工作流蓝图索引',
+        'url': f'{SITE_URL}/blueprints.json',
+        'language': 'zh-CN',
+        'description': '工作流蓝图：企业自动化方案（ToB）与数字人文视听方案'
+                       '（ToC）的标题、说明、流程节点与预期成效。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#view=masheng',
+        'generatedFrom': ['data/blueprints.json', 'data/c-blueprints.json'],
+        'note': '本文件由构建脚本从官网蓝图卡片同源数据生成，内容与官网'
+                '页面一致；expectedOutcome 为页面展示的预期成效文案，'
+                '不构成效果承诺，实际成效以需求评估与正式合作为准。'
+                '官网为单页站点，单条蓝图无独立 URL，ToB 蓝图见 '
+                f'{SITE_URL}/#view=masheng ，ToC 蓝图见 {SITE_URL}/#view=moying 。',
+        'count': len(blueprints),
+        'categories': categories,
+        'blueprints': blueprints,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'masheng': f'{SITE_URL}/#view=masheng',
+            'moying': f'{SITE_URL}/#view=moying',
+            'blueprintsJson': f'{SITE_URL}/blueprints.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'blueprints.json'),
+                os.path.join(DIST, 'blueprints.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/blueprints.json + data/c-blueprints.json -> '
+          f'blueprints.json + dist/blueprints.json ({len(blueprints)} 条蓝图)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -453,7 +625,7 @@ def generate_llms_full():
         if bp.get('roi'):
             out.append(f"- 预期成效：{bp['roi']}")
     out.append('')
-    out.append('## 数字人文视听方案蓝图（ToC）')
+    out.append('## 真实成果与创作管线')
     for bp in c_blueprints:
         out.append('')
         out.append(f"### {bp.get('title', '')}")
@@ -474,7 +646,7 @@ def generate_llms_full():
         if emp.get('tags'):
             out.append(f"- 技术标签：{'、'.join(emp['tags'])}")
     out.append('')
-    out.append('## 日常智能体')
+    out.append('## 超级个体与 Agent 工程服务')
     for agent in daily_agents:
         out.append('')
         out.append(f"### {agent.get('title', '')}")
@@ -507,7 +679,7 @@ def generate_llms_full():
     for res in resources:
         out.append(f"- {res.get('title', '')}（{res.get('type', '')}）：{res.get('desc', '')}")
     out.append('')
-    out.append('## 数字画廊作品')
+    out.append('## 视觉风格示例（非交付作品）')
     out.append('')
     for work in gallery:
         line = f"- {work.get('title', '')}（{work.get('category', '')}，{work.get('engine', '')}）"
@@ -562,6 +734,8 @@ def generate_llms_full():
     out.append('- 站点地图：https://msznsi.com/sitemap.xml')
     out.append('- 交付案例索引：https://msznsi.com/cases.json（36 个案例的分类/技术栈/周期/成效/简介，构建时从案例卡片解析）')
     out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
+    out.append('- 行业方案机器可读索引：https://msznsi.com/solutions.json（7 个行业的痛点/解法/ROI 测算示例，构建时从页面同源数据生成）')
+    out.append('- 工作流蓝图机器可读索引：https://msznsi.com/blueprints.json（ToB/ToC 全部蓝图的标题/说明/流程节点/预期成效，构建时从页面同源数据生成；预期成效为页面展示文案，不构成承诺）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -758,6 +932,10 @@ def build():
     build_cases_json()
     # 生成 AI 兵器谱机器可读索引（智能体免解析 JS 获取全部工具）
     build_arsenal_json()
+    # 生成行业方案机器可读索引（智能体免解析 JS 获取 7 个行业方案）
+    build_solutions_json()
+    # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
+    build_blueprints_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）

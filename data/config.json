@@ -10,10 +10,10 @@
   "media": {
     "demoAudio": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
     "videoB_Url": "https://www.w3schools.com/html/mov_bbb.mp4",
-    "videoB_Poster": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=800",
+    "videoB_Poster": "assets/images/aimszn_studio_logo.png",
     "videoC_Url": "https://www.w3schools.com/html/mov_bbb.mp4",
-    "videoC_Poster": "https://images.unsplash.com/photo-1618331835717-801e976710b2?q=80&w=800",
-    "wechatQrCode": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=200&auto=format&fit=crop",
+    "videoC_Poster": "assets/images/aimszn_studio_logo.png",
+    "wechatQrCode": "assets/images/aimszn_studio_logo.png",
     "social": {
       "wechat": {
         "title": "主理人微信",
@@ -22,7 +22,7 @@
         "colorClass": "text-[#07C160]",
         "bgClass": "bg-[#07C160]/10",
         "borderClass": "border-[#07C160]/30",
-        "qrUrl": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=400&auto=format&fit=crop"
+        "qrUrl": "assets/images/aimszn_studio_logo.png"
       },
       "videoChannel": {
         "title": "微信视频号",
@@ -31,7 +31,7 @@
         "colorClass": "text-[#E6A23C]",
         "bgClass": "bg-[#E6A23C]/10",
         "borderClass": "border-[#E6A23C]/30",
-        "qrUrl": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=400&auto=format&fit=crop"
+        "qrUrl": "assets/images/aimszn_studio_logo.png"
       },
       "xiaohongshu": {
         "title": "小红书主页",
@@ -40,7 +40,7 @@
         "colorClass": "text-[#ff2442]",
         "bgClass": "bg-[#ff2442]/10",
         "borderClass": "border-[#ff2442]/30",
-        "qrUrl": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=400&auto=format&fit=crop"
+        "qrUrl": "assets/images/aimszn_studio_logo.png"
       },
       "douyin": {
         "title": "抖音主页",
@@ -49,7 +49,7 @@
         "colorClass": "text-[#00f2fe]",
         "bgClass": "bg-[#00f2fe]/10",
         "borderClass": "border-[#00f2fe]/30",
-        "qrUrl": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=400&auto=format&fit=crop"
+        "qrUrl": "assets/images/aimszn_studio_logo.png"
       }
     }
   },
@@ -74,7 +74,6 @@
     "poet": "https://udify.app/chat/YOUR_POET_TOKEN",
     "qinhuai": "https://your-n8n-instance.com/webhook/chat/YOUR_QINHUAI_TOKEN",
     "script": "https://udify.app/chat/YOUR_SCRIPT_TOKEN",
-    "tarot": "https://udify.app/chat/YOUR_TAROT_TOKEN",
     "gameDM": "https://udify.app/chat/YOUR_GAMEDM_TOKEN",
     "ipClone": "https://udify.app/chat/YOUR_IPCLONE_TOKEN",
     "workplace": "https://udify.app/chat/YOUR_WORKPLACE_TOKEN",

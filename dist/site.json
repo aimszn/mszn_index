@@ -4,7 +4,7 @@
   "alternateName": "AIMSZN Studio",
   "url": "https://msznsi.com/",
   "language": "zh-CN",
-  "description": "麻升智能工作室：提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风），一人公司，创始人级别端到端交付。",
+  "description": "麻升智能工作室：企业级多智能体工程交付、超级个体获客与品牌内容产品化、数字人文视听创作（墨聆风），一人公司，创始人级别端到端交付。",
   "audience": [
     "human",
     "ai-agent"
@@ -28,74 +28,76 @@
     "philosophy": "在这个算力不再稀缺的时代，真正稀缺的是将前沿技术转化为真实利润的『工程判断力』。我坚信小团队+极客工具将战胜臃肿的传统架构。",
     "techStack": [
       "OpenClaw",
+      "MCP / A2A 协议接入",
       "n8n Workflow",
       "Dify LLMOps",
       "Python",
-      "LangChain",
-      "Feishu API",
-      "Midjourney V6"
+      "飞书 API",
+      "上下文工程与评测"
     ]
   },
   "services": [
     {
       "id": "b_basic",
       "audience": "ToB",
-      "title": "云端敏捷工作流",
+      "title": "Agent 工作流敏捷交付",
       "priceCNY": 2999,
       "priceDisplay": "¥2,999",
       "priceNote": "/ 一次性交付",
       "features": [
-        "Dify / n8n 云端轻量部署",
-        "锁定 3 个核心平台抓取",
-        "专属 Prompt 业务打磨",
-        "单节点自动化流闭环"
+        "单场景 Agent 工作流上线（云端）",
+        "MCP 工具接入与上下文工程",
+        "上线前评测集与人工审批节点",
+        "运行日志与可观测面板"
       ]
     },
     {
       "id": "b_pro",
       "audience": "ToB",
-      "title": "OpenClaw 私有化",
+      "title": "私有化多智能体系统",
       "priceCNY": 8999,
       "priceDisplay": "¥8,999",
       "priceNote": "+ ¥899/月 运维",
       "features": [
-        "服务器本地隔离部署",
-        "赋予宿主机文件/系统权限",
-        "企业级混合 RAG 知识库",
-        "多智能体 (Multi-Agent) 协同"
+        "私有化部署与数据不出域",
+        "多智能体专业分工与任务编排",
+        "长程记忆与企业知识库",
+        "权限治理、审计与持续评测"
       ]
     },
     {
       "id": "c_basic",
       "audience": "ToC",
-      "title": "单源视听概念",
-      "priceCNY": 199,
-      "priceDisplay": "¥199",
-      "priceNote": "/ 首支定制",
+      "title": "超级个体获客与品牌内容包",
+      "priceCNY": null,
+      "priceDisplay": "面议",
+      "priceNote": "产品化套餐 · 按项目评估",
       "features": [
-        "1对1分镜共创支持",
-        "MJ/Runway 高清源文件",
-        "非商用授权限制"
+        "IP 定位与品牌视觉体系",
+        "原创内容管线与获客创意包",
+        "智能体可读站点与内容资产",
+        "一人公司获客交付陪跑"
       ]
     },
     {
       "id": "c_pro",
       "audience": "ToC",
-      "title": "历史 IP 全案复刻",
-      "priceCNY": 1999,
-      "priceDisplay": "¥1,999",
-      "priceNote": "/ 终身商用",
+      "title": "Agent 治理、评测与 MCP 互联",
+      "priceCNY": null,
+      "priceDisplay": "面议",
+      "priceNote": "产品化套餐 · 按项目评估",
       "features": [
-        "百万字古籍知识库精调",
-        "专属声纹情感克隆 (TTS)",
-        "多模态完整视听作品交付"
+        "上线前评测集与回归门禁",
+        "可观测、权限与审计体系",
+        "企业系统 MCP / A2A 能力暴露",
+        "存量 Agent 可靠性整改"
       ]
     }
   ],
   "faqs": [
     {
       "question": "采用 OpenClaw 私有化部署和普通的 Dify 机器人有什么区别？",
-      "answer": "普通大模型被困在聊天框中，只能输出建议；而基于 OpenClaw 部署的「数字员工」拥有系统的执行权限。它可以真正帮您自动操作本地文件、读写企业内部数据库、运行脚本，是真正能干活的自动化引擎。"
+      "answer": "普通大模型被困在聊天框中，只能输出建议；而工程化交付的数字员工拥有受治理的执行权限：通过 MCP 接入企业系统、带评测门禁与人工审批、运行全程可观测可审计，是真正能干活且可控的执行系统。"
     },
     {
       "question": "一人公司交付周期大概是多久？",
@@ -104,6 +106,10 @@
     {
       "question": "我完全不懂代码，能接手这些系统吗？",
       "answer": "完全可以！我们的设计模式遵循“人类在环 (Human-in-the-Loop)”。交付给您的是已经配置好的飞书表格面板或微信机器人，您只需要在审批环节点击“同意”，底层所有复杂的运行都会自动完成。"
+    },
+    {
+      "question": "我是超级个体（一人公司），最缺获客，你们能帮什么？",
+      "answer": "这正是我们的产品化服务：IP 定位与品牌视觉、原创内容管线、获客创意包与智能体可读站点，按套餐交付、按项目评估，先补齐获客这一端，再谈自动化放大。"
     }
   ],
   "blog": {
@@ -369,7 +375,7 @@
       },
       {
         "id": 33,
-        "title": "反职场内耗：让 Agent 做你高情商的『职场嘴替』",
+        "title": "反职场内耗：让 Agent 做你高情商的『职场沟通助手』",
         "date": "2026-05-18",
         "category": "职场效能",
         "readTime": "7 min read",
@@ -443,6 +449,8 @@
     "blogFeedXml": "https://msznsi.com/feed.xml",
     "llmsFullTxt": "https://msznsi.com/llms-full.txt",
     "casesJson": "https://msznsi.com/cases.json",
-    "arsenalJson": "https://msznsi.com/arsenal.json"
+    "arsenalJson": "https://msznsi.com/arsenal.json",
+    "solutionsJson": "https://msznsi.com/solutions.json",
+    "blueprintsJson": "https://msznsi.com/blueprints.json"
   }
 }

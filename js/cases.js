@@ -693,7 +693,7 @@ Body: Hey! You wouldn't want to miss our exclusive Black Friday offer...` },
 1. 已自动熔断该账号的退款权限通道。
 2. 冻结关联优惠券核销。
 3. 已通过企微将恶意订单明细发送至风控总监。` },
-'price_crawler': { category: 'data', tag: '🕷️ 数据挖掘', title: '竞品价格动态爬虫', icon: '🏷️', endpoint: 'MSZN_API_CONFIG.n8n.endpoints.priceSpider', desc: '监控全网电商平台，当指定竞品的 SKU 价格低于安全线时，自动输出价格战应对策略。', placeholder: '目标竞品：X品牌护肤套装', mockResult: `【竞品价格变动】
+'price_crawler': { category: 'data', tag: '🕷️ 数据挖掘', title: '竞品价格动态监测', icon: '🏷️', endpoint: 'MSZN_API_CONFIG.n8n.endpoints.priceSpider', desc: '通过授权接口与公开合规数据源监测竞品 SKU 价格变化，输出应对策略建议。', placeholder: '目标竞品：X品牌护肤套装', mockResult: `【竞品价格变动】
 监测到 X 品牌在京东将套装价格下调至 299 元（破价）。
 
 💡 【AI 价格战建议】：
@@ -711,7 +711,7 @@ Body: Hey! You wouldn't want to miss our exclusive Black Friday offer...` },
 📊 【真实 ROI 还原】：
 头条实际 ROI：1:2.8 （建议增加 30% 预算）
 百度实际 ROI：1:1.2 （建议削减品牌词外包投放）` },
-'heatmap': { category: 'data', tag: '🗺️ 空间感知', title: '门店客流热力图解读', icon: '🚶', endpoint: 'MSZN_API_CONFIG.dify.keys.heatmapAgent', desc: '上传实体门店的高空监控热力图，AI 视觉模型自动帮您分析动线并优化商品陈列。', placeholder: '模拟上传：便利店监控热力图。', mockResult: `【动线视觉分析】
+'heatmap': { category: 'data', tag: '🗺️ 空间感知', title: '门店客流热力图解读', icon: '🚶', endpoint: 'MSZN_API_CONFIG.dify.keys.heatmapAgent', desc: '基于脱敏客流热力数据，AI 帮您分析动线并优化商品陈列。', placeholder: '模拟上传：便利店监控热力图。', mockResult: `【动线视觉分析】
 👀 发现异常：收银台右侧的“高毛利零食区”呈现冷色（蓝色），说明顾客进店后直接走向了左侧冷饮区。
 
 🛒 【陈列调整策略】：
@@ -743,7 +743,7 @@ Body: Hey! You wouldn't want to miss our exclusive Black Friday offer...` },
 'office': { category: 'efficiency', tag: '⚡ 零代码', title: '会议纪要与待办流转', icon: '💼', endpoint: 'MSZN_API_CONFIG.n8n.endpoints.officeHook', desc: '粘贴杂乱会议录音，自动排版提炼并生成飞书/钉钉待办事项。', placeholder: '粘贴会议记录：老王前端周三搞定，小李给客户报价...', mockResult: `【待办事项拆解 (已同步至飞书)】
 ✅ [研发部-老王]：周三前完成前端开发。(高)
 ✅ [销售部-小李]：发送最新报价单。(中)` },
-'legal': { category: 'efficiency', tag: '⚖️ 风险识别', title: '法务合同风险高亮器', icon: '📜', endpoint: 'MSZN_API_CONFIG.dify.keys.legalAgent', desc: '上传商务合同文本，AI 自动扫描并高亮出对己方不利的违约条款、管辖权条款。', placeholder: '上传合作协议草案...', mockResult: `🚨 【发现 2 处重大法律风险】
+'legal': { category: 'efficiency', tag: '⚖️ 风险识别', title: '法务合同风险高亮器', icon: '📜', endpoint: 'MSZN_API_CONFIG.dify.keys.legalAgent', desc: '上传商务合同文本，AI 扫描并高亮风险条款供法务复核，不构成法律意见。', placeholder: '上传合作协议草案...', mockResult: `🚨 【发现 2 处重大法律风险】
 
 1. 管辖权争议 (第 8.2 条)：
 原意为“发生争议由甲方所在地法院管辖”。
@@ -762,7 +762,7 @@ Body: Hey! You wouldn't want to miss our exclusive Black Friday offer...` },
 🛑 【废标风险拦截测试】：
 扫描发现：在第 45 页的《资质证明附件》中，检测到上传的 ISO9001 扫描件为【黑白复印件】且【未见红色公章】！
 警告：这极其容易触发废标条款！请立即替换为加盖红章的原件扫描件。` },
-'compensation': { category: 'efficiency', tag: '💰 智能理赔', title: '差评自动定损与快速赔付', icon: '🤝', endpoint: 'MSZN_API_CONFIG.n8n.endpoints.autoComp', desc: '识别电商平台的中差评，结合商品价值和客户等级，自动决定是否触发秒赔/补发流程。', placeholder: '买家反馈：水果收到坏了两个，太坑了。', mockResult: `【定损与理赔执行】
+'compensation': { category: 'efficiency', tag: '💰 智能理赔', title: '差评定损建议与人工赔付', icon: '🤝', endpoint: 'MSZN_API_CONFIG.n8n.endpoints.autoComp', desc: '识别电商平台中差评并给出定损建议，赔付与补发经人工审批后执行。', placeholder: '买家反馈：水果收到坏了两个，太坑了。', mockResult: `【定损与理赔执行】
 识别到客诉：坏果 (数量:2)。客单价较低，且该客户为 4 星优质老客。
 
 🤖 【执行动作】：
@@ -785,12 +785,6 @@ D --> E[飞书推送至对应的销售组]
 标记为 [P0 紧急]，跳过一线客服，直接转发给客户成功总监，并触发钉钉电话强提醒。` },
 
 // ================= hr =================
-'mood': { category: 'hr', tag: '❤️ 情感关怀', title: '员工情绪与离职预警', icon: '🎭', endpoint: 'MSZN_API_CONFIG.n8n.endpoints.hrMood', desc: '分析内部通讯工具中的工作强度、请假频率等非敏感脱敏数据，预测离职风险。', placeholder: '某核心骨干最近一个月请了3次半天假，钉钉回复字数变少。', mockResult: `⚠️ 【离职风险预警】
-该员工（核心研发岗）近期活跃度模型发生突变，且频繁在周五/周一请假半天（高概率为外出面试）。
-离职概率评估：85%
-
-💡 HR 建议动作：
-建议业务线主管在本周内安排一次非正式的 1V1 咖啡闲聊，了解其近期项目压力及职级诉求。` },
 'okr': { category: 'hr', tag: '🎯 目标管理', title: '千人千面 OKR 拆解助手', icon: '🎯', endpoint: 'MSZN_API_CONFIG.dify.keys.okrAgent', desc: '输入公司年度战略大目标，AI 自动向下拆解到各部门乃至个人的周级别 Key Results。', placeholder: '公司 O：下半年实现营收翻倍 (1000万)。', mockResult: `【OKR 智能拆解矩阵】
 
 🎯 销售部 KR：
@@ -800,13 +794,6 @@ D --> E[飞书推送至对应的销售组]
 🎯 产研部 KR：
 - KR1：在 8 月前上线“尊享版”以支撑高客单价策略。
 - KR2：重构 CRM 系统，使线索流转耗时缩短 40%。` },
-'interview': { category: 'hr', tag: '🎤 AI 面试官', title: '候选人面试智能评分', icon: '🎙️', endpoint: 'MSZN_API_CONFIG.n8n.endpoints.interview', desc: '基于录音转写，对候选人的回答进行逻辑清晰度、抗压能力、专业匹配度多维打分。', placeholder: '面试录音片段分析...', mockResult: `【候选人 360° 评估报告】
-
-表达逻辑：A- (STAR法则运用熟练，能清晰讲述项目难点)
-专业技能：B+ (提及了 Kubernetes 的容灾，但深度追问时稍显犹豫)
-文化契合：A (展现出极强的自驱力和对加班的客观认知)
-
-综合建议：强烈推荐进入二面，建议下一轮侧重考察其底层源码级深度。` },
 'weekly': { category: 'hr', tag: '📝 自动文秘', title: '高管周报自动汇总生成', icon: '📅', endpoint: 'MSZN_API_CONFIG.dify.keys.weeklyAgent', desc: '自动抓取 Jira、GitLab、CRM 中的客观数据，为团队长生成图文并茂的管理周报。', placeholder: '一键生成本周产研与销售数据周报。', mockResult: `【团队周报自动生成完毕】
 
 📈 核心指标：
@@ -852,18 +839,12 @@ AI 智能调整：已自动增加北京团队在夜班时段（北京时间凌�
 - "Frisbee" 是注册商标，已替换为 "Flying disc"。
 
 🇺🇸 【本土化润色】：文案已调整为更符合北美 Gen-Z 审美的俚语表达。` },
-'medical': { category: 'industry', tag: '🏥 大健康', title: '医疗处方前置审核', icon: '💊', endpoint: 'MSZN_API_CONFIG.n8n.endpoints.medical', desc: '结合《药典》知识库，审核互联网医院开具的处方是否存在配伍禁忌。', placeholder: '处方：头孢拉定 + 藿香正气水。', mockResult: `☠️ 【严重配伍禁忌拦截】
-
-警报：藿香正气水含有 40%-50% 乙醇（酒精）。
-头孢类药物与酒精相遇会引发严重的【双硫仑样反应】，严重可致死！
-
-拦截动作：处方已被强制驳回，并向开方医生发送高优先级安全弹窗警告。` },
-'catering': { category: 'industry', tag: '🍽️ 餐饮零售', title: '后厨浪费与卫生视觉巡检', icon: '🍳', endpoint: 'MSZN_API_CONFIG.dify.keys.catering', desc: '接入后厨摄像头，利用视觉大模型识别员工是否戴口罩，以及泔水桶的浪费异常。', placeholder: '接入 3 号后厨摄像头画面。', mockResult: `【后厨视觉合规报告】
+'catering': { category: 'industry', tag: '🍽️ 餐饮零售', title: '后厨浪费与卫生视觉巡检', icon: '🍳', endpoint: 'MSZN_API_CONFIG.dify.keys.catering', desc: '明厨亮灶场景下，利用视觉模型识别后厨卫生规范与食材浪费异常。', placeholder: '接入 3 号后厨摄像头画面。', mockResult: `【后厨视觉合规报告】
 
 😷 卫生违规：11:32 分，2 号切配岗位员工未正确佩戴口罩（漏出鼻子），已记录并推送到店长。
 
 🗑️ 成本预警：昨日晚市泔水桶倾倒量高出基准线 35%。经识别，大量完整蔬菜边角料被丢弃。建议复盘切配 SOP，预计每月可挽回成本 4000 元。` },
-'realestate': { category: 'industry', tag: '🏠 房地产', title: '带看录音智能质检', icon: '🏢', endpoint: 'MSZN_API_CONFIG.n8n.endpoints.realestate', desc: '分析房产中介带看客户时的录音，判断是否充分介绍了核心卖点并逼单。', placeholder: '分析销售“小刘”长达 40 分钟的带看录音。', mockResult: `【带看质检与成交预测】
+'realestate': { category: 'industry', tag: '🏠 房地产', title: '带看录音智能质检', icon: '🏢', endpoint: 'MSZN_API_CONFIG.n8n.endpoints.realestate', desc: '分析经授权的带看录音，复盘核心卖点介绍完整度，辅助销售培训。', placeholder: '分析销售“小刘”长达 40 分钟的带看录音。', mockResult: `【带看质检与成交预测】
 
 🎙️ 过程拆解：
 - 卖点覆盖度：60%（漏讲了学区政策这一核心优势）。
@@ -898,12 +879,6 @@ AI 智能调整：已自动增加北京团队在夜班时段（北京时间凌�
 
 🗺️ AI 重新规划：
 建议车队改走大广高速绕开降雪中心，虽然增加 120 公里路程，但预计能准时送达，避免 30 万元的生鲜损毁违约金。` },
-'agriculture': { category: 'industry', tag: '🌾 智慧农业', title: '病虫害视觉识别与农药配比', icon: '🌱', endpoint: 'MSZN_API_CONFIG.dify.keys.agri', desc: '农户拍照上传叶片，视觉模型秒级识别病虫害种类，并给出精确到毫升的用药指导。', placeholder: '上传一张长满褐色斑点的水稻叶片照片。', mockResult: `【农业专家 AI 诊断】
-🔍 确诊结果：稻瘟病（急性型）
-
-🧪 科学用药指导：
-当前病害处于爆发初期，建议立即使用 75% 三环唑可湿性粉剂。
-您的稻田面积为 50 亩，用药量测算：需购买 1.5 公斤，按 1:1000 比例兑水喷雾。切记在晴天下午 4 点后作业，避开高温！` }
 };
 
 let currentArsenal = 'seo';
@@ -1394,7 +1369,7 @@ if (intent === "refund" && sentiment_score < 0.3) {
             "[SUCCESS] Shopify API Refund processed. SMS apology sent."
         ]
     },
-    "TikTok 爆款短视频矩阵分发器": {
+    "原创短视频内容分发管线": {
         before: `2 名运营每天花费 4 小时刷榜、2 小时写脚本，人工同步多账号。每天产出视频上限为 5-8 条。`,
         after: `通过 Dify Agent 每天定时抓取爆款趋势，自动调用大模型生成 50 套符合账号人设 of 短视频脚本并自动分发，将运营团队变成矩阵主理人。`,
         codeTitle: `Dify Workflow / Viral_Prompt`,
