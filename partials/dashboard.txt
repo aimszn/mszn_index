@@ -62,6 +62,7 @@
                 </div>
             </div>
 
+            <p class="text-xs text-slate-500 mb-4">本大盘数字为示例演示数据，用于展示可交付的监控与分析形态，不构成真实运营指标或效果承诺。智能体与开发者可直接读取 <a href="/dashboard.json" class="text-cyan-400 hover:underline">dashboard.json</a> 获取全部视角数据（与本板块同源，已标注示例性质）。</p>
             <div class="flex flex-wrap justify-end items-center gap-3 mb-6">
                 <span class="text-xs text-slate-500">导出当前视角的全部图表数据，可用 Excel / Numbers 打开</span>
                 <button type="button" data-action="export-dashboard-csv" id="dash-export-csv-btn"
