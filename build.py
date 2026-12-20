@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'pricingJson': 'https://msznsi.com/pricing.json',
         },
     }
 
@@ -527,6 +528,74 @@ def build_blueprints_json():
     print(f'  [OK] data/blueprints.json + data/c-blueprints.json -> '
           f'blueprints.json + dist/blueprints.json ({len(blueprints)} 条蓝图)')
 
+def build_pricing_json():
+    """由页面同源 data/pricing.json 生成 pricing.json（根目录与 dist 各一份）。
+
+    定价卡片（麻升智能 ToB 2 项 + 墨影聆风 ToC 2 项）由此数据渲染；
+    site.json 虽含服务摘要，智能体仍缺一个只讲定价、可直接引用的
+    稳定文件。数值字段只在页面明示数字价时给出（priceCNY），
+    「面议」项 priceCNY 为 null、priceType 为 quote，绝不推算价格；
+    运维等附加费用保留页面原文 priceNote，不拆解编造。构建时校验
+    方案齐全、功能清单非空，不合格直接报错，不静默产出残缺索引。
+    """
+    pricing = json.loads(read_file(os.path.join(ROOT, 'data/pricing.json')))
+    expected = ['b_basic', 'b_pro', 'c_basic', 'c_pro']
+    if list(pricing) != expected:
+        raise ValueError(f'data/pricing.json 方案 {list(pricing)} 与预期 {expected} 不一致')
+    plans = []
+    for plan_id in expected:
+        plan = pricing[plan_id]
+        if not plan.get('title') or not plan.get('features'):
+            raise ValueError(f'data/pricing.json {plan_id} 缺标题或功能清单')
+        digits = plan['price'].replace(',', '')
+        numeric = digits.isdigit()
+        if not numeric and plan['price'] != '面议':
+            raise ValueError(f'data/pricing.json {plan_id} 价格无法识别: {plan["price"]}')
+        audience = 'ToB' if plan_id.startswith('b_') else 'ToC'
+        plans.append({
+            'id': plan_id,
+            'audience': audience,
+            'audienceLabel': '企业自动化服务' if audience == 'ToB' else '超级个体与 Agent 工程服务',
+            'title': plan['title'],
+            'currency': 'CNY',
+            'priceType': 'fixed' if numeric else 'quote',
+            'priceCNY': int(digits) if numeric else None,
+            'priceDisplay': ('¥' + plan['price']) if numeric else plan['price'],
+            'priceNote': plan['desc'],
+            'features': plan['features'],
+            'location': f"{SITE_URL}/#view={'masheng' if audience == 'ToB' else 'moying'}",
+        })
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室服务定价索引',
+        'url': f'{SITE_URL}/pricing.json',
+        'language': 'zh-CN',
+        'description': '全部 4 项服务方案的标题、价格（人民币）、计价说明与功能清单：企业自动化服务 2 项、超级个体与 Agent 工程服务 2 项。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#view=masheng',
+        'generatedFrom': ['data/pricing.json'],
+        'note': '本文件由构建脚本从官网定价卡片同源数据生成，内容与官网页面一致；priceCNY 仅在页面明示数字价时给出，「面议」项为 null、须按项目评估报价，priceNote 为页面计价说明原文（含运维等附加费用）；价格以官网当前展示为准，正式合作请通过联系方式确认具体需求与报价。',
+        'count': len(plans),
+        'plans': plans,
+        'contact': {'email': 'mszn@msznsi.com', 'salesEmail': 'sales@msznsi.com', 'wechat': 'AIMSZN'},
+        'links': {
+            'home': f'{SITE_URL}/',
+            'masheng': f'{SITE_URL}/#view=masheng',
+            'moying': f'{SITE_URL}/#view=moying',
+            'pricingJson': f'{SITE_URL}/pricing.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'pricing.json'),
+                os.path.join(DIST, 'pricing.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/pricing.json -> pricing.json + '
+          f'dist/pricing.json ({len(plans)} 项服务方案)')
+
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -736,6 +805,7 @@ def generate_llms_full():
     out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
     out.append('- 行业方案机器可读索引：https://msznsi.com/solutions.json（7 个行业的痛点/解法/ROI 测算示例，构建时从页面同源数据生成）')
     out.append('- 工作流蓝图机器可读索引：https://msznsi.com/blueprints.json（ToB/ToC 全部蓝图的标题/说明/流程节点/预期成效，构建时从页面同源数据生成；预期成效为页面展示文案，不构成承诺）')
+    out.append('- 服务定价机器可读索引：https://msznsi.com/pricing.json（4 项方案的价格/计价说明/功能清单，构建时从页面同源数据生成；面议项不推算价格）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -936,6 +1006,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成服务定价机器可读索引（智能体免解析 JS 获取 4 项方案价格）
+    build_pricing_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
