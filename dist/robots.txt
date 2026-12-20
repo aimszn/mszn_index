@@ -9,6 +9,7 @@
 # AI 兵器谱机器可读索引: https://msznsi.com/arsenal.json
 # 行业方案机器可读索引: https://msznsi.com/solutions.json
 # 工作流蓝图机器可读索引: https://msznsi.com/blueprints.json
+# 联系方式机器可读索引: https://msznsi.com/contact.json
 
 User-agent: *
 Allow: /

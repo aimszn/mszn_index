@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室联系方式索引",
+  "url": "https://msznsi.com/contact.json",
+  "language": "zh-CN",
+  "description": "麻升智能工作室分用途联系邮箱、微信与联系人卡片，供真人与智能体按商务合作/售后客服/课程咨询等用途选择联系渠道。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "sourceOfTruth": "https://msznsi.com/#contact",
+  "generatedFrom": [
+    "contact.vcf",
+    "data/config.json (base)"
+  ],
+  "note": "本文件由构建脚本从官网联系人卡片 contact.vcf 解析生成，并与页面配置交叉校验，内容与官网页面一致；请按 purpose 选择邮箱，primary 为官网主邮箱。",
+  "organization": "麻升智能工作室",
+  "website": "https://msznsi.com/",
+  "wechat": "AIMSZN",
+  "count": 4,
+  "channels": [
+    {
+      "purpose": "官网主邮箱",
+      "email": "mszn@msznsi.com",
+      "mailto": "mailto:mszn@msznsi.com",
+      "primary": true
+    },
+    {
+      "purpose": "商务合作",
+      "email": "sales@msznsi.com",
+      "mailto": "mailto:sales@msznsi.com",
+      "primary": false
+    },
+    {
+      "purpose": "售后客服",
+      "email": "support@msznsi.com",
+      "mailto": "mailto:support@msznsi.com",
+      "primary": false
+    },
+    {
+      "purpose": "课程咨询",
+      "email": "course@msznsi.com",
+      "mailto": "mailto:course@msznsi.com",
+      "primary": false
+    }
+  ],
+  "links": {
+    "home": "https://msznsi.com/",
+    "contact": "https://msznsi.com/#contact",
+    "contactJson": "https://msznsi.com/contact.json",
+    "contactVcard": "https://msznsi.com/contact.vcf",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}
