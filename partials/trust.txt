@@ -235,7 +235,7 @@
                 <div class="flex items-center gap-8 mb-10 relative z-10">
                     <img id="founder-avatar" src="" alt="麻升智能工作室创始人头像"
                         class="w-32 h-32 rounded-3xl object-cover border-2 border-slate-700 shadow-[0_20px_40px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform duration-500"
-                        onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=200&auto=format&fit=crop';">
+                        onerror="this.onerror=null; this.src='assets/images/aimszn_studio_logo.png';">
                     <div>
                         <h3 id="founder-name" class="text-4xl font-black text-white mb-3 tracking-tight"></h3>
                         <span id="founder-role"
@@ -459,7 +459,7 @@
                                 API 宕机自动重试与降级 <span class="text-[10px] border border-cyan-500/50 text-cyan-400 px-2 py-0.5 rounded font-mono">高可用切换</span>
                             </h4>
                             <p class="text-sm text-slate-400 leading-relaxed">
-                                若 OpenAI 等主干道大模型接口受限或崩溃，系统会在 <span class="text-white font-medium">0.1 秒内无缝切换</span>至备用的 Claude 3.5 或本地 DeepSeek 线路。让您的自动化流水线真正实现永不中断。
+                                若 OpenAI 等主干道大模型接口受限或崩溃，系统会在 <span class="text-white font-medium">0.1 秒内无缝切换</span>至备用的 前沿模型 或本地 DeepSeek 线路。让您的自动化流水线真正实现永不中断。
                             </p>
                         </div>
                     </div>

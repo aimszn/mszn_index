@@ -5,19 +5,19 @@
 
 Object.assign(window.WorkspaceUI, {
     promoTone: 'sensory',
-    promoSelectedImage: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?q=80&w=600',
+    promoSelectedImage: 'assets/images/covers/cover-local.svg',
     promoLikeActive: false,
     promoLikeCount: 99,
     promoLatelyData: null,
 
     promoImages: {
-        coffee: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?q=80&w=600',
-        bakery: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&w=600',
-        flowers: 'https://images.unsplash.com/photo-1561181286-d3fee7d55364?q=80&w=600',
-        boutique: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=600',
-        dining: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=600',
-        beauty: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=600',
-        wellness: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=600'
+        coffee: 'assets/images/covers/cover-local.svg',
+        bakery: 'assets/images/covers/cover-local.svg',
+        flowers: 'assets/images/covers/cover-local.svg',
+        boutique: 'assets/images/covers/cover-local.svg',
+        dining: 'assets/images/covers/cover-local.svg',
+        beauty: 'assets/images/covers/cover-local.svg',
+        wellness: 'assets/images/covers/cover-local.svg'
     },
 
     renderLocalPromo: function(title, icon) {

@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室工作流蓝图索引",
+  "url": "https://msznsi.com/blueprints.json",
+  "language": "zh-CN",
+  "description": "工作流蓝图：企业自动化方案（ToB）与数字人文视听方案（ToC）的标题、说明、流程节点与预期成效。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "sourceOfTruth": "https://msznsi.com/#view=masheng",
+  "generatedFrom": [
+    "data/blueprints.json",
+    "data/c-blueprints.json"
+  ],
+  "note": "本文件由构建脚本从官网蓝图卡片同源数据生成，内容与官网页面一致；expectedOutcome 为页面展示的预期成效文案，不构成效果承诺，实际成效以需求评估与正式合作为准。官网为单页站点，单条蓝图无独立 URL，ToB 蓝图见 https://msznsi.com/#view=masheng ，ToC 蓝图见 https://msznsi.com/#view=moying 。",
+  "count": 7,
+  "categories": [
+    {
+      "id": "ToB",
+      "label": "企业自动化方案蓝图",
+      "count": 4,
+      "location": "https://msznsi.com/#view=masheng"
+    },
+    {
+      "id": "ToC",
+      "label": "数字人文视听方案蓝图",
+      "count": 3,
+      "location": "https://msznsi.com/#view=moying"
+    }
+  ],
+  "blueprints": [
+    {
+      "audience": "ToB",
+      "audienceLabel": "企业自动化方案蓝图",
+      "title": "竞品与行业情报洞察",
+      "description": "通过授权 API、RSS 与公开合规数据源汇聚竞品动态，生成结构化行业日报，消除信息差。",
+      "workflow": [
+        "授权数据源",
+        "模型清洗归类",
+        "飞书多维表格",
+        "企微日报推送"
+      ],
+      "expectedOutcome": "示例测算：每周节省约 12 小时调研",
+      "location": "https://msznsi.com/#view=masheng"
+    },
+    {
+      "audience": "ToB",
+      "audienceLabel": "企业自动化方案蓝图",
+      "title": "跨域多语言销售 SDR",
+      "description": "打通海外社交媒体官方接口，实时意图识别并跨时区自动分配高意向线索，关键回复人工审批。",
+      "workflow": [
+        "WhatsApp 官方 API",
+        "意图分类 Agent",
+        "多语种回复草稿",
+        "CRM 录入"
+      ],
+      "expectedOutcome": "示例测算：线索响应进入分钟级",
+      "location": "https://msznsi.com/#view=masheng"
+    },
+    {
+      "audience": "ToB",
+      "audienceLabel": "企业自动化方案蓝图",
+      "title": "研发代码审查与评测门禁",
+      "description": "每次代码提交自动触发模型审查与评测集回归，发现安全漏洞并补全单测，合并前人工确认。",
+      "workflow": [
+        "GitHub Webhook",
+        "前沿代码模型",
+        "评测集回归",
+        "PR Comment"
+      ],
+      "expectedOutcome": "示例测算：缺陷遗留显著下降",
+      "location": "https://msznsi.com/#view=masheng"
+    },
+    {
+      "audience": "ToB",
+      "audienceLabel": "企业自动化方案蓝图",
+      "title": "超级个体内容与获客管线",
+      "description": "从选题研究到原创图文与短视频脚本，品牌内容管线与获客创意一体化，发布前人工审核。",
+      "workflow": [
+        "选题与竞品研究",
+        "原创内容生成",
+        "视觉资产生成",
+        "多平台分发"
+      ],
+      "expectedOutcome": "示例测算：内容产能数倍提升",
+      "location": "https://msznsi.com/#view=masheng"
+    },
+    {
+      "audience": "ToC",
+      "audienceLabel": "数字人文视听方案蓝图",
+      "title": "墨聆风数字人诗词管线",
+      "description": "本站在产的真实管线：干声时钟锁定、口型同步门禁、强制对齐字幕与嘴部质检，产出声画一致的诗词鉴赏短片。",
+      "workflow": [
+        "母版干声",
+        "口型同步",
+        "字幕与质检"
+      ],
+      "expectedOutcome": "真实在产 · 周更生产",
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "audience": "ToC",
+      "audienceLabel": "数字人文视听方案蓝图",
+      "title": "超级个体品牌内容管线",
+      "description": "为一人公司搭建定位、选题、原创内容与分发管线，解决构建易、获客难的结构性缺失。",
+      "workflow": [
+        "IP 定位",
+        "原创内容",
+        "获客分发"
+      ],
+      "expectedOutcome": "产品化套餐 · 面议",
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "audience": "ToC",
+      "audienceLabel": "数字人文视听方案蓝图",
+      "title": "数字人文视听资产管线",
+      "description": "诗词、音乐与东方美学视觉的端到端创作管线，人物一致性与声画一致性双门禁。",
+      "workflow": [
+        "文本与分镜",
+        "视觉生成",
+        "声景合成"
+      ],
+      "expectedOutcome": "按项目评估",
+      "location": "https://msznsi.com/#view=moying"
+    }
+  ],
+  "links": {
+    "home": "https://msznsi.com/",
+    "masheng": "https://msznsi.com/#view=masheng",
+    "moying": "https://msznsi.com/#view=moying",
+    "blueprintsJson": "https://msznsi.com/blueprints.json",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}

@@ -211,7 +211,7 @@ const Renderers = {
                     <p class="text-sm text-slate-400 leading-relaxed font-light flex-1">${agent.desc}</p>
                     <div class="mt-8 pt-6 border-t border-slate-800/80">
                         <button data-action="open-agent" data-title="${agent.title}" data-url-key="${agent.urlKey}" class="w-full py-3.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-bold text-sm ${agent.theme.btn} transition-all flex items-center justify-center gap-2 focus:outline-none">
-                            <span>🚀 【进入沉浸工作台】</span>
+                            <span>🚀 咨询此服务</span>
                             <span class="opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all">→</span>
                         </button>
                     </div>
@@ -258,7 +258,7 @@ const Renderers = {
                 <div class="flex items-center justify-between pt-5 border-t border-slate-800/80 mt-auto">
                     <div class="flex items-center gap-1.5 text-[10px] text-slate-500 font-mono">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        ${res.downloads} 次获取
+                        ${res.access || (res.downloads + ' 次获取')}
                     </div>
                     <button data-action="open-qrcode" data-platform="wechat" class="text-[10px] font-bold text-white bg-slate-800 hover:bg-${res.color}-600 px-4 py-2 rounded-lg transition-colors shadow-sm focus:outline-none flex items-center gap-1.5">
                         扫码免费领 <span class="opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">→</span>
@@ -314,7 +314,7 @@ const Renderers = {
                     <div class="flex flex-wrap gap-1.5 mb-4">${tagsHtml}</div>
                     <p class="text-xs text-slate-400 leading-relaxed font-light flex-1">${emp.desc}</p>
                     <button data-action="open-agent" data-title="${emp.title}" data-url-key="${emp.urlKey}" class="w-full mt-6 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white font-bold text-xs hover:bg-${emp.color}-600 hover:border-${emp.color}-500 transition-all flex items-center justify-center gap-2 shadow-[0_0_10px_rgba(0,0,0,0.2)] group-hover:shadow-[0_0_20px_rgba(var(--${emp.color}-500),0.3)] focus:outline-none">
-                        <span>🚀 【进入沉浸工作台】</span>
+                        <span>🚀 咨询此服务</span>
                         <span class="opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all">→</span>
                     </button>
                     <button data-action="copy-employee-brief" data-idx="${all.indexOf(emp)}" class="w-full mt-2 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-xs font-bold hover:text-white hover:border-${emp.color}-500/50 transition-colors focus:outline-none">📋 复制员工简介</button>
@@ -430,7 +430,7 @@ const Renderers = {
             avatarEl.alt = f.name + '，麻升智能工作室创始人头像';
             avatarEl.onerror = function () {
                 avatarEl.onerror = null;
-                avatarEl.src = 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=200&auto=format&fit=crop';
+                avatarEl.src = 'assets/images/aimszn_studio_logo.png';
             };
         }
         const stackContainer = document.getElementById('founder-stack');
@@ -519,7 +519,7 @@ const Renderers = {
             pc.innerHTML = `
                 <div class="p-10 sm:p-14 rounded-[40px] glass-card text-center border-slate-800 relative group hover:border-pink-500/30 transition-all flex flex-col h-full shadow-2xl">
                     <h4 class="text-2xl font-black text-white mb-3 font-serif tracking-tight">${cp.c_basic.title}</h4>
-                    <div class="text-6xl font-black text-white my-8 font-mono">¥${cp.c_basic.price}<span class="text-sm text-slate-500 font-normal block mt-3 font-sans uppercase tracking-widest">${cp.c_basic.desc}</span></div>
+                    <div class="text-6xl font-black text-white my-8 font-mono">${/^\d/.test(cp.c_basic.price) ? '¥' + cp.c_basic.price : cp.c_basic.price}<span class="text-sm text-slate-500 font-normal block mt-3 font-sans uppercase tracking-widest">${cp.c_basic.desc}</span></div>
                     <div class="flex-1 mb-10 space-y-4">${c_basic_features_html}</div>
                     <button data-action="scroll-contact" class="w-full py-4 sm:py-5 rounded-2xl bg-slate-800 text-white font-bold hover:bg-slate-700 transition-colors mt-auto text-lg border border-slate-700 shadow-inner">个人尝鲜定制</button>
                     <button data-action="copy-pricing-plan" data-plan="c_basic" class="w-full mt-3 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-sm font-bold hover:text-white hover:border-slate-500 transition-colors">复制方案</button>
@@ -527,7 +527,7 @@ const Renderers = {
                 <div class="p-10 sm:p-14 rounded-[40px] border-2 border-pink-500 bg-pink-950/20 relative shadow-[0_20px_60px_rgba(236,72,153,0.15)] text-center flex flex-col h-full">
                     <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs font-black px-6 py-2 rounded-full shadow-[0_5px_15px_rgba(236,72,153,0.5)] tracking-widest uppercase border border-pink-300/50">IP 孵化首选</div>
                     <h4 class="text-2xl font-black text-white mb-3 font-serif tracking-tight">${cp.c_pro.title}</h4>
-                    <div class="text-6xl font-black text-white my-8 font-mono drop-shadow-md">¥${cp.c_pro.price}<span class="text-sm text-pink-400/80 font-bold block mt-3 font-sans uppercase tracking-widest">${cp.c_pro.desc}</span></div>
+                    <div class="text-6xl font-black text-white my-8 font-mono drop-shadow-md">${/^\d/.test(cp.c_pro.price) ? '¥' + cp.c_pro.price : cp.c_pro.price}<span class="text-sm text-pink-400/80 font-bold block mt-3 font-sans uppercase tracking-widest">${cp.c_pro.desc}</span></div>
                     <div class="flex-1 mb-10 space-y-4">${c_pro_features_html}</div>
                     <button data-action="scroll-contact" class="w-full py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-pink-600 to-purple-600 text-white font-black hover:scale-[1.02] transition-transform shadow-[0_10px_30px_rgba(236,72,153,0.4)] mt-auto text-lg border border-pink-400/30">启动商业全案</button>
                     <button data-action="copy-pricing-plan" data-plan="c_pro" class="w-full mt-3 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-sm font-bold hover:text-white hover:border-slate-500 transition-colors">复制方案</button>
@@ -755,7 +755,7 @@ const Renderers = {
                         <h5 class="${titleClass} font-black text-white group-hover:text-cyan-400 transition-colors tracking-tight">${b.title}</h5>
                         <p class="text-slate-400 ${summaryClass} leading-relaxed font-light">${b.summary}</p>
                         <div class="mt-auto flex items-center gap-3 sm:gap-4 pt-5 sm:pt-6 border-t border-slate-800/80 w-full shrink-0">
-                            <img src="${SITE_CONFIG_DATA.founder ? SITE_CONFIG_DATA.founder.avatar : ''}" alt="${SITE_CONFIG_DATA.founder ? SITE_CONFIG_DATA.founder.name + ' 头像' : '作者头像'}" class="w-8 h-8 rounded-xl object-cover border border-slate-700 shadow-inner shrink-0" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=100&auto=format&fit=crop';">
+                            <img src="${SITE_CONFIG_DATA.founder ? SITE_CONFIG_DATA.founder.avatar : ''}" alt="${SITE_CONFIG_DATA.founder ? SITE_CONFIG_DATA.founder.name + ' 头像' : '作者头像'}" class="w-8 h-8 rounded-xl object-cover border border-slate-700 shadow-inner shrink-0" onerror="this.onerror=null; this.src='assets/images/aimszn_studio_logo.png';">
                             <div class="min-w-0 flex-1">
                                 <span class="block text-[11px] sm:text-xs font-bold text-slate-200 mb-0.5 truncate">${SITE_CONFIG_DATA.founder ? SITE_CONFIG_DATA.founder.name : 'Author'}</span>
                                 <span class="block text-[8px] sm:text-[9px] text-slate-500 font-mono uppercase tracking-widest truncate">Architect</span>
@@ -3169,7 +3169,7 @@ async function bootstrap() {
                     el.src = b.logo;
                     el.onerror = function () {
                         el.onerror = null;
-                        el.src = 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=100&auto=format&fit=crop';
+                        el.src = 'assets/images/aimszn_studio_logo.png';
                     };
                 }
             });
@@ -3184,7 +3184,7 @@ async function bootstrap() {
                 el.src = SITE_CONFIG_DATA.media.wechatQrCode;
                 el.onerror = function () {
                     el.onerror = null;
-                    el.src = 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=200&auto=format&fit=crop';
+                    el.src = 'assets/images/aimszn_studio_logo.png';
                 };
             }
         });
