@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室 AI 视觉沙盒演示预设索引",
+  "url": "https://msznsi.com/sandbox.json",
+  "language": "zh-CN",
+  "description": "墨影聆风数字造境控制台 AI 视觉沙盒的演示预设：核心意象、光影材质、英文生成提示词与示例图。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "sourceOfTruth": "https://msznsi.com/#view=moying",
+  "generatedFrom": [
+    "data/sandbox-mocks.json"
+  ],
+  "note": "本文件由构建脚本从官网沙盒同源数据生成，内容与官网页面一致；presets 为前端演示预设（页面选择对应意象与光影后展示该提示词与示例图），不是实时生成结果，示例图为风格占位图，不构成生成效果承诺。官网为单页站点，沙盒见 https://msznsi.com/#view=moying 。",
+  "count": 3,
+  "presets": [
+    {
+      "subject": "赛博武侠",
+      "lighting": "霓虹体积光",
+      "keywords": [
+        "赛博武侠",
+        "霓虹体积光"
+      ],
+      "prompt": "A cyberpunk wuxia warrior standing on a neon-lit temple roof, volumetric neon lighting cutting through dense fog, cinematic lighting, 8k, photorealistic --ar 16:9",
+      "resultImage": "https://msznsi.com/assets/images/covers/gallery-style-1.svg",
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "subject": "汉服少女",
+      "lighting": "丁达尔晨光",
+      "keywords": [
+        "汉服少女",
+        "丁达尔晨光"
+      ],
+      "prompt": "Beautiful Chinese girl in delicate traditional Hanfu, morning Tyndall effect light shining through bamboo forest, soft rim lighting, ethereal, masterpiece, 85mm lens --ar 3:4",
+      "resultImage": "https://msznsi.com/assets/images/covers/gallery-style-2.svg",
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "subject": "禅意茶室",
+      "lighting": "胶片颗粒感",
+      "keywords": [
+        "禅意茶室",
+        "胶片颗粒感"
+      ],
+      "prompt": "Minimalist Zen tea room, bonsai tree, soft ambient light, analog film photography, 35mm, subtle film grain, nostalgic and calm vibe --style raw --ar 1:1",
+      "resultImage": "https://msznsi.com/assets/images/covers/gallery-style-3.svg",
+      "location": "https://msznsi.com/#view=moying"
+    }
+  ],
+  "links": {
+    "home": "https://msznsi.com/",
+    "moying": "https://msznsi.com/#view=moying",
+    "sandboxJson": "https://msznsi.com/sandbox.json",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}

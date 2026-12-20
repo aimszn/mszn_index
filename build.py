@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'sandboxJson': 'https://msznsi.com/sandbox.json',
         },
     }
 
@@ -527,6 +528,70 @@ def build_blueprints_json():
     print(f'  [OK] data/blueprints.json + data/c-blueprints.json -> '
           f'blueprints.json + dist/blueprints.json ({len(blueprints)} 条蓝图)')
 
+def build_sandbox_json():
+    """由页面同源 data/sandbox-mocks.json 生成 sandbox.json。
+
+    墨影聆风「数字造境控制台」AI 视觉沙盒有 3 组演示预设（核心意象 +
+    光影材质 -> 英文提示词 + 示例图），此前智能体只能解析单页 JS 才能
+    拿到；本文件给稳定的机器可读索引，字段与页面可选标签、生成后展示
+    的提示词一致。note 明确这是前端演示预设、非实时生成结果，
+    示例图为风格占位图，不构成生成效果承诺。根目录与 dist/ 各写一份。
+    """
+    items = json.loads(read_file(os.path.join(ROOT, 'data/sandbox-mocks.json')))
+    if not items:
+        raise ValueError('data/sandbox-mocks.json 为空，无法生成 sandbox.json')
+    presets = []
+    for item in items:
+        keywords = item.get('keywords', [])
+        if len(keywords) != 2:
+            raise ValueError(f"沙盒预设 keywords 应为 [意象, 光影] 两项: {keywords}")
+        result_img = item['resultImg']
+        if not os.path.exists(os.path.join(ROOT, result_img)):
+            raise ValueError(f'沙盒预设示例图不存在: {result_img}')
+        presets.append({
+            'subject': keywords[0],
+            'lighting': keywords[1],
+            'keywords': keywords,
+            'prompt': item['prompt'],
+            'resultImage': f'{SITE_URL}/{result_img}',
+            'location': f'{SITE_URL}/#view=moying',
+        })
+
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室 AI 视觉沙盒演示预设索引',
+        'url': f'{SITE_URL}/sandbox.json',
+        'language': 'zh-CN',
+        'description': '墨影聆风数字造境控制台 AI 视觉沙盒的演示预设：'
+                       '核心意象、光影材质、英文生成提示词与示例图。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#view=moying',
+        'generatedFrom': ['data/sandbox-mocks.json'],
+        'note': '本文件由构建脚本从官网沙盒同源数据生成，内容与官网页面'
+                '一致；presets 为前端演示预设（页面选择对应意象与光影后'
+                '展示该提示词与示例图），不是实时生成结果，示例图为风格'
+                '占位图，不构成生成效果承诺。官网为单页站点，沙盒见 '
+                f'{SITE_URL}/#view=moying 。',
+        'count': len(presets),
+        'presets': presets,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'moying': f'{SITE_URL}/#view=moying',
+            'sandboxJson': f'{SITE_URL}/sandbox.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'sandbox.json'),
+                os.path.join(DIST, 'sandbox.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/sandbox-mocks.json -> sandbox.json + '
+          f'dist/sandbox.json ({len(presets)} 组演示预设)')
+
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -736,6 +801,7 @@ def generate_llms_full():
     out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
     out.append('- 行业方案机器可读索引：https://msznsi.com/solutions.json（7 个行业的痛点/解法/ROI 测算示例，构建时从页面同源数据生成）')
     out.append('- 工作流蓝图机器可读索引：https://msznsi.com/blueprints.json（ToB/ToC 全部蓝图的标题/说明/流程节点/预期成效，构建时从页面同源数据生成；预期成效为页面展示文案，不构成承诺）')
+    out.append('- AI 视觉沙盒演示预设索引：https://msznsi.com/sandbox.json（3 组意象/光影/英文提示词/示例图，构建时从页面同源数据生成；为前端演示预设、非实时生成结果，不构成效果承诺）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -936,6 +1002,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成 AI 视觉沙盒演示预设机器可读索引（智能体免解析 JS 获取提示词预设）
+    build_sandbox_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
