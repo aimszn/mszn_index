@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室超级个体与 Agent 工程服务索引",
+  "url": "https://msznsi.com/agent-services.json",
+  "language": "zh-CN",
+  "description": "超级个体与 Agent 工程服务：超级个体获客与品牌内容包、Agent 治理与评测、MCP 接入与智能体互联，含适用人群、说明与标签。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "sourceOfTruth": "https://msznsi.com/#view=moying",
+  "generatedFrom": [
+    "data/daily-agents.json"
+  ],
+  "note": "本文件由构建脚本从官网服务卡片同源数据生成，内容与官网页面一致；卡片未展示价格，相关产品化套餐按项目评估、以沟通报价为准（见 site.json 服务与定价）；官网为单页站点，单项服务无独立 URL，统一见 https://msznsi.com/#view=moying ，咨询请联系 sales@msznsi.com。",
+  "count": 3,
+  "services": [
+    {
+      "title": "超级个体获客与品牌内容包",
+      "targetAudience": "一人公司 / OPC",
+      "description": "构建能力过剩、获客能力短缺。IP 定位、品牌视觉、原创内容管线与获客创意包产品化交付，补齐超级个体最痛的一端。",
+      "tags": [
+        "品牌定位",
+        "内容管线",
+        "获客创意"
+      ],
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "title": "Agent 治理与评测",
+      "targetAudience": "已上线 Agent 的团队",
+      "description": "上线前评测集、回归门禁、可观测与审计。让 Agent 从演示走向可持续运行的执行系统，而不是上线即失控。",
+      "tags": [
+        "评测集",
+        "可观测",
+        "权限审计"
+      ],
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "title": "MCP 接入与智能体互联",
+      "targetAudience": "企业系统负责人",
+      "description": "把企业系统与数据暴露为 MCP / A2A 可调用能力，让内部 Agent 与外部智能体都能安全地发现、委派与交付。",
+      "tags": [
+        "MCP",
+        "A2A",
+        "工具治理"
+      ],
+      "location": "https://msznsi.com/#view=moying"
+    }
+  ],
+  "links": {
+    "home": "https://msznsi.com/",
+    "moying": "https://msznsi.com/#view=moying",
+    "agentServicesJson": "https://msznsi.com/agent-services.json",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}

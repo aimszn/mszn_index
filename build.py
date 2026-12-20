@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'agentServicesJson': 'https://msznsi.com/agent-services.json',
         },
     }
 
@@ -527,6 +528,61 @@ def build_blueprints_json():
     print(f'  [OK] data/blueprints.json + data/c-blueprints.json -> '
           f'blueprints.json + dist/blueprints.json ({len(blueprints)} 条蓝图)')
 
+def build_agent_services_json():
+    """由页面同源 data/daily-agents.json 生成 agent-services.json。
+
+    「超级个体与 Agent 工程服务」3 张卡片（获客与品牌内容包、Agent
+    治理与评测、MCP 接入与智能体互联）由该数据渲染，智能体此前
+    只能解析单页 JS 或读 llms-full.txt 纯文本才能拿到适用人群/
+    说明/标签；本文件给稳定的机器可读索引，字段与卡片真人可见
+    内容一致。卡片本身未标价，note 中明确价格以沟通报价为准，
+    不为智能体编造价格。根目录与 dist/ 各写一份。
+    """
+    services = json.loads(read_file(os.path.join(ROOT, 'data/daily-agents.json')))
+    if not services:
+        raise ValueError('data/daily-agents.json 为空，无法生成 agent-services.json')
+
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室超级个体与 Agent 工程服务索引',
+        'url': f'{SITE_URL}/agent-services.json',
+        'language': 'zh-CN',
+        'description': '超级个体与 Agent 工程服务：超级个体获客与品牌内容包、'
+                       'Agent 治理与评测、MCP 接入与智能体互联，含适用人群、'
+                       '说明与标签。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#view=moying',
+        'generatedFrom': ['data/daily-agents.json'],
+        'note': '本文件由构建脚本从官网服务卡片同源数据生成，内容与官网'
+                '页面一致；卡片未展示价格，相关产品化套餐按项目评估、'
+                '以沟通报价为准（见 site.json 服务与定价）；官网为单页'
+                '站点，单项服务无独立 URL，统一见 '
+                f'{SITE_URL}/#view=moying ，咨询请联系 sales@msznsi.com。',
+        'count': len(services),
+        'services': [{
+            'title': a['title'],
+            'targetAudience': a.get('target', ''),
+            'description': a.get('desc', ''),
+            'tags': a.get('tags', []),
+            'location': f'{SITE_URL}/#view=moying',
+        } for a in services],
+        'links': {
+            'home': f'{SITE_URL}/',
+            'moying': f'{SITE_URL}/#view=moying',
+            'agentServicesJson': f'{SITE_URL}/agent-services.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'agent-services.json'),
+                os.path.join(DIST, 'agent-services.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/daily-agents.json -> '
+          f'agent-services.json + dist/agent-services.json ({len(services)} 项服务)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -736,6 +792,7 @@ def generate_llms_full():
     out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
     out.append('- 行业方案机器可读索引：https://msznsi.com/solutions.json（7 个行业的痛点/解法/ROI 测算示例，构建时从页面同源数据生成）')
     out.append('- 工作流蓝图机器可读索引：https://msznsi.com/blueprints.json（ToB/ToC 全部蓝图的标题/说明/流程节点/预期成效，构建时从页面同源数据生成；预期成效为页面展示文案，不构成承诺）')
+    out.append('- 超级个体与 Agent 工程服务机器可读索引：https://msznsi.com/agent-services.json（3 项服务的适用人群/说明/标签，构建时从页面同源数据生成；卡片未标价，以沟通报价为准）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -936,6 +993,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成超级个体与 Agent 工程服务机器可读索引（智能体免解析 JS 获取 3 项服务）
+    build_agent_services_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
