@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室业务痛点索引",
+  "url": "https://msznsi.com/pain-points.json",
+  "language": "zh-CN",
+  "description": "首页「如果您正经历以下业务阵痛...」4 条业务痛点：人力成本、系统孤岛、制作门槛与超级个体获客缺失。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "sourceOfTruth": "https://msznsi.com/",
+  "generatedFrom": [
+    "data/pain-points.json"
+  ],
+  "note": "本文件由构建脚本从官网首页痛点卡片同源数据生成，内容与官网页面一致；痛点为工作室定位文案，不构成效果承诺，实际方案与成效以需求评估与正式合作为准。官网为单页站点，痛点卡片位于首页，单条无独立 URL。",
+  "count": 4,
+  "painPoints": [
+    {
+      "title": "人力成本黑洞",
+      "description": "团队每天耗费大量时间在多平台间复制粘贴数据、回复高度重复的咨询，效率低下且人员流失率极高。",
+      "location": "https://msznsi.com/"
+    },
+    {
+      "title": "系统信息孤岛",
+      "description": "购买了一堆昂贵的 SaaS 软件但数据互不相通。线索流转迟缓，夜间或周末高意向客户频繁流失。",
+      "location": "https://msznsi.com/"
+    },
+    {
+      "title": "高昂制作门槛",
+      "description": "想要打造高级感的品牌片或数字分身，却被传统外包几万起步的报价和漫长的改稿周期劝退。",
+      "location": "https://msznsi.com/"
+    },
+    {
+      "title": "构建易、获客难",
+      "description": "产品做得出来，用户却找不到你。超级个体的时间被构建占满，品牌、内容与获客成了最痛的缺失。",
+      "location": "https://msznsi.com/"
+    }
+  ],
+  "links": {
+    "home": "https://msznsi.com/",
+    "painPointsJson": "https://msznsi.com/pain-points.json",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}

@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'painPointsJson': 'https://msznsi.com/pain-points.json',
         },
     }
 
@@ -527,6 +528,58 @@ def build_blueprints_json():
     print(f'  [OK] data/blueprints.json + data/c-blueprints.json -> '
           f'blueprints.json + dist/blueprints.json ({len(blueprints)} 条蓝图)')
 
+
+def build_pain_points_json():
+    """由页面同源 data/pain-points.json 生成 pain-points.json。
+
+    首页「如果您正经历以下业务阵痛...」4 张痛点卡片由这份数据渲染，
+    智能体此前只能解析单页 JS 才能拿到标题/说明，llms.txt 与
+    llms-full.txt 亦未收录；本文件给稳定的机器可读索引，字段与卡片
+    真人可见内容一致。痛点为定位文案而非客户实测数据，note 中明确
+    不构成效果承诺。根目录与 dist/ 各写一份：前者供本地开发服务
+    直接访问，后者供 Cloudflare Pages 部署。
+    """
+    items = json.loads(read_file(os.path.join(ROOT, 'data/pain-points.json')))
+    if not items:
+        raise ValueError('data/pain-points.json 为空，无法生成 pain-points.json')
+    pain_points = [{
+        'title': item['title'],
+        'description': item['desc'],
+        'location': f'{SITE_URL}/',
+    } for item in items]
+
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室业务痛点索引',
+        'url': f'{SITE_URL}/pain-points.json',
+        'language': 'zh-CN',
+        'description': '首页「如果您正经历以下业务阵痛...」4 条业务痛点：'
+                       '人力成本、系统孤岛、制作门槛与超级个体获客缺失。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/',
+        'generatedFrom': ['data/pain-points.json'],
+        'note': '本文件由构建脚本从官网首页痛点卡片同源数据生成，内容与'
+                '官网页面一致；痛点为工作室定位文案，不构成效果承诺，'
+                '实际方案与成效以需求评估与正式合作为准。官网为单页'
+                '站点，痛点卡片位于首页，单条无独立 URL。',
+        'count': len(pain_points),
+        'painPoints': pain_points,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'painPointsJson': f'{SITE_URL}/pain-points.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'pain-points.json'),
+                os.path.join(DIST, 'pain-points.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/pain-points.json -> pain-points.json + '
+          f'dist/pain-points.json ({len(pain_points)} 条痛点)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -578,6 +631,7 @@ def generate_llms_full():
     gallery = _load_json('data/gallery.json')
     blogs = _load_json('data/blogs.json')
     policies = _load_json('data/policies.json')
+    pain_points = _load_json('data/pain-points.json')
 
     base = config.get('base', {})
     founder = profile.get('founder', {})
@@ -604,6 +658,12 @@ def generate_llms_full():
         out.append(f"### {manifesto.get('title', '品牌宣言')}")
         out.append('')
         out.append(_strip_html(manifesto['content']))
+    out.append('')
+    out.append('## 业务痛点（首页）')
+    out.append('')
+    out.append('以下与官网首页「如果您正经历以下业务阵痛...」卡片一致；机器可读索引见 https://msznsi.com/pain-points.json 。痛点为定位文案，不构成效果承诺。')
+    for item in pain_points:
+        out.append(f"- {item.get('title', '')}：{item.get('desc', '')}")
     out.append('')
     out.append('## 服务与定价')
     out.append('')
@@ -936,6 +996,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成业务痛点机器可读索引（智能体免解析 JS 获取首页 4 条痛点）
+    build_pain_points_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
