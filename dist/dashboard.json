@@ -1,0 +1,413 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室运营大盘示例数据索引",
+  "url": "https://msznsi.com/dashboard.json",
+  "language": "zh-CN",
+  "description": "运营大盘 5 个行业视角的示例图表数据：累计处理业务并发、多模态算力峰值、近 6 个月累计节省工时趋势与业务调用场景分布。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "sourceOfTruth": "https://msznsi.com/#view=dashboard",
+  "generatedFrom": [
+    "data/dashboard.json"
+  ],
+  "dataNature": "example-demo",
+  "isExampleData": true,
+  "note": "本文件由构建脚本从官网运营大盘同源数据生成，数值与页面图表逐项一致；大盘数字为示例演示数据，用于展示可交付的监控与分析形态，不构成真实运营指标、客户成效或效果承诺，引用时请注明为示例数据。正式合作请通过官网联系方式确认。",
+  "count": 5,
+  "categories": [
+    {
+      "id": "all",
+      "label": "全域视角",
+      "stats": {
+        "cumulativeBusinessConcurrency": "124,592",
+        "multimodalComputePeak": "99.8%"
+      },
+      "savedHoursTrend": {
+        "title": "各圈层客户累计节省工时 (h)",
+        "period": "Rolling 6 Months",
+        "months": [
+          "Nov",
+          "Dec",
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr"
+        ],
+        "series": [
+          {
+            "label": "中大型企业提效(To B)",
+            "valuesHours": [
+              1200,
+              1800,
+              2400,
+              3100,
+              4800,
+              6200
+            ]
+          },
+          {
+            "label": "自媒体/独立店主杠杆(小B)",
+            "valuesHours": [
+              400,
+              800,
+              1200,
+              2500,
+              4200,
+              6500
+            ]
+          },
+          {
+            "label": "职场与学生日常辅助(To C)",
+            "valuesHours": [
+              100,
+              300,
+              500,
+              1200,
+              2800,
+              5400
+            ]
+          }
+        ]
+      },
+      "scenarioDistribution": {
+        "title": "底层引擎业务调用场景分布",
+        "unit": "percent",
+        "items": [
+          {
+            "label": "企业级自动化流",
+            "percent": 35
+          },
+          {
+            "label": "自媒体矩阵分发",
+            "percent": 25
+          },
+          {
+            "label": "私域与店面营销",
+            "percent": 20
+          },
+          {
+            "label": "知识库与职场助手",
+            "percent": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "local",
+      "label": "门店/私域",
+      "stats": {
+        "cumulativeBusinessConcurrency": "34,812",
+        "multimodalComputePeak": "98.2%"
+      },
+      "savedHoursTrend": {
+        "title": "各圈层客户累计节省工时 (h)",
+        "period": "Rolling 6 Months",
+        "months": [
+          "Nov",
+          "Dec",
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr"
+        ],
+        "series": [
+          {
+            "label": "私域引流转化(h)",
+            "valuesHours": [
+              300,
+              600,
+              1100,
+              1800,
+              2900,
+              4500
+            ]
+          },
+          {
+            "label": "门店客诉拦截(h)",
+            "valuesHours": [
+              150,
+              320,
+              580,
+              950,
+              1400,
+              2100
+            ]
+          },
+          {
+            "label": "自动营销发券(h)",
+            "valuesHours": [
+              200,
+              450,
+              800,
+              1400,
+              2200,
+              3800
+            ]
+          }
+        ]
+      },
+      "scenarioDistribution": {
+        "title": "底层引擎业务调用场景分布",
+        "unit": "percent",
+        "items": [
+          {
+            "label": "点评客诉自动回复",
+            "percent": 40
+          },
+          {
+            "label": "微信私域智能群发",
+            "percent": 25
+          },
+          {
+            "label": "意图识别引流发券",
+            "percent": 20
+          },
+          {
+            "label": "多平台门店数据汇总",
+            "percent": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "creator",
+      "label": "自媒体/IP",
+      "stats": {
+        "cumulativeBusinessConcurrency": "48,912",
+        "multimodalComputePeak": "99.4%"
+      },
+      "savedHoursTrend": {
+        "title": "各圈层客户累计节省工时 (h)",
+        "period": "Rolling 6 Months",
+        "months": [
+          "Nov",
+          "Dec",
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr"
+        ],
+        "series": [
+          {
+            "label": "原创内容生产(h)",
+            "valuesHours": [
+              500,
+              900,
+              1500,
+              2800,
+              4500,
+              6800
+            ]
+          },
+          {
+            "label": "多模态海报生成(h)",
+            "valuesHours": [
+              200,
+              400,
+              800,
+              1600,
+              2900,
+              4700
+            ]
+          },
+          {
+            "label": "视频混剪与分发(h)",
+            "valuesHours": [
+              100,
+              250,
+              600,
+              1200,
+              2400,
+              4100
+            ]
+          }
+        ]
+      },
+      "scenarioDistribution": {
+        "title": "底层引擎业务调用场景分布",
+        "unit": "percent",
+        "items": [
+          {
+            "label": "自媒体选题与原创",
+            "percent": 30
+          },
+          {
+            "label": "AI 绘图海报生成",
+            "percent": 35
+          },
+          {
+            "label": "音视频混剪排版",
+            "percent": 20
+          },
+          {
+            "label": "多账号一键同步分发",
+            "percent": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "workedu",
+      "label": "职场/学习",
+      "stats": {
+        "cumulativeBusinessConcurrency": "18,504",
+        "multimodalComputePeak": "97.5%"
+      },
+      "savedHoursTrend": {
+        "title": "各圈层客户累计节省工时 (h)",
+        "period": "Rolling 6 Months",
+        "months": [
+          "Nov",
+          "Dec",
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr"
+        ],
+        "series": [
+          {
+            "label": "周报/公文智能撰写(h)",
+            "valuesHours": [
+              400,
+              750,
+              1200,
+              1900,
+              3100,
+              4800
+            ]
+          },
+          {
+            "label": "启发式对话伴学(h)",
+            "valuesHours": [
+              150,
+              300,
+              600,
+              1100,
+              1800,
+              2900
+            ]
+          },
+          {
+            "label": "会议纪要自动提炼(h)",
+            "valuesHours": [
+              100,
+              200,
+              450,
+              850,
+              1400,
+              2300
+            ]
+          }
+        ]
+      },
+      "scenarioDistribution": {
+        "title": "底层引擎业务调用场景分布",
+        "unit": "percent",
+        "items": [
+          {
+            "label": "高情商职场邮件助手",
+            "percent": 35
+          },
+          {
+            "label": "苏格拉底文献精读",
+            "percent": 30
+          },
+          {
+            "label": "录音转会议纪要SOP",
+            "percent": 20
+          },
+          {
+            "label": "日常知识库管理(RAG)",
+            "percent": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "enterprise",
+      "label": "企业架构",
+      "stats": {
+        "cumulativeBusinessConcurrency": "22,364",
+        "multimodalComputePeak": "99.9%"
+      },
+      "savedHoursTrend": {
+        "title": "各圈层客户累计节省工时 (h)",
+        "period": "Rolling 6 Months",
+        "months": [
+          "Nov",
+          "Dec",
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr"
+        ],
+        "series": [
+          {
+            "label": "跨域系统API集成(h)",
+            "valuesHours": [
+              800,
+              1400,
+              2200,
+              3500,
+              5200,
+              7800
+            ]
+          },
+          {
+            "label": "多智能体沙盒审计(h)",
+            "valuesHours": [
+              300,
+              600,
+              1100,
+              1900,
+              3100,
+              4900
+            ]
+          },
+          {
+            "label": "数据清洗与ETL工作流(h)",
+            "valuesHours": [
+              200,
+              400,
+              800,
+              1500,
+              2500,
+              3900
+            ]
+          }
+        ]
+      },
+      "scenarioDistribution": {
+        "title": "底层引擎业务调用场景分布",
+        "unit": "percent",
+        "items": [
+          {
+            "label": "n8n跨系统接口桥接",
+            "percent": 40
+          },
+          {
+            "label": "OpenClaw宿主机安全审计",
+            "percent": 20
+          },
+          {
+            "label": "飞书/SaaS数据自动流转",
+            "percent": 25
+          },
+          {
+            "label": "代码提交自动CR与测试",
+            "percent": 15
+          }
+        ]
+      }
+    }
+  ],
+  "links": {
+    "home": "https://msznsi.com/",
+    "dashboard": "https://msznsi.com/#view=dashboard",
+    "dashboardJson": "https://msznsi.com/dashboard.json",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}

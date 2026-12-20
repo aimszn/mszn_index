@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'dashboardJson': 'https://msznsi.com/dashboard.json',
         },
     }
 
@@ -527,6 +528,105 @@ def build_blueprints_json():
     print(f'  [OK] data/blueprints.json + data/c-blueprints.json -> '
           f'blueprints.json + dist/blueprints.json ({len(blueprints)} 条蓝图)')
 
+def build_dashboard_json():
+    """由页面同源 data/dashboard.json 生成 dashboard.json（根目录与 dist 各一份）。
+
+    运营大盘此前只有单页图表与 CSV 导出，智能体须解析 JS 才能取数，且
+    容易把页面上的示例数字误引为真实运营指标；本文件给稳定的机器可读
+    索引，并以 isExampleData / dataNature 明确标注其为示例演示数据。
+    分类名与页面「行业视角过滤」按钮一致，数值与图表逐项一致，只去掉
+    颜色等纯呈现字段。
+    """
+    dashboard = json.loads(read_file(os.path.join(ROOT, 'data/dashboard.json')))
+    labels = {
+        'all': '全域视角',
+        'local': '门店/私域',
+        'creator': '自媒体/IP',
+        'workedu': '职场/学习',
+        'enterprise': '企业架构',
+    }
+    if set(dashboard) != set(labels):
+        raise ValueError('data/dashboard.json 分类与页面过滤按钮不一致，'
+                         '无法生成 dashboard.json')
+    categories = []
+    for cat_id, label in labels.items():
+        entry = dashboard[cat_id]
+        stats = entry.get('stats') or {}
+        rev = entry.get('rev') or {}
+        alloc = entry.get('alloc') or {}
+        months = rev.get('labels') or []
+        series = []
+        for dataset in rev.get('datasets') or []:
+            if len(dataset.get('data') or []) != len(months):
+                raise ValueError(f'data/dashboard.json {cat_id} 趋势数据与'
+                                 '月份数不一致，无法生成 dashboard.json')
+            series.append({'label': dataset['label'],
+                           'valuesHours': dataset['data']})
+        alloc_labels = alloc.get('labels') or []
+        alloc_data = alloc.get('data') or []
+        if not stats.get('concur') or not stats.get('peak') or not series \
+                or len(alloc_labels) != len(alloc_data) or not alloc_data:
+            raise ValueError(f'data/dashboard.json {cat_id} 数据不完整，'
+                             '无法生成 dashboard.json')
+        if sum(alloc_data) != 100:
+            raise ValueError(f'data/dashboard.json {cat_id} 场景分布合计不为'
+                             ' 100，无法生成 dashboard.json')
+        categories.append({
+            'id': cat_id,
+            'label': label,
+            'stats': {
+                'cumulativeBusinessConcurrency': stats['concur'],
+                'multimodalComputePeak': stats['peak'],
+            },
+            'savedHoursTrend': {
+                'title': '各圈层客户累计节省工时 (h)',
+                'period': 'Rolling 6 Months',
+                'months': months,
+                'series': series,
+            },
+            'scenarioDistribution': {
+                'title': '底层引擎业务调用场景分布',
+                'unit': 'percent',
+                'items': [{'label': name, 'percent': value}
+                          for name, value in zip(alloc_labels, alloc_data)],
+            },
+        })
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室运营大盘示例数据索引',
+        'url': f'{SITE_URL}/dashboard.json',
+        'language': 'zh-CN',
+        'description': '运营大盘 5 个行业视角的示例图表数据：累计处理业务'
+                       '并发、多模态算力峰值、近 6 个月累计节省工时趋势与'
+                       '业务调用场景分布。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#view=dashboard',
+        'generatedFrom': ['data/dashboard.json'],
+        'dataNature': 'example-demo',
+        'isExampleData': True,
+        'note': '本文件由构建脚本从官网运营大盘同源数据生成，数值与页面'
+                '图表逐项一致；大盘数字为示例演示数据，用于展示可交付的'
+                '监控与分析形态，不构成真实运营指标、客户成效或效果'
+                '承诺，引用时请注明为示例数据。正式合作请通过官网联系'
+                '方式确认。',
+        'count': len(categories),
+        'categories': categories,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'dashboard': f'{SITE_URL}/#view=dashboard',
+            'dashboardJson': f'{SITE_URL}/dashboard.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'dashboard.json'),
+                os.path.join(DIST, 'dashboard.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/dashboard.json -> dashboard.json + '
+          f'dist/dashboard.json ({len(categories)} 个行业视角，示例数据)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -736,6 +836,7 @@ def generate_llms_full():
     out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
     out.append('- 行业方案机器可读索引：https://msznsi.com/solutions.json（7 个行业的痛点/解法/ROI 测算示例，构建时从页面同源数据生成）')
     out.append('- 工作流蓝图机器可读索引：https://msznsi.com/blueprints.json（ToB/ToC 全部蓝图的标题/说明/流程节点/预期成效，构建时从页面同源数据生成；预期成效为页面展示文案，不构成承诺）')
+    out.append('- 运营大盘示例数据索引：https://msznsi.com/dashboard.json（5 个行业视角的示例图表数据，构建时从页面同源 data/dashboard.json 生成；isExampleData=true，不构成真实运营指标，引用须注明示例）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -936,6 +1037,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成运营大盘示例数据索引（智能体免解析 JS，且明确标注示例性质）
+    build_dashboard_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
