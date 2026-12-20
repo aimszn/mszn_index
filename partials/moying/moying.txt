@@ -78,8 +78,10 @@
             <div class="text-center mb-12 sm:mb-16">
                 <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4 font-serif tracking-tight">
                     数字造境控制台：意图到视觉的瞬间映射</h2>
-                <p class="text-slate-400 text-base mb-10 max-w-2xl mx-auto">体验 Agent
+                <p class="text-slate-400 text-base mb-4 max-w-2xl mx-auto">体验 Agent
                     如何将您的碎片化灵感，重构为具备专业光影、材质与构图的生成规格，并精准驱动渲染引擎。</p>
+                <p class="text-xs text-slate-500 mb-10"><a href="/sandbox.json"
+                        class="underline decoration-pink-500/50 underline-offset-4 hover:text-pink-300 transition-colors">机器可读演示预设索引 sandbox.json</a>（意象 / 光影 / 提示词，供真人与智能体直接读取）</p>
             </div>
 
             <div
