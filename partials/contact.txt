@@ -69,6 +69,14 @@
                         </span>
                         <svg class="w-5 h-5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"></path></svg>
                     </a>
+                    <div class="bg-slate-900/80 p-5 rounded-3xl border border-slate-800 shadow-inner">
+                        <p class="text-white font-bold mb-3">按用途联系</p>
+                        <ul class="space-y-2 text-sm">
+                            <li class="flex flex-wrap gap-x-3"><span class="text-slate-400 shrink-0">商务合作</span><a href="mailto:sales@msznsi.com" class="font-mono text-cyan-300 hover:text-cyan-200 break-all">sales@msznsi.com</a></li>
+                            <li class="flex flex-wrap gap-x-3"><span class="text-slate-400 shrink-0">售后客服</span><a href="mailto:support@msznsi.com" class="font-mono text-cyan-300 hover:text-cyan-200 break-all">support@msznsi.com</a></li>
+                            <li class="flex flex-wrap gap-x-3"><span class="text-slate-400 shrink-0">课程咨询</span><a href="mailto:course@msznsi.com" class="font-mono text-cyan-300 hover:text-cyan-200 break-all">course@msznsi.com</a></li>
+                        </ul>
+                    </div>
                 </div>
             </div>
 

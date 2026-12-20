@@ -68,6 +68,7 @@
 - 博客 RSS：https://msznsi.com/feed.xml（40 篇文章的标题/日期/分类/摘要，条目链接以 #blog=<id> 直达站内阅读器）
 - 安全联系：https://msznsi.com/.well-known/security.txt（RFC 9116，安全问题请联系 support@msznsi.com）
 - 联系人卡片：https://msznsi.com/contact.vcf（vCard 3.0，含上述邮箱、微信与官网）
+- 联系方式索引：https://msznsi.com/contact.json（4 个分用途邮箱：官网主邮箱/商务合作/售后客服/课程咨询，含微信与联系人卡片链接，构建时从 contact.vcf 解析并与页面配置交叉校验）
 - 全站搜索：https://msznsi.com/?q=<关键词>（打开后自动唤起搜索面板并预填关键词，覆盖博客、数字员工、服务、资源库、视觉风格示例、工作流蓝图、定价、需求动态与 FAQ；例如 https://msznsi.com/?q=n8n ）
 - OpenSearch 描述：https://msznsi.com/opensearch.xml（浏览器地址栏搜索集成，模板同上）
 - 博客 JSON Feed：https://msznsi.com/feed.json（JSON Feed 1.1，与 RSS 同源同条目，含正文 HTML，智能体可直接解析 JSON）

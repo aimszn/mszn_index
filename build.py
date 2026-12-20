@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'contactJson': 'https://msznsi.com/contact.json',
         },
     }
 
@@ -527,6 +528,99 @@ def build_blueprints_json():
     print(f'  [OK] data/blueprints.json + data/c-blueprints.json -> '
           f'blueprints.json + dist/blueprints.json ({len(blueprints)} 条蓝图)')
 
+
+def build_contact_json():
+    """由 contact.vcf 生成 contact.json：分用途联系方式机器可读索引。
+
+    联系邮箱此前只散落在 llms.txt 纯文本、首页 JSON-LD、noscript 与
+    vCard 里，智能体按用途（商务/售后/课程）选邮箱需解析多处文本；
+    本文件给稳定的机器可读索引。邮箱与用途标签解析自 contact.vcf
+    （与真人可下载的联系人卡片同源），并与 data/config.json 的
+    base.email / base.wechat 交叉校验，不一致即构建失败，避免
+    机器可读内容与页面漂移。根目录与 dist/ 各写一份。
+    """
+    raw = read_file(os.path.join(ROOT, 'contact.vcf'))
+    # vCard 折行：以空格开头的行是上一行的续行
+    lines = []
+    for line in raw.splitlines():
+        if line.startswith(' ') and lines:
+            lines[-1] += line[1:]
+        elif line.strip():
+            lines.append(line.strip())
+
+    fields = {}
+    emails = {}
+    labels = {}
+    for line in lines:
+        if ':' not in line:
+            continue
+        key, value = line.split(':', 1)
+        item_match = re.match(r'(item\d+)\.(.+)', key)
+        if item_match:
+            item, prop = item_match.groups()
+            if prop.startswith('EMAIL'):
+                emails[item] = value.strip()
+            elif prop == 'X-ABLabel':
+                labels[item] = value.strip()
+        else:
+            fields[key.split(';')[0]] = value.strip()
+
+    base = json.loads(read_file(os.path.join(ROOT, 'data/config.json')))['base']
+    channels = []
+    for item in sorted(emails, key=lambda i: int(i[4:])):
+        email = emails[item]
+        if '@' not in email or item not in labels:
+            raise ValueError(f'contact.vcf 中 {item} 邮箱或用途标签缺失')
+        channels.append({
+            'purpose': labels[item],
+            'email': email,
+            'mailto': f'mailto:{email}',
+            'primary': email == base['email'],
+        })
+    if not channels or not any(c['primary'] for c in channels):
+        raise ValueError('contact.vcf 未包含 data/config.json 的主邮箱 '
+                         f"{base['email']}，请同步两处联系方式")
+    if base['wechat'] not in fields.get('NOTE', ''):
+        raise ValueError('contact.vcf NOTE 未包含 data/config.json 的微信号 '
+                         f"{base['wechat']}，请同步两处联系方式")
+
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室联系方式索引',
+        'url': f'{SITE_URL}/contact.json',
+        'language': 'zh-CN',
+        'description': '麻升智能工作室分用途联系邮箱、微信与联系人卡片，'
+                       '供真人与智能体按商务合作/售后客服/课程咨询等'
+                       '用途选择联系渠道。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#contact',
+        'generatedFrom': ['contact.vcf', 'data/config.json (base)'],
+        'note': '本文件由构建脚本从官网联系人卡片 contact.vcf 解析生成，'
+                '并与页面配置交叉校验，内容与官网页面一致；'
+                '请按 purpose 选择邮箱，primary 为官网主邮箱。',
+        'organization': fields.get('ORG', base['brand']),
+        'website': fields.get('URL', f'{SITE_URL}/'),
+        'wechat': base['wechat'],
+        'count': len(channels),
+        'channels': channels,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'contact': f'{SITE_URL}/#contact',
+            'contactJson': f'{SITE_URL}/contact.json',
+            'contactVcard': f'{SITE_URL}/contact.vcf',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'contact.json'),
+                os.path.join(DIST, 'contact.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] contact.vcf -> contact.json + dist/contact.json '
+          f'({len(channels)} 个分用途邮箱)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -736,6 +830,7 @@ def generate_llms_full():
     out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
     out.append('- 行业方案机器可读索引：https://msznsi.com/solutions.json（7 个行业的痛点/解法/ROI 测算示例，构建时从页面同源数据生成）')
     out.append('- 工作流蓝图机器可读索引：https://msznsi.com/blueprints.json（ToB/ToC 全部蓝图的标题/说明/流程节点/预期成效，构建时从页面同源数据生成；预期成效为页面展示文案，不构成承诺）')
+    out.append('- 联系方式机器可读索引：https://msznsi.com/contact.json（分用途邮箱/微信/联系人卡片，构建时从 contact.vcf 解析并与页面配置交叉校验）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -936,6 +1031,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成联系方式机器可读索引（智能体按用途选邮箱，真人见联系板块）
+    build_contact_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
