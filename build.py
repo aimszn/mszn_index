@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'demandsJson': 'https://msznsi.com/demands.json',
         },
     }
 
@@ -527,6 +528,82 @@ def build_blueprints_json():
     print(f'  [OK] data/blueprints.json + data/c-blueprints.json -> '
           f'blueprints.json + dist/blueprints.json ({len(blueprints)} 条蓝图)')
 
+
+def build_demands_json():
+    """由页面同源 data/demands.json 生成 demands.json。
+
+    运营大盘「需求动态」10 条场景示例（企业级 4 条、个人 6 条）由此
+    数据渲染，智能体此前只能解析单页 JS 才能拿到，且页面上的相对
+    时间样式容易被误读为真实实时订单；本文件给稳定的机器可读
+    索引，字段与卡片真人可见内容一致，并以 dataNature/isExample
+    明确标注为场景示例、不构成真实客户订单或成效承诺，相对时间
+    样式不收录。根目录与 dist/ 各写一份：前者供本地开发服务直接
+    访问，后者供 Cloudflare Pages 部署。
+    """
+    items = json.loads(read_file(os.path.join(ROOT, 'data/demands.json')))
+    if not items:
+        raise ValueError('data/demands.json 为空，无法生成 demands.json')
+    audience_labels = {'b': '企业级', 'c': '个人'}
+    categories = []
+    for type_id, label in audience_labels.items():
+        count = sum(1 for d in items if d['type'] == type_id)
+        if count:
+            categories.append({'id': type_id, 'label': label, 'count': count,
+                               'location': f'{SITE_URL}/#view=dashboard'})
+    demands = [{
+        'id': d['id'],
+        'isExample': True,
+        'audience': d['type'],
+        'audienceLabel': audience_labels.get(d['type'], d['type']),
+        'segment': d['label'],
+        'clientExample': d['client'],
+        'requirement': d['req'],
+        'title': d['title'],
+        'tags': d.get('tags', []),
+        'expectedOutcome': d.get('roi', ''),
+        'workflow': d.get('workflow', []),
+        'location': f'{SITE_URL}/#view=dashboard',
+    } for d in items]
+
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室需求场景示例索引',
+        'url': f'{SITE_URL}/demands.json',
+        'language': 'zh-CN',
+        'description': '运营大盘需求动态的场景示例：企业级与个人两类'
+                       '需求的客群、需求描述、方案标题、标签、预期成效'
+                       '与工作流步骤。',
+        'audience': ['human', 'ai-agent'],
+        'dataNature': 'example',
+        'sourceOfTruth': f'{SITE_URL}/#view=dashboard',
+        'generatedFrom': ['data/demands.json'],
+        'note': '本文件由构建脚本从官网需求动态卡片同源数据生成，内容'
+                '与官网页面一致；全部条目为场景示例（isExample=true），'
+                '不构成真实客户订单、交付记录或成效承诺，页面上的相对'
+                '时间样式为示例文案、非真实时间戳，故不收录。'
+                'expectedOutcome 为页面展示的预期成效文案，实际成效以'
+                '需求评估与正式合作为准。官网为单页站点，单条示例无'
+                f'独立 URL，见 {SITE_URL}/#view=dashboard 。',
+        'count': len(demands),
+        'categories': categories,
+        'demands': demands,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'dashboard': f'{SITE_URL}/#view=dashboard',
+            'demandsJson': f'{SITE_URL}/demands.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'demands.json'),
+                os.path.join(DIST, 'demands.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/demands.json -> demands.json + '
+          f'dist/demands.json ({len(demands)} 条需求场景示例)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -736,6 +813,7 @@ def generate_llms_full():
     out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
     out.append('- 行业方案机器可读索引：https://msznsi.com/solutions.json（7 个行业的痛点/解法/ROI 测算示例，构建时从页面同源数据生成）')
     out.append('- 工作流蓝图机器可读索引：https://msznsi.com/blueprints.json（ToB/ToC 全部蓝图的标题/说明/流程节点/预期成效，构建时从页面同源数据生成；预期成效为页面展示文案，不构成承诺）')
+    out.append('- 需求场景示例机器可读索引：https://msznsi.com/demands.json（运营大盘 10 条需求动态示例的客群/需求/方案/工作流，构建时从页面同源数据生成；全部为场景示例，不构成真实订单或成效承诺）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -936,6 +1014,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成需求场景示例机器可读索引（智能体免解析 JS 获取需求动态示例，并明确标注示例性质）
+    build_demands_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
