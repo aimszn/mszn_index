@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'profileJson': 'https://msznsi.com/profile.json',
         },
     }
 
@@ -558,6 +559,70 @@ def _strip_html(fragment):
 def _load_json(rel_path):
     return json.loads(read_file(os.path.join(ROOT, rel_path)))
 
+def build_profile_json():
+    """由页面同源 data/profile.json、data/manifesto.json、data/metrics.json
+    生成 profile.json（根目录与 dist 各一份）。
+
+    主理人介绍、品牌宣言、首页指标与安全策略此前只在单页 JS 渲染
+    （trust / home 板块）与 llms-full.txt 纯文本中，智能体评估工作室
+    背景时须解析 JS；本文件给稳定的机器可读索引，字段与真人可见
+    内容一致。宣言正文去除 HTML 标签转为纯文本；指标为页面展示
+    数字，在 note 中明确以官网当前展示为准。
+    """
+    profile = _load_json('data/profile.json')
+    manifesto = _load_json('data/manifesto.json')
+    metrics = _load_json('data/metrics.json')
+    founder = profile['founder']
+    if not metrics or not profile.get('security'):
+        raise ValueError('data/metrics.json 或 data/profile.json security 为空，无法生成 profile.json')
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室主理人与工作室概况索引',
+        'url': f'{SITE_URL}/profile.json',
+        'language': 'zh-CN',
+        'description': '麻升智能工作室主理人介绍、品牌宣言、首页展示指标与安全策略。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/',
+        'generatedFrom': ['data/profile.json', 'data/manifesto.json', 'data/metrics.json'],
+        'note': '本文件由构建脚本从官网页面同源数据生成，内容与官网页面一致；'
+                'metrics 为首页展示数字，以官网当前展示为准；安全策略为页面'
+                '展示的服务承诺文案，具体项目以正式合作约定为准。官网为单页'
+                '站点，主理人与安全策略见首页信任背书板块，宣言与指标见首页。',
+        'founder': {
+            'name': founder['name'],
+            'role': founder['role'],
+            'philosophy': founder['philosophy'],
+            'techStack': founder['techStack'],
+            'avatar': f"{SITE_URL}/{founder['avatar']}",
+        },
+        'manifesto': {
+            'title': manifesto['title'],
+            'content': _strip_html(manifesto['content']),
+            'signature': manifesto['signature'],
+        },
+        'metrics': [{'label': m['label'], 'value': m['value'],
+                     'suffix': m.get('suffix', ''),
+                     'display': f"{m['value']}{m.get('suffix', '')}"}
+                    for m in metrics],
+        'securityPolicies': [{'title': item['title'], 'description': item['desc']}
+                             for item in profile['security']],
+        'links': {
+            'home': f'{SITE_URL}/',
+            'profileJson': f'{SITE_URL}/profile.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'profile.json'),
+                os.path.join(DIST, 'profile.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f"  [OK] data/profile.json + manifesto + metrics -> profile.json + "
+          f"dist/profile.json (主理人 1 位, {len(metrics)} 项指标, "
+          f"{len(profile['security'])} 条安全策略)")
+
+
 def generate_llms_full():
     """由 data/*.json 生成 dist/llms-full.txt（全文版智能体入口）。
 
@@ -736,6 +801,7 @@ def generate_llms_full():
     out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
     out.append('- 行业方案机器可读索引：https://msznsi.com/solutions.json（7 个行业的痛点/解法/ROI 测算示例，构建时从页面同源数据生成）')
     out.append('- 工作流蓝图机器可读索引：https://msznsi.com/blueprints.json（ToB/ToC 全部蓝图的标题/说明/流程节点/预期成效，构建时从页面同源数据生成；预期成效为页面展示文案，不构成承诺）')
+    out.append('- 主理人与工作室概况索引：https://msznsi.com/profile.json（主理人/品牌宣言/首页指标/安全策略，构建时从页面同源数据生成；指标以官网当前展示为准）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -936,6 +1002,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成主理人与工作室概况机器可读索引（智能体免解析 JS 获取背景讯息）
+    build_profile_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
