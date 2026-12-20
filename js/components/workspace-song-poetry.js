@@ -916,7 +916,7 @@ Object.assign(window.WorkspaceUI, {
                             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> 🎬 Sora AI 概念视频 MV
                         </h5>
                         <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-black aspect-video group">
-                            <video id="result-video-player" src="${videoUrl}" class="w-full h-full object-cover" poster="https://images.unsplash.com/photo-1618331835717-801e976710b2?q=80&w=800" loop></video>
+                            <video id="result-video-player" src="${videoUrl}" class="w-full h-full object-cover" poster="assets/images/covers/gallery-style-4.svg" loop></video>
                             <div id="result-video-overlay" onclick="WorkspaceUI.toggleResultVideo()" class="absolute inset-0 bg-black/40 flex items-center justify-center cursor-pointer group-hover:bg-black/30 transition-all">
                                 <div class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 backdrop-blur-md flex items-center justify-center text-white text-sm transition-transform group-hover:scale-105">
                                     ▶
@@ -1129,7 +1129,7 @@ ${cleanContent}
 ### ✦ ━━ 浅吟叙卷 ━━ ✦
 ${cleanContent.split('\n').map(line => `✦ ${line.trim()} ✦`).join('\n\n')}
 
-#秦淮八艳 #数字人文 #AI音乐 #国风大赏`;
+#墨聆风 #数字人文 #AI音乐 #国风大赏`;
 
         const mockMusicPrompt = `Epic Guofeng crossover, tragic and heartbroken, pentatonic scale, Kunqu Opera infusion, Solo Guqin to Heavy Taiko, Firm female vocal, metallic resonance, Shuimo vibrato, 70 BPM.`;
         const mockVideoPrompt = `Cinematic masterpiece. Classical Chinese beauty disguised in scholar robes playing the Guqin inside a dimly lit pavilion during a heavy autumn rain. Volumetric lighting, 8k, film grain.`;

@@ -33,95 +33,96 @@
     {
       "audience": "ToB",
       "audienceLabel": "企业自动化方案蓝图",
-      "title": "全网竞品监控与洞察矩阵",
-      "description": "24小时自动抓取竞品动态并生成结构化行业日报，消除信息差。",
+      "title": "竞品与行业情报洞察",
+      "description": "通过授权 API、RSS 与公开合规数据源汇聚竞品动态，生成结构化行业日报，消除信息差。",
       "workflow": [
-        "RSS/网页爬虫",
-        "DeepSeek 清洗",
+        "授权数据源",
+        "模型清洗归类",
         "飞书多维表格",
         "企微日报推送"
       ],
-      "expectedOutcome": "每周节省 12 小时调研时间",
+      "expectedOutcome": "示例测算：每周节省约 12 小时调研",
       "location": "https://msznsi.com/#view=masheng"
     },
     {
       "audience": "ToB",
       "audienceLabel": "企业自动化方案蓝图",
       "title": "跨域多语言销售 SDR",
-      "description": "打通海外社交媒体，实时意图识别并跨时区自动分配高意向线索。",
+      "description": "打通海外社交媒体官方接口，实时意图识别并跨时区自动分配高意向线索，关键回复人工审批。",
       "workflow": [
-        "WhatsApp API",
-        "Dify 意图分类",
-        "自动多语种回复",
-        "HubSpot 录入"
+        "WhatsApp 官方 API",
+        "意图分类 Agent",
+        "多语种回复草稿",
+        "CRM 录入"
       ],
-      "expectedOutcome": "线索流失率降低 65%",
+      "expectedOutcome": "示例测算：线索响应进入分钟级",
       "location": "https://msznsi.com/#view=masheng"
     },
     {
       "audience": "ToB",
       "audienceLabel": "企业自动化方案蓝图",
-      "title": "研发代码自动审查引擎",
-      "description": "每次代码提交自动触发大模型审查，发现安全漏洞并自动补全单测。",
+      "title": "研发代码审查与评测门禁",
+      "description": "每次代码提交自动触发模型审查与评测集回归，发现安全漏洞并补全单测，合并前人工确认。",
       "workflow": [
         "GitHub Webhook",
-        "Claude 3.5 Sonnet",
-        "自动生成 PR Comment"
+        "前沿代码模型",
+        "评测集回归",
+        "PR Comment"
       ],
-      "expectedOutcome": "Bug 遗留率降低 40%",
+      "expectedOutcome": "示例测算：缺陷遗留显著下降",
       "location": "https://msznsi.com/#view=masheng"
     },
     {
       "audience": "ToB",
       "audienceLabel": "企业自动化方案蓝图",
-      "title": "自媒体爆款内容车间",
-      "description": "从热点挖掘到图文生成全自动管线，一人掌控矩阵化新媒体分发。",
+      "title": "超级个体内容与获客管线",
+      "description": "从选题研究到原创图文与短视频脚本，品牌内容管线与获客创意一体化，发布前人工审核。",
       "workflow": [
-        "微博热搜抓取",
-        "大模型爆款仿写",
-        "MJ 视觉生成",
-        "小红书/抖音发布"
+        "选题与竞品研究",
+        "原创内容生成",
+        "视觉资产生成",
+        "多平台分发"
       ],
-      "expectedOutcome": "内容产出效率提升 500%",
+      "expectedOutcome": "示例测算：内容产能数倍提升",
       "location": "https://msznsi.com/#view=masheng"
     },
     {
       "audience": "ToC",
       "audienceLabel": "数字人文视听方案蓝图",
-      "title": "无人出镜短视频矩阵",
-      "description": "自动抽取爆款文案，接入情感 TTS 引擎配音，并调用自动化剪辑接口生成带货视频，解放人工剪辑流。",
+      "title": "墨聆风数字人诗词管线",
+      "description": "本站在产的真实管线：干声时钟锁定、口型同步门禁、强制对齐字幕与嘴部质检，产出声画一致的诗词鉴赏短片。",
       "workflow": [
-        "文案提取",
-        "情感配音",
-        "混剪合成"
+        "母版干声",
+        "口型同步",
+        "字幕与质检"
       ],
-      "expectedOutcome": "日产 50+ 条视频",
+      "expectedOutcome": "真实在产 · 周更生产",
       "location": "https://msznsi.com/#view=moying"
     },
     {
       "audience": "ToC",
       "audienceLabel": "数字人文视听方案蓝图",
-      "title": "互动图文/短剧孵化流",
-      "description": "输入一句话大纲，Agent 自动裂变生成剧本分镜、角色立绘及场景底图，降维打击传统网文连载模式。",
+      "title": "超级个体品牌内容管线",
+      "description": "为一人公司搭建定位、选题、原创内容与分发管线，解决构建易、获客难的结构性缺失。",
       "workflow": [
-        "大纲裂变",
-        "MJ 出图",
-        "矩阵分发"
+        "IP 定位",
+        "原创内容",
+        "获客分发"
       ],
-      "expectedOutcome": "制作成本缩减 90%",
+      "expectedOutcome": "产品化套餐 · 面议",
       "location": "https://msznsi.com/#view=moying"
     },
     {
       "audience": "ToC",
       "audienceLabel": "数字人文视听方案蓝图",
-      "title": "私域情感占卜自动化",
-      "description": "将公域引流的客户接入您的企微，由配置了心理学和玄学知识库的智能体自动接待、共情并引导付费服务。",
+      "title": "数字人文视听资产管线",
+      "description": "诗词、音乐与东方美学视觉的端到端创作管线，人物一致性与声画一致性双门禁。",
       "workflow": [
-        "命理RAG",
-        "共情对话",
-        "引导打赏"
+        "文本与分镜",
+        "视觉生成",
+        "声景合成"
       ],
-      "expectedOutcome": "转化率提升 300%",
+      "expectedOutcome": "按项目评估",
       "location": "https://msznsi.com/#view=moying"
     }
   ],

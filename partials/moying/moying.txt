@@ -12,8 +12,7 @@
                 墨影聆风</h2>
             <p
                 class="text-xl sm:text-2xl text-pink-100/70 max-w-2xl mx-auto italic font-serif relative z-10 leading-loose tracking-wide">
-                “技术是骨骼，情绪是血肉。”<br><span class="text-base sm:text-lg opacity-80 mt-2 block font-light">借助 AI
-                    孪生复刻千古文人，让秦淮八艳再次吟唱大宋风华。</span></p>
+                “技术是骨骼，情绪是血肉。”<br><span class="text-base sm:text-lg opacity-80 mt-2 block font-light">墨聆风数字人诗词鉴赏：干声锁定时钟、口型同步、字幕对齐，声画一致地吟诵经典。</span></p>
         </div>
 
         <div id="container-video-c" class="max-w-5xl mx-auto px-4 mb-24 hidden reveal-on-scroll">
@@ -46,9 +45,9 @@
                         📜</div>
                     <h4
                         class="text-xl font-bold text-white mb-4 group-hover:text-indigo-400 transition-colors font-serif">
-                        历史诗人技术孪生</h4>
+                        数字人诗词鉴赏</h4>
                     <p class="text-sm text-slate-400 leading-relaxed">
-                        突破时间壁垒，将李白、苏轼等历史文豪以智能体形态在线复刻。您可以与千古风流人物跨时空对话、品茗对弈、共赋新词。</p>
+                        墨聆风在产管线：母版干声、口型同步门禁与强制对齐字幕，产出声画一致的诗词鉴赏短片。</p>
                 </div>
                 <div
                     class="glass-card p-10 rounded-[40px] border border-pink-500/20 hover:border-pink-500/50 transition-all duration-300 hover:-translate-y-2 group shadow-xl">
@@ -57,9 +56,8 @@
                         🎙️</div>
                     <h4
                         class="text-xl font-bold text-white mb-4 group-hover:text-pink-400 transition-colors font-serif">
-                        秦淮八艳·宋词吟唱</h4>
-                    <p class="text-sm text-slate-400 leading-relaxed">再现大宋勾栏瓦肆的繁华。通过深度声纹克隆与情感歌声合成，由秦淮名伶 AI
-                        智能体为您深情演绎定制的经典宋词与谱曲。</p>
+                        声画一致生产管线</h4>
+                    <p class="text-sm text-slate-400 leading-relaxed">干声作唯一时钟，嘴部质检与人脸预检双门禁，动作克制、字幕逐句对齐，拒绝浮夸与飘移。</p>
                 </div>
                 <div
                     class="glass-card p-10 rounded-[40px] border border-purple-500/20 hover:border-purple-500/50 transition-all duration-300 hover:-translate-y-2 group shadow-xl">
@@ -69,8 +67,7 @@
                     <h4
                         class="text-xl font-bold text-white mb-4 group-hover:text-purple-400 transition-colors font-serif">
                         东方美学视觉造境</h4>
-                    <p class="text-sm text-slate-400 leading-relaxed">结合 Midjourney 与 Runway
-                        工作流，为您的定制诗词、音乐生成殿堂级的东方美学视听资产，打造独一无二的情感纪念。</p>
+                    <p class="text-sm text-slate-400 leading-relaxed">结合生成式视觉与声景合成，为诗词与音乐生成东方美学视听资产，人物一致性全程把关。</p>
                 </div>
             </div>
         </div>
@@ -82,7 +79,7 @@
                 <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4 font-serif tracking-tight">
                     数字造境控制台：意图到视觉的瞬间映射</h2>
                 <p class="text-slate-400 text-base mb-10 max-w-2xl mx-auto">体验 Agent
-                    如何将您的碎片化灵感，重构为具备专业光影、材质与构图的商业级提示词 (Prompt)，并精准驱动渲染引擎。</p>
+                    如何将您的碎片化灵感，重构为具备专业光影、材质与构图的生成规格，并精准驱动渲染引擎。</p>
             </div>
 
             <div
@@ -202,7 +199,7 @@
 
             <div class="flex justify-between items-end mb-6 border-t border-slate-800 pt-10">
                 <div>
-                    <h3 class="text-lg font-bold text-white mb-1">过往生成档案</h3>
+                    <h3 class="text-lg font-bold text-white mb-1">视觉风格示例</h3>
                     <p class="text-xs text-slate-500">点击图鉴查看 Agent 逆向工程解析的详细参数</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
@@ -236,7 +233,7 @@
                     <div data-action="open-music"
                         class="md:col-span-2 relative h-56 sm:h-64 rounded-3xl bg-slate-950 border border-slate-700 overflow-hidden cursor-pointer group shadow-xl">
                         <div class="absolute inset-0 opacity-20 group-hover:scale-105 group-hover:opacity-30 transition-all duration-700 mix-blend-luminosity bg-cover bg-center"
-                            style="background-image: url('https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?q=80&w=1200&auto=format&fit=crop');">
+                            style="background-image: url('assets/images/covers/gallery-style-4.svg');">
                         </div>
                         <div
                             class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/70 to-transparent z-0 pointer-events-none">
@@ -244,8 +241,7 @@
                         <div class="relative z-20 p-8 h-full flex flex-col justify-between">
                             <div class="flex justify-between items-start">
                                 <span
-                                    class="bg-slate-900/90 backdrop-blur-md rounded-full border border-pink-900/50 text-xs text-pink-300 font-bold px-4 py-1.5 tracking-widest uppercase shadow-sm">Qinhuai
-                                    AI Live</span>
+                                    class="bg-slate-900/90 backdrop-blur-md rounded-full border border-pink-900/50 text-xs text-pink-300 font-bold px-4 py-1.5 tracking-widest uppercase shadow-sm">Molingfeng Pipeline</span>
                                 <div class="flex items-center gap-3">
                                     <div
                                         class="flex items-end gap-1 h-5 opacity-50 group-hover:opacity-100 transition-opacity">
@@ -264,13 +260,12 @@
                                 <h3
                                     class="text-3xl text-white font-serif tracking-widest mb-2 group-hover:text-pink-300 transition-colors drop-shadow-lg">
                                     《雨霖铃·寒蝉凄切》</h3>
-                                <p class="text-sm text-pink-100/70 font-light tracking-wider font-serif">秦淮名伶 董小宛
-                                    (AI孪生) × 宋词原音重现</p>
+                                <p class="text-sm text-pink-100/70 font-light tracking-wider font-serif">墨聆风数字人 × 诗词鉴赏管线</p>
                             </div>
                         </div>
                     </div>
 
-                    <div data-action="open-agent" data-title="千古诗仙对话 Agent" data-url-key="poet"
+                    <div data-action="open-agent" data-title="诗词鉴赏对话 Agent" data-url-key="poet"
                         class="bg-slate-950/80 border border-slate-700 rounded-3xl p-8 cursor-pointer hover:border-indigo-500/60 hover:-translate-y-2 transition-all duration-300 flex flex-col shadow-xl group backdrop-blur-md">
                         <div class="flex justify-between items-start mb-6">
                             <div
@@ -282,12 +277,12 @@
                         </div>
                         <h4
                             class="text-xl text-white font-bold mb-3 group-hover:text-indigo-300 transition-colors tracking-tight">
-                            千古诗仙对话 Agent</h4>
+                            诗词鉴赏对话 Agent</h4>
                         <p class="text-sm text-slate-400 flex-1 leading-relaxed">
-                            输入现代情境或情绪，与李白、李清照等孪生智能体隔空对诗，获取绝佳的古风灵感。</p>
+                            输入一首诗词，获取基于本地诗词库的鉴赏与意境解读，引用可溯源。</p>
                     </div>
 
-                    <div data-action="open-agent" data-title="秦淮八艳点唱机" data-url-key="qinhuai"
+                    <div data-action="open-agent" data-title="宋词吟唱需求" data-url-key="qinhuai"
                         class="bg-slate-950/80 border border-slate-700 rounded-3xl p-8 cursor-pointer hover:border-pink-500/60 hover:-translate-y-2 transition-all duration-300 flex flex-col shadow-xl group backdrop-blur-md">
                         <div class="flex justify-between items-start mb-6">
                             <div
@@ -300,15 +295,14 @@
                         <h4
                             class="text-xl text-white font-bold mb-3 group-hover:text-pink-300 transition-colors tracking-tight">
                             宋词点唱机 Agent</h4>
-                        <p class="text-sm text-slate-400 flex-1 leading-relaxed">输入您创作或喜爱的宋词，选择指定的秦淮名伶 AI
-                            声纹，系统将为您自动谱曲并吟唱。</p>
+                        <p class="text-sm text-slate-400 flex-1 leading-relaxed">输入您创作或喜爱的宋词，选择声线风格，系统将为您谱曲并吟唱，交付前人工审听。</p>
                     </div>
 
                     <!-- 强吸金 Agent 模块：个人知识 IP 数字分身 -->
                     <div data-action="open-agent" data-title="个人知识 IP 克隆 Agent" data-url-key="ipClone"
                         class="md:col-span-2 group relative p-8 sm:p-12 rounded-[40px] bg-slate-950 border border-slate-700 overflow-hidden cursor-pointer hover:border-pink-500/60 hover:shadow-[0_0_50px_rgba(236,72,153,0.15)] hover:-translate-y-1 transition-all duration-500">
                         <div class="absolute inset-0 opacity-10 group-hover:scale-105 group-hover:opacity-30 transition-all duration-700 mix-blend-overlay bg-cover bg-center"
-                            style="background-image: url('https://images.unsplash.com/photo-1551818255-e6e10975bc17?q=80&w=1200&auto=format&fit=crop');">
+                            style="background-image: url('assets/images/covers/gallery-style-4.svg');">
                         </div>
                         <div
                             class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-pink-950/20 pointer-events-none">
@@ -327,9 +321,9 @@
                                 </div>
                                 <h3
                                     class="text-2xl sm:text-3xl font-bold text-white mb-3 font-serif tracking-wide group-hover:text-pink-300 transition-colors drop-shadow-md">
-                                    私域矩阵：个人知识 IP 克隆</h3>
+                                    超级个体：个人知识分身</h3>
                                 <p class="text-slate-300 text-sm leading-relaxed max-w-lg font-light">
-                                    将您过往的自媒体推文、直播切片与私域话术一键灌入企业级 RAG 知识库。打造一个 24 小时在微信群和私聊中替您解答粉丝提问、甚至发售课程的“完美化身”。
+                                    将您授权的文章与课程内容接入知识库，打造标注 AI 身份的知识分身，替您解答粉丝提问，关键转化人工接管。
                                 </p>
                             </div>
                             <div class="w-full md:w-auto flex flex-col items-center md:items-end gap-4">
@@ -353,23 +347,6 @@
                         </div>
                     </div>
 
-                    <!-- 高转化 C 端 Agent：赛博塔罗师 -->
-                    <div data-action="open-agent" data-title="赛博命理与塔罗占卜 Agent" data-url-key="tarot"
-                        class="bg-slate-950/80 border border-slate-700 rounded-3xl p-8 cursor-pointer hover:border-purple-500/60 hover:-translate-y-2 transition-all duration-300 flex flex-col shadow-xl group backdrop-blur-md">
-                        <div class="flex justify-between items-start mb-6">
-                            <div
-                                class="w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center border border-slate-700 text-purple-400 text-2xl group-hover:bg-purple-900/40 transition-colors shadow-inner">
-                                🔮</div>
-                            <span
-                                class="text-[10px] bg-purple-900/30 text-purple-400 border border-purple-500/30 px-3 py-1.5 rounded-full group-hover:border-purple-400 transition-colors font-bold tracking-wide">✨
-                                提供情绪价值</span>
-                        </div>
-                        <h4
-                            class="text-xl text-white font-bold mb-3 group-hover:text-purple-300 transition-colors tracking-tight">
-                            赛博命理疗愈 Agent</h4>
-                        <p class="text-sm text-slate-400 flex-1 leading-relaxed">
-                            内置《易经》与韦特塔罗深度知识库（RAG）。通过共情对话流解析现代人的事业与感情困惑，高净值私域转化利器。</p>
-                    </div>
 
                     <!-- 高转化 C 端 Agent：互动小说 DM -->
                     <div data-action="open-agent" data-title="无限流互动跑团 DM" data-url-key="gameDM"
@@ -399,10 +376,10 @@
                     class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-950/50 border border-pink-500/30 text-[10px] text-pink-400 font-bold uppercase tracking-widest mb-4">
                     <span class="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse"></span> Creator Monetization
                 </div>
-                <h3 class="text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight font-serif">超级创作者：内容变现管线
+                <h3 class="text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight font-serif">真实成果与创作管线
                 </h3>
                 <p class="text-slate-400 text-base max-w-2xl mx-auto leading-relaxed">
-                    无需庞大的制作团队。我们将文字、视觉、音频生成引擎打包为流水线，助您一人完成矩阵级的数字内容变现。</p>
+                    不堆概念：以下一条是我们自己在产的管线，两条是可为超级个体交付的产品化服务。</p>
             </div>
 
             <div class="grid lg:grid-cols-3 gap-6" id="workflow-blueprints-c-grid"></div>
@@ -415,9 +392,8 @@
                     class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/50 border border-blue-500/30 text-[10px] text-blue-400 font-bold uppercase tracking-widest mb-4">
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span> Everyday Hacks
                 </div>
-                <h3 class="text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight font-serif">日常与职场的超级外挂</h3>
-                <p class="text-slate-400 text-base max-w-2xl mx-auto leading-relaxed">不止于极客与创作者。我们将前沿 AI
-                    技术封装为零门槛的日常工具。无论您是学生、白领还是实体店主，都能在此唤醒您的全能分身。</p>
+                <h3 class="text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight font-serif">超级个体与 Agent 工程服务</h3>
+                <p class="text-slate-400 text-base max-w-2xl mx-auto leading-relaxed">构建易、获客难；演示易、稳定运行难。以下三项产品化服务，补齐超级个体与 Agent 落地的关键缺失。</p>
             </div>
 
             <p id="daily-agents-today" class="text-center text-sm text-amber-300 font-bold mb-8" aria-live="polite"></p>
@@ -469,8 +445,8 @@
         <!-- 定价 (C端) -->
         <div class="max-w-5xl mx-auto px-4 py-24 border-t border-slate-800/50">
             <div class="text-center mb-16 reveal-on-scroll">
-                <h3 class="text-3xl font-bold text-white mb-4 tracking-tight font-serif">数字资产企划方案</h3>
-                <p class="text-slate-400 text-base">从灵感到视听落地的端到端交付。</p>
+                <h3 class="text-3xl font-bold text-white mb-4 tracking-tight font-serif">产品化服务方案</h3>
+                <p class="text-slate-400 text-base">获客、治理与互联：补齐超级个体与 Agent 落地的关键缺失。</p>
             </div>
             <div id="pricing-c-grid" class="grid md:grid-cols-2 gap-8 reveal-on-scroll"></div>
         </div>

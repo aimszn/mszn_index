@@ -13,7 +13,7 @@
     "js/cases.js (arsenalData)"
   ],
   "note": "本文件由构建脚本从官网兵器谱卡片同源数据生成，内容与官网页面一致；exampleInput 为页面上的示例输入，沙盒演示结果不构成真实能力或效果承诺，正式合作请通过官网联系方式确认。官网为单页站点，单件工具无独立 URL，请在兵器谱板块按标题检索并打开沙盒体验。",
-  "count": 45,
+  "count": 41,
   "categories": [
     {
       "id": "marketing",
@@ -33,12 +33,12 @@
     {
       "id": "hr",
       "label": "组织与协同",
-      "count": 9
+      "count": 7
     },
     {
       "id": "industry",
       "label": "垂直行业专供",
-      "count": 9
+      "count": 7
     }
   ],
   "tools": [
@@ -179,9 +179,9 @@
       "category": "data",
       "categoryLabel": "数据与分析",
       "tag": "🕷️ 数据挖掘",
-      "title": "竞品价格动态爬虫",
+      "title": "竞品价格动态监测",
       "icon": "🏷️",
-      "description": "监控全网电商平台，当指定竞品的 SKU 价格低于安全线时，自动输出价格战应对策略。",
+      "description": "通过授权接口与公开合规数据源监测竞品 SKU 价格变化，输出应对策略建议。",
       "exampleInput": "目标竞品：X品牌护肤套装",
       "location": "https://msznsi.com/#view=arsenal"
     },
@@ -214,7 +214,7 @@
       "tag": "🗺️ 空间感知",
       "title": "门店客流热力图解读",
       "icon": "🚶",
-      "description": "上传实体门店的高空监控热力图，AI 视觉模型自动帮您分析动线并优化商品陈列。",
+      "description": "基于脱敏客流热力数据，AI 帮您分析动线并优化商品陈列。",
       "exampleInput": "模拟上传：便利店监控热力图。",
       "location": "https://msznsi.com/#view=arsenal"
     },
@@ -280,7 +280,7 @@
       "tag": "⚖️ 风险识别",
       "title": "法务合同风险高亮器",
       "icon": "📜",
-      "description": "上传商务合同文本，AI 自动扫描并高亮出对己方不利的违约条款、管辖权条款。",
+      "description": "上传商务合同文本，AI 扫描并高亮风险条款供法务复核，不构成法律意见。",
       "exampleInput": "上传合作协议草案...",
       "location": "https://msznsi.com/#view=arsenal"
     },
@@ -311,9 +311,9 @@
       "category": "efficiency",
       "categoryLabel": "效率与服务",
       "tag": "💰 智能理赔",
-      "title": "差评自动定损与快速赔付",
+      "title": "差评定损建议与人工赔付",
       "icon": "🤝",
-      "description": "识别电商平台的中差评，结合商品价值和客户等级，自动决定是否触发秒赔/补发流程。",
+      "description": "识别电商平台中差评并给出定损建议，赔付与补发经人工审批后执行。",
       "exampleInput": "买家反馈：水果收到坏了两个，太坑了。",
       "location": "https://msznsi.com/#view=arsenal"
     },
@@ -340,17 +340,6 @@
       "location": "https://msznsi.com/#view=arsenal"
     },
     {
-      "id": "mood",
-      "category": "hr",
-      "categoryLabel": "组织与协同",
-      "tag": "❤️ 情感关怀",
-      "title": "员工情绪与离职预警",
-      "icon": "🎭",
-      "description": "分析内部通讯工具中的工作强度、请假频率等非敏感脱敏数据，预测离职风险。",
-      "exampleInput": "某核心骨干最近一个月请了3次半天假，钉钉回复字数变少。",
-      "location": "https://msznsi.com/#view=arsenal"
-    },
-    {
       "id": "okr",
       "category": "hr",
       "categoryLabel": "组织与协同",
@@ -359,17 +348,6 @@
       "icon": "🎯",
       "description": "输入公司年度战略大目标，AI 自动向下拆解到各部门乃至个人的周级别 Key Results。",
       "exampleInput": "公司 O：下半年实现营收翻倍 (1000万)。",
-      "location": "https://msznsi.com/#view=arsenal"
-    },
-    {
-      "id": "interview",
-      "category": "hr",
-      "categoryLabel": "组织与协同",
-      "tag": "🎤 AI 面试官",
-      "title": "候选人面试智能评分",
-      "icon": "🎙️",
-      "description": "基于录音转写，对候选人的回答进行逻辑清晰度、抗压能力、专业匹配度多维打分。",
-      "exampleInput": "面试录音片段分析...",
       "location": "https://msznsi.com/#view=arsenal"
     },
     {
@@ -450,24 +428,13 @@
       "location": "https://msznsi.com/#view=arsenal"
     },
     {
-      "id": "medical",
-      "category": "industry",
-      "categoryLabel": "垂直行业专供",
-      "tag": "🏥 大健康",
-      "title": "医疗处方前置审核",
-      "icon": "💊",
-      "description": "结合《药典》知识库，审核互联网医院开具的处方是否存在配伍禁忌。",
-      "exampleInput": "处方：头孢拉定 + 藿香正气水。",
-      "location": "https://msznsi.com/#view=arsenal"
-    },
-    {
       "id": "catering",
       "category": "industry",
       "categoryLabel": "垂直行业专供",
       "tag": "🍽️ 餐饮零售",
       "title": "后厨浪费与卫生视觉巡检",
       "icon": "🍳",
-      "description": "接入后厨摄像头，利用视觉大模型识别员工是否戴口罩，以及泔水桶的浪费异常。",
+      "description": "明厨亮灶场景下，利用视觉模型识别后厨卫生规范与食材浪费异常。",
       "exampleInput": "接入 3 号后厨摄像头画面。",
       "location": "https://msznsi.com/#view=arsenal"
     },
@@ -478,7 +445,7 @@
       "tag": "🏠 房地产",
       "title": "带看录音智能质检",
       "icon": "🏢",
-      "description": "分析房产中介带看客户时的录音，判断是否充分介绍了核心卖点并逼单。",
+      "description": "分析经授权的带看录音，复盘核心卖点介绍完整度，辅助销售培训。",
       "exampleInput": "分析销售“小刘”长达 40 分钟的带看录音。",
       "location": "https://msznsi.com/#view=arsenal"
     },
@@ -524,17 +491,6 @@
       "icon": "🛣️",
       "description": "融合高速路况 API 与天气数据，提前为货运车队规划避堵和抗冰雪路线。",
       "exampleInput": "从广州运往北京的冷链车队即将发车。",
-      "location": "https://msznsi.com/#view=arsenal"
-    },
-    {
-      "id": "agriculture",
-      "category": "industry",
-      "categoryLabel": "垂直行业专供",
-      "tag": "🌾 智慧农业",
-      "title": "病虫害视觉识别与农药配比",
-      "icon": "🌱",
-      "description": "农户拍照上传叶片，视觉模型秒级识别病虫害种类，并给出精确到毫升的用药指导。",
-      "exampleInput": "上传一张长满褐色斑点的水稻叶片照片。",
       "location": "https://msznsi.com/#view=arsenal"
     }
   ],

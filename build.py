@@ -48,8 +48,8 @@ def build_site_json():
             'id': plan_id,
             'audience': 'ToB' if plan_id.startswith('b_') else 'ToC',
             'title': plan['title'],
-            'priceCNY': int(plan['price'].replace(',', '')),
-            'priceDisplay': '¥' + plan['price'],
+            'priceCNY': int(plan['price'].replace(',', '')) if plan['price'].replace(',', '').isdigit() else None,
+            'priceDisplay': ('¥' + plan['price']) if plan['price'].replace(',', '').isdigit() else plan['price'],
             'priceNote': plan['desc'],
             'features': plan['features'],
         })
@@ -60,7 +60,7 @@ def build_site_json():
         'alternateName': base['brandEn'],
         'url': 'https://msznsi.com/',
         'language': 'zh-CN',
-        'description': '麻升智能工作室：提供企业级 AI 自动化工作流定制与数字人文视听资产创作（墨影聆风），一人公司，创始人级别端到端交付。',
+        'description': '麻升智能工作室：企业级多智能体工程交付、超级个体获客与品牌内容产品化、数字人文视听创作（墨聆风），一人公司，创始人级别端到端交付。',
         'audience': ['human', 'ai-agent'],
         'sourceOfTruth': 'https://msznsi.com/',
         'generatedFrom': ['data/config.json (base)', 'data/profile.json (founder)',
@@ -255,7 +255,7 @@ def build_cases_json():
         'audience': ['human', 'ai-agent'],
         'sourceOfTruth': f'{SITE_URL}/#view=cases',
         'generatedFrom': 'partials/cases.txt（官网案例卡片，构建时解析）',
-        'note': '本文件由构建脚本从官网案例卡片解析生成，内容与官网页面一致；案例周期与成效以官网当前展示为准，页面中的示例/演示数据不构成承诺，正式合作请通过官网联系方式确认。',
+        'note': '本文件由构建脚本从官网案例卡片解析生成，内容与官网页面一致；以下为行业方案示例，不构成真实客户交付记录；周期与成效为示例测算，不构成承诺，正式合作请通过官网联系方式确认。',
         'count': len(cases),
         'categories': categories,
         'cases': cases,
@@ -625,7 +625,7 @@ def generate_llms_full():
         if bp.get('roi'):
             out.append(f"- 预期成效：{bp['roi']}")
     out.append('')
-    out.append('## 数字人文视听方案蓝图（ToC）')
+    out.append('## 真实成果与创作管线')
     for bp in c_blueprints:
         out.append('')
         out.append(f"### {bp.get('title', '')}")
@@ -646,7 +646,7 @@ def generate_llms_full():
         if emp.get('tags'):
             out.append(f"- 技术标签：{'、'.join(emp['tags'])}")
     out.append('')
-    out.append('## 日常智能体')
+    out.append('## 超级个体与 Agent 工程服务')
     for agent in daily_agents:
         out.append('')
         out.append(f"### {agent.get('title', '')}")
@@ -679,7 +679,7 @@ def generate_llms_full():
     for res in resources:
         out.append(f"- {res.get('title', '')}（{res.get('type', '')}）：{res.get('desc', '')}")
     out.append('')
-    out.append('## 数字画廊作品')
+    out.append('## 视觉风格示例（非交付作品）')
     out.append('')
     for work in gallery:
         line = f"- {work.get('title', '')}（{work.get('category', '')}，{work.get('engine', '')}）"
