@@ -451,6 +451,7 @@
     "casesJson": "https://msznsi.com/cases.json",
     "arsenalJson": "https://msznsi.com/arsenal.json",
     "solutionsJson": "https://msznsi.com/solutions.json",
-    "blueprintsJson": "https://msznsi.com/blueprints.json"
+    "blueprintsJson": "https://msznsi.com/blueprints.json",
+    "faqJson": "https://msznsi.com/faq.json"
   }
 }
