@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'resourcesJson': 'https://msznsi.com/resources.json',
         },
     }
 
@@ -527,6 +528,85 @@ def build_blueprints_json():
     print(f'  [OK] data/blueprints.json + data/c-blueprints.json -> '
           f'blueprints.json + dist/blueprints.json ({len(blueprints)} 条蓝图)')
 
+
+def build_resources_json():
+    """由页面同源 data/resources.json 生成 resources.json（根目录与 dist 各一份）。
+
+    资源库卡片（博客板块下方的内部私有资产库）由此数据渲染，智能体
+    此前只能解析单页 JS 或读 llms-full.txt 纯文本，才能拿到资源标题/
+    类型/说明，且拿不到卡片上真人可见的获取方式（access）。本文件给
+    稳定的机器可读索引，字段与卡片可见内容一致：只输出类型/标题/
+    说明/获取方式，不输出 color 等纯样式字段，也不输出 downloads
+    （页面在有 access 时不展示该数，避免把未展示的占位计数当事实
+    引用）。页面无文件下载直链，获取经卡片「扫码免费领」或咨询，
+    note 中如实说明，不编造下载地址。数据源为空或缺必填字段时构建
+    直接失败，防止静默产出残缺索引。
+    """
+    from urllib.parse import quote
+
+    items = json.loads(read_file(os.path.join(ROOT, 'data/resources.json')))
+    if not items:
+        raise ValueError('data/resources.json 为空，无法生成 resources.json')
+
+    resources = []
+    types = []
+    for res in items:
+        for field in ('title', 'type', 'desc'):
+            if not res.get(field):
+                raise ValueError(
+                    f'data/resources.json 条目缺必填字段 {field}: {res!r}')
+        # 与卡片渲染一致：有 access 显示 access，否则显示获取次数
+        access = res.get('access') or f"{res.get('downloads', '0')} 次获取"
+        resources.append({
+            'title': res['title'],
+            'type': res['type'],
+            'description': res['desc'],
+            'access': access,
+            'location': f'{SITE_URL}/#view=blog',
+            'searchUrl': f"{SITE_URL}/?q={quote(res['title'])}",
+        })
+        if res['type'] not in [t['label'] for t in types]:
+            types.append({'label': res['type'],
+                          'count': sum(1 for r in items
+                                       if r['type'] == res['type'])})
+
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室资源库索引',
+        'url': f'{SITE_URL}/resources.json',
+        'language': 'zh-CN',
+        'description': '内部私有资产库：生产力工具包、工作流源码与实践'
+                       '手册等资源的标题、类型、说明与获取方式。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#view=blog',
+        'generatedFrom': ['data/resources.json'],
+        'note': '本文件由构建脚本从官网资源库卡片同源数据生成，内容与'
+                '官网页面一致。官网未提供文件下载直链：access 为'
+                '「咨询获取」的资源请通过官网联系方式咨询，页面卡片'
+                '按钮为「扫码免费领」；access 为「本站可见」的内容'
+                '可在本站直接查看。官网为单页站点，单份资源无独立 '
+                'URL，可用 searchUrl 打开全站搜索定位，或在博客板块'
+                '资源库按标题检索。',
+        'count': len(resources),
+        'types': types,
+        'resources': resources,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'blog': f'{SITE_URL}/#view=blog',
+            'resourcesJson': f'{SITE_URL}/resources.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'resources.json'),
+                os.path.join(DIST, 'resources.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/resources.json -> resources.json + '
+          f'dist/resources.json ({len(resources)} 份资源)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -676,6 +756,8 @@ def generate_llms_full():
     out.append('')
     out.append('## 资源库')
     out.append('')
+    out.append('以下资源与官网博客板块资源库 https://msznsi.com/#view=blog 一致；机器可读索引（含获取方式）见 https://msznsi.com/resources.json 。官网未提供下载直链，获取方式以索引 access 字段与页面卡片为准。')
+    out.append('')
     for res in resources:
         out.append(f"- {res.get('title', '')}（{res.get('type', '')}）：{res.get('desc', '')}")
     out.append('')
@@ -736,6 +818,7 @@ def generate_llms_full():
     out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
     out.append('- 行业方案机器可读索引：https://msznsi.com/solutions.json（7 个行业的痛点/解法/ROI 测算示例，构建时从页面同源数据生成）')
     out.append('- 工作流蓝图机器可读索引：https://msznsi.com/blueprints.json（ToB/ToC 全部蓝图的标题/说明/流程节点/预期成效，构建时从页面同源数据生成；预期成效为页面展示文案，不构成承诺）')
+    out.append('- 资源库机器可读索引：https://msznsi.com/resources.json（全部资源的标题/类型/说明/获取方式，构建时从页面同源数据生成；官网无下载直链，获取经咨询或页面扫码）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -936,6 +1019,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成资源库机器可读索引（智能体免解析 JS 获取资源与获取方式）
+    build_resources_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）

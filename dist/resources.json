@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室资源库索引",
+  "url": "https://msznsi.com/resources.json",
+  "language": "zh-CN",
+  "description": "内部私有资产库：生产力工具包、工作流源码与实践手册等资源的标题、类型、说明与获取方式。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "sourceOfTruth": "https://msznsi.com/#view=blog",
+  "generatedFrom": [
+    "data/resources.json"
+  ],
+  "note": "本文件由构建脚本从官网资源库卡片同源数据生成，内容与官网页面一致。官网未提供文件下载直链：access 为「咨询获取」的资源请通过官网联系方式咨询，页面卡片按钮为「扫码免费领」；access 为「本站可见」的内容可在本站直接查看。官网为单页站点，单份资源无独立 URL，可用 searchUrl 打开全站搜索定位，或在博客板块资源库按标题检索。",
+  "count": 6,
+  "types": [
+    {
+      "label": "接入清单",
+      "count": 1
+    },
+    {
+      "label": "评测模板",
+      "count": 1
+    },
+    {
+      "label": "全套 SOP",
+      "count": 1
+    },
+    {
+      "label": "站点规范",
+      "count": 1
+    },
+    {
+      "label": "JSON 源码",
+      "count": 1
+    },
+    {
+      "label": "实践手册",
+      "count": 1
+    }
+  ],
+  "resources": [
+    {
+      "title": "MCP 工具接入与治理清单",
+      "type": "接入清单",
+      "description": "把企业系统暴露为 MCP 可调用能力前的权限、审计与评测检查项。",
+      "access": "咨询获取",
+      "location": "https://msznsi.com/#view=blog",
+      "searchUrl": "https://msznsi.com/?q=MCP%20%E5%B7%A5%E5%85%B7%E6%8E%A5%E5%85%A5%E4%B8%8E%E6%B2%BB%E7%90%86%E6%B8%85%E5%8D%95"
+    },
+    {
+      "title": "Agent 上线前评测集模板",
+      "type": "评测模板",
+      "description": "任务边界、回归用例与人工审批节点的最小可用评测框架。",
+      "access": "咨询获取",
+      "location": "https://msznsi.com/#view=blog",
+      "searchUrl": "https://msznsi.com/?q=Agent%20%E4%B8%8A%E7%BA%BF%E5%89%8D%E8%AF%84%E6%B5%8B%E9%9B%86%E6%A8%A1%E6%9D%BF"
+    },
+    {
+      "title": "超级个体获客内容管线 SOP",
+      "type": "全套 SOP",
+      "description": "IP 定位、选题研究、原创内容与多平台分发的产品化流程。",
+      "access": "咨询获取",
+      "location": "https://msznsi.com/#view=blog",
+      "searchUrl": "https://msznsi.com/?q=%E8%B6%85%E7%BA%A7%E4%B8%AA%E4%BD%93%E8%8E%B7%E5%AE%A2%E5%86%85%E5%AE%B9%E7%AE%A1%E7%BA%BF%20SOP"
+    },
+    {
+      "title": "智能体可读站点实践（llms.txt）",
+      "type": "站点规范",
+      "description": "本站双受众实践：llms.txt、结构化数据与机器可读索引如何与页面保持一致。",
+      "access": "本站可见",
+      "location": "https://msznsi.com/#view=blog",
+      "searchUrl": "https://msznsi.com/?q=%E6%99%BA%E8%83%BD%E4%BD%93%E5%8F%AF%E8%AF%BB%E7%AB%99%E7%82%B9%E5%AE%9E%E8%B7%B5%EF%BC%88llms.txt%EF%BC%89"
+    },
+    {
+      "title": "n8n 工作流模板（合规数据源版）",
+      "type": "JSON 源码",
+      "description": "授权 API 与 RSS 汇聚、意图清洗与企微推送的节点配置示例。",
+      "access": "咨询获取",
+      "location": "https://msznsi.com/#view=blog",
+      "searchUrl": "https://msznsi.com/?q=n8n%20%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%A8%A1%E6%9D%BF%EF%BC%88%E5%90%88%E8%A7%84%E6%95%B0%E6%8D%AE%E6%BA%90%E7%89%88%EF%BC%89"
+    },
+    {
+      "title": "上下文工程与长程记忆实践",
+      "type": "实践手册",
+      "description": "从提示词优化转向上下文工程：状态、记忆分层与任务边界设计。",
+      "access": "咨询获取",
+      "location": "https://msznsi.com/#view=blog",
+      "searchUrl": "https://msznsi.com/?q=%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B%E4%B8%8E%E9%95%BF%E7%A8%8B%E8%AE%B0%E5%BF%86%E5%AE%9E%E8%B7%B5"
+    }
+  ],
+  "links": {
+    "home": "https://msznsi.com/",
+    "blog": "https://msznsi.com/#view=blog",
+    "resourcesJson": "https://msznsi.com/resources.json",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}
