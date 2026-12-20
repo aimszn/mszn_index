@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室工作流蓝图索引",
+  "url": "https://msznsi.com/blueprints.json",
+  "language": "zh-CN",
+  "description": "工作流蓝图：企业自动化方案（ToB）与数字人文视听方案（ToC）的标题、说明、流程节点与预期成效。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "sourceOfTruth": "https://msznsi.com/#view=masheng",
+  "generatedFrom": [
+    "data/blueprints.json",
+    "data/c-blueprints.json"
+  ],
+  "note": "本文件由构建脚本从官网蓝图卡片同源数据生成，内容与官网页面一致；expectedOutcome 为页面展示的预期成效文案，不构成效果承诺，实际成效以需求评估与正式合作为准。官网为单页站点，单条蓝图无独立 URL，ToB 蓝图见 https://msznsi.com/#view=masheng ，ToC 蓝图见 https://msznsi.com/#view=moying 。",
+  "count": 7,
+  "categories": [
+    {
+      "id": "ToB",
+      "label": "企业自动化方案蓝图",
+      "count": 4,
+      "location": "https://msznsi.com/#view=masheng"
+    },
+    {
+      "id": "ToC",
+      "label": "数字人文视听方案蓝图",
+      "count": 3,
+      "location": "https://msznsi.com/#view=moying"
+    }
+  ],
+  "blueprints": [
+    {
+      "audience": "ToB",
+      "audienceLabel": "企业自动化方案蓝图",
+      "title": "全网竞品监控与洞察矩阵",
+      "description": "24小时自动抓取竞品动态并生成结构化行业日报，消除信息差。",
+      "workflow": [
+        "RSS/网页爬虫",
+        "DeepSeek 清洗",
+        "飞书多维表格",
+        "企微日报推送"
+      ],
+      "expectedOutcome": "每周节省 12 小时调研时间",
+      "location": "https://msznsi.com/#view=masheng"
+    },
+    {
+      "audience": "ToB",
+      "audienceLabel": "企业自动化方案蓝图",
+      "title": "跨域多语言销售 SDR",
+      "description": "打通海外社交媒体，实时意图识别并跨时区自动分配高意向线索。",
+      "workflow": [
+        "WhatsApp API",
+        "Dify 意图分类",
+        "自动多语种回复",
+        "HubSpot 录入"
+      ],
+      "expectedOutcome": "线索流失率降低 65%",
+      "location": "https://msznsi.com/#view=masheng"
+    },
+    {
+      "audience": "ToB",
+      "audienceLabel": "企业自动化方案蓝图",
+      "title": "研发代码自动审查引擎",
+      "description": "每次代码提交自动触发大模型审查，发现安全漏洞并自动补全单测。",
+      "workflow": [
+        "GitHub Webhook",
+        "Claude 3.5 Sonnet",
+        "自动生成 PR Comment"
+      ],
+      "expectedOutcome": "Bug 遗留率降低 40%",
+      "location": "https://msznsi.com/#view=masheng"
+    },
+    {
+      "audience": "ToB",
+      "audienceLabel": "企业自动化方案蓝图",
+      "title": "自媒体爆款内容车间",
+      "description": "从热点挖掘到图文生成全自动管线，一人掌控矩阵化新媒体分发。",
+      "workflow": [
+        "微博热搜抓取",
+        "大模型爆款仿写",
+        "MJ 视觉生成",
+        "小红书/抖音发布"
+      ],
+      "expectedOutcome": "内容产出效率提升 500%",
+      "location": "https://msznsi.com/#view=masheng"
+    },
+    {
+      "audience": "ToC",
+      "audienceLabel": "数字人文视听方案蓝图",
+      "title": "无人出镜短视频矩阵",
+      "description": "自动抽取爆款文案，接入情感 TTS 引擎配音，并调用自动化剪辑接口生成带货视频，解放人工剪辑流。",
+      "workflow": [
+        "文案提取",
+        "情感配音",
+        "混剪合成"
+      ],
+      "expectedOutcome": "日产 50+ 条视频",
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "audience": "ToC",
+      "audienceLabel": "数字人文视听方案蓝图",
+      "title": "互动图文/短剧孵化流",
+      "description": "输入一句话大纲，Agent 自动裂变生成剧本分镜、角色立绘及场景底图，降维打击传统网文连载模式。",
+      "workflow": [
+        "大纲裂变",
+        "MJ 出图",
+        "矩阵分发"
+      ],
+      "expectedOutcome": "制作成本缩减 90%",
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "audience": "ToC",
+      "audienceLabel": "数字人文视听方案蓝图",
+      "title": "私域情感占卜自动化",
+      "description": "将公域引流的客户接入您的企微，由配置了心理学和玄学知识库的智能体自动接待、共情并引导付费服务。",
+      "workflow": [
+        "命理RAG",
+        "共情对话",
+        "引导打赏"
+      ],
+      "expectedOutcome": "转化率提升 300%",
+      "location": "https://msznsi.com/#view=moying"
+    }
+  ],
+  "links": {
+    "home": "https://msznsi.com/",
+    "masheng": "https://msznsi.com/#view=masheng",
+    "moying": "https://msznsi.com/#view=moying",
+    "blueprintsJson": "https://msznsi.com/blueprints.json",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}
