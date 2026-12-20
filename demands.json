@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室需求场景示例索引",
+  "url": "https://msznsi.com/demands.json",
+  "language": "zh-CN",
+  "description": "运营大盘需求动态的场景示例：企业级与个人两类需求的客群、需求描述、方案标题、标签、预期成效与工作流步骤。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "dataNature": "example",
+  "sourceOfTruth": "https://msznsi.com/#view=dashboard",
+  "generatedFrom": [
+    "data/demands.json"
+  ],
+  "note": "本文件由构建脚本从官网需求动态卡片同源数据生成，内容与官网页面一致；全部条目为场景示例（isExample=true），不构成真实客户订单、交付记录或成效承诺，页面上的相对时间样式为示例文案、非真实时间戳，故不收录。expectedOutcome 为页面展示的预期成效文案，实际成效以需求评估与正式合作为准。官网为单页站点，单条示例无独立 URL，见 https://msznsi.com/#view=dashboard 。",
+  "count": 10,
+  "categories": [
+    {
+      "id": "b",
+      "label": "企业级",
+      "count": 4,
+      "location": "https://msznsi.com/#view=dashboard"
+    },
+    {
+      "id": "c",
+      "label": "个人",
+      "count": 6,
+      "location": "https://msznsi.com/#view=dashboard"
+    }
+  ],
+  "demands": [
+    {
+      "id": 101,
+      "isExample": true,
+      "audience": "c",
+      "audienceLabel": "个人",
+      "segment": "独立店主",
+      "clientExample": "社区精品咖啡店",
+      "requirement": "大众点评收到三星评价，急需高情商回复并挽留客户。",
+      "title": "门店客诉大管家响应",
+      "tags": [
+        "情绪分析",
+        "企微发券"
+      ],
+      "expectedOutcome": "挽回潜在流失客户",
+      "workflow": [
+        "🌐 触发大众点评 Webhook 监听",
+        "🧠 [大脑] 情绪识别为：中性偏负面",
+        "✍️ [沟通Agent] 生成高情商回复",
+        "🛠️ [API动作] 回复点评并调用收银生成优惠码",
+        "📲 将二维码推送到店主微信"
+      ],
+      "location": "https://msznsi.com/#view=dashboard"
+    },
+    {
+      "id": 102,
+      "isExample": true,
+      "audience": "b",
+      "audienceLabel": "企业级",
+      "segment": "自媒体 / IP",
+      "clientExample": "母婴博主",
+      "requirement": "给小红书、抖音、快手产出多风格矩阵内容。",
+      "title": "小红书爆款编导裂变流",
+      "tags": [
+        "批量原创改写",
+        "多模态"
+      ],
+      "expectedOutcome": "解放 3 小时排版",
+      "workflow": [
+        "📥 获取当日热搜榜 TOP 10",
+        "🧠 [大脑] 提炼核心矛盾冲突",
+        "✍️ [写手Agent] 原创生成 3 套差异化文案",
+        "🎨 [视觉Agent] 调用 MJ 生成封面海报",
+        "🚀 发送至主理人飞书看板等待发布"
+      ],
+      "location": "https://msznsi.com/#view=dashboard"
+    },
+    {
+      "id": 103,
+      "isExample": true,
+      "audience": "c",
+      "audienceLabel": "个人",
+      "segment": "在职白领",
+      "clientExample": "大厂项目经理",
+      "requirement": "项目延期被领导批，需要写一封高情商但甩锅的周报。",
+      "title": "高情商职场周报生成",
+      "tags": [
+        "语言润色",
+        "结构化"
+      ],
+      "expectedOutcome": "避免职场危机",
+      "workflow": [
+        "📥 接收用户直白吐槽录音",
+        "🧠 [情商Agent] 进行话术柔化与防御性重构",
+        "📝 [格式Agent] 转为「STAR」法则周报结构",
+        "✨ 输出高情商工作总结与下周计划",
+        "📨 一键推送到邮件草稿箱"
+      ],
+      "location": "https://msznsi.com/#view=dashboard"
+    },
+    {
+      "id": 104,
+      "isExample": true,
+      "audience": "c",
+      "audienceLabel": "个人",
+      "segment": "教育学生",
+      "clientExample": "法学研究生",
+      "requirement": "30 页纯英文文献没看懂核心逻辑，需要引导梳理。",
+      "title": "苏格拉底伴学系统",
+      "tags": [
+        "RAG",
+        "深度反问"
+      ],
+      "expectedOutcome": "理解效率提升 300%",
+      "workflow": [
+        "📄 解析 PDF 文献并提取语义向量存入 RAG",
+        "🧠 [导师Agent] 锁定文章核心辩点",
+        "💬 [交互] 拒绝直接提供摘要，发起引导式反问",
+        "👤 等待学生思考作答并进行打分纠偏"
+      ],
+      "location": "https://msznsi.com/#view=dashboard"
+    },
+    {
+      "id": 105,
+      "isExample": true,
+      "audience": "b",
+      "audienceLabel": "企业级",
+      "segment": "跨境电商",
+      "clientExample": "独立站卖家",
+      "requirement": "深夜欧美区有时差，售前咨询无法及时回复。",
+      "title": "全天候 SDR 销售",
+      "tags": [
+        "多语言",
+        "电商API"
+      ],
+      "expectedOutcome": "夜间转化率提升 45%",
+      "workflow": [
+        "⚡ Webhook 捕捉 WhatsApp 英文咨询",
+        "🧠 [大脑] 检索 Shopify 内部商品知识库",
+        "🗣️ [SDR Agent] 生成 Native 英语推销话术",
+        "🛠️ 附带加购链接，0秒完成回复",
+        "📊 在 HubSpot CRM 打上“高意向”标签"
+      ],
+      "location": "https://msznsi.com/#view=dashboard"
+    },
+    {
+      "id": 106,
+      "isExample": true,
+      "audience": "c",
+      "audienceLabel": "个人",
+      "segment": "个人 IP",
+      "clientExample": "健身社群主理人",
+      "requirement": "微信群每天有人问重复的问题，没时间去推销私教课。",
+      "title": "微信私域克隆分身",
+      "tags": [
+        "群管家",
+        "自动成交"
+      ],
+      "expectedOutcome": "售出1单私教",
+      "workflow": [
+        "🔍 监控微信群消息",
+        "🧠 [知识库Agent] 检索历史干货视频逐字稿",
+        "💬 [分身Agent] 模仿博主口吻回复答疑",
+        "💳 自动附带课程小程序优惠链接"
+      ],
+      "location": "https://msznsi.com/#view=dashboard"
+    },
+    {
+      "id": 107,
+      "isExample": true,
+      "audience": "b",
+      "audienceLabel": "企业级",
+      "segment": "金融投研",
+      "clientExample": "初级分析师",
+      "requirement": "从 50 份上市公司财报中提取 ESG 指标并拉出对比表格。",
+      "title": "财报自动化入库",
+      "tags": [
+        "OpenClaw",
+        "本地计算"
+      ],
+      "expectedOutcome": "释放分析师 4 小时",
+      "workflow": [
+        "📥 OpenClaw 接管本地文件夹批量读取",
+        "🔍 [提取Agent] 定位复杂财报表格",
+        "💻 [代码Agent] 编写 Python 提取结构化数据",
+        "🗄️ SQL 注入公司内网 MySQL 数据库",
+        "📊 生成对比图表并飞书发送"
+      ],
+      "location": "https://msznsi.com/#view=dashboard"
+    },
+    {
+      "id": 108,
+      "isExample": true,
+      "audience": "b",
+      "audienceLabel": "企业级",
+      "segment": "软件研发",
+      "clientExample": "SaaS 开发团队",
+      "requirement": "代码合并前人工 Code Review 耗时，容易忽略安全漏洞。",
+      "title": "代码审计与单测生成",
+      "tags": [
+        "GitHub API",
+        "代码引擎"
+      ],
+      "expectedOutcome": "Bug 遗留率降低 40%",
+      "workflow": [
+        "⚡ 监听 GitHub PR 提交",
+        "🔍 获取 Diff 变更代码",
+        "🧠 LLM 寻找安全漏洞与逻辑错误",
+        "💻 自动生成 Jest 单元测试",
+        "📝 自动在 PR 中提交 Comment"
+      ],
+      "location": "https://msznsi.com/#view=dashboard"
+    },
+    {
+      "id": 109,
+      "isExample": true,
+      "audience": "c",
+      "audienceLabel": "个人",
+      "segment": "数字艺术",
+      "clientExample": "独立游戏开发者",
+      "requirement": "一个人开发 RPG 游戏，缺少美术资源和海量的 NPC 分支对话。",
+      "title": "游戏资产批量生成",
+      "tags": [
+        "世界观构建",
+        "批量绘图"
+      ],
+      "expectedOutcome": "研发周期缩短 6 个月",
+      "workflow": [
+        "📜 吸收游戏核心世界观文档",
+        "🗣️ 裂变生成 100+ NPC 性格与对话树",
+        "🎨 拆解美术需求，批量调用 MJ 出图",
+        "📦 自动打包为 JSON 与 PNG 资产包"
+      ],
+      "location": "https://msznsi.com/#view=dashboard"
+    },
+    {
+      "id": 110,
+      "isExample": true,
+      "audience": "c",
+      "audienceLabel": "个人",
+      "segment": "数字人文",
+      "clientExample": "诗词爱好者",
+      "requirement": "想把喜欢的宋词做成声画一致的鉴赏短片。",
+      "title": "数字人文诗词鉴赏",
+      "tags": [
+        "数字人",
+        "强制对齐字幕"
+      ],
+      "expectedOutcome": "声画一致交付",
+      "workflow": [
+        "🎙️ 母版干声录制",
+        "👄 口型同步与质检",
+        "💬 强制对齐字幕",
+        "🎬 合成与审片"
+      ],
+      "location": "https://msznsi.com/#view=dashboard"
+    }
+  ],
+  "links": {
+    "home": "https://msznsi.com/",
+    "dashboard": "https://msznsi.com/#view=dashboard",
+    "demandsJson": "https://msznsi.com/demands.json",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}
