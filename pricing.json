@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室服务定价索引",
+  "url": "https://msznsi.com/pricing.json",
+  "language": "zh-CN",
+  "description": "全部 4 项服务方案的标题、价格（人民币）、计价说明与功能清单：企业自动化服务 2 项、超级个体与 Agent 工程服务 2 项。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "sourceOfTruth": "https://msznsi.com/#view=masheng",
+  "generatedFrom": [
+    "data/pricing.json"
+  ],
+  "note": "本文件由构建脚本从官网定价卡片同源数据生成，内容与官网页面一致；priceCNY 仅在页面明示数字价时给出，「面议」项为 null、须按项目评估报价，priceNote 为页面计价说明原文（含运维等附加费用）；价格以官网当前展示为准，正式合作请通过联系方式确认具体需求与报价。",
+  "count": 4,
+  "plans": [
+    {
+      "id": "b_basic",
+      "audience": "ToB",
+      "audienceLabel": "企业自动化服务",
+      "title": "Agent 工作流敏捷交付",
+      "currency": "CNY",
+      "priceType": "fixed",
+      "priceCNY": 2999,
+      "priceDisplay": "¥2,999",
+      "priceNote": "/ 一次性交付",
+      "features": [
+        "单场景 Agent 工作流上线（云端）",
+        "MCP 工具接入与上下文工程",
+        "上线前评测集与人工审批节点",
+        "运行日志与可观测面板"
+      ],
+      "location": "https://msznsi.com/#view=masheng"
+    },
+    {
+      "id": "b_pro",
+      "audience": "ToB",
+      "audienceLabel": "企业自动化服务",
+      "title": "私有化多智能体系统",
+      "currency": "CNY",
+      "priceType": "fixed",
+      "priceCNY": 8999,
+      "priceDisplay": "¥8,999",
+      "priceNote": "+ ¥899/月 运维",
+      "features": [
+        "私有化部署与数据不出域",
+        "多智能体专业分工与任务编排",
+        "长程记忆与企业知识库",
+        "权限治理、审计与持续评测"
+      ],
+      "location": "https://msznsi.com/#view=masheng"
+    },
+    {
+      "id": "c_basic",
+      "audience": "ToC",
+      "audienceLabel": "超级个体与 Agent 工程服务",
+      "title": "超级个体获客与品牌内容包",
+      "currency": "CNY",
+      "priceType": "quote",
+      "priceCNY": null,
+      "priceDisplay": "面议",
+      "priceNote": "产品化套餐 · 按项目评估",
+      "features": [
+        "IP 定位与品牌视觉体系",
+        "原创内容管线与获客创意包",
+        "智能体可读站点与内容资产",
+        "一人公司获客交付陪跑"
+      ],
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "id": "c_pro",
+      "audience": "ToC",
+      "audienceLabel": "超级个体与 Agent 工程服务",
+      "title": "Agent 治理、评测与 MCP 互联",
+      "currency": "CNY",
+      "priceType": "quote",
+      "priceCNY": null,
+      "priceDisplay": "面议",
+      "priceNote": "产品化套餐 · 按项目评估",
+      "features": [
+        "上线前评测集与回归门禁",
+        "可观测、权限与审计体系",
+        "企业系统 MCP / A2A 能力暴露",
+        "存量 Agent 可靠性整改"
+      ],
+      "location": "https://msznsi.com/#view=moying"
+    }
+  ],
+  "contact": {
+    "email": "mszn@msznsi.com",
+    "salesEmail": "sales@msznsi.com",
+    "wechat": "AIMSZN"
+  },
+  "links": {
+    "home": "https://msznsi.com/",
+    "masheng": "https://msznsi.com/#view=masheng",
+    "moying": "https://msznsi.com/#view=moying",
+    "pricingJson": "https://msznsi.com/pricing.json",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}

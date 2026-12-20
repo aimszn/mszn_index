@@ -351,6 +351,7 @@
         <!-- 定价 (B端) -->
         <div class="max-w-5xl mx-auto px-4 py-24 border-t border-slate-800/50">
             <div id="pricing-b-grid" class="grid md:grid-cols-2 gap-8 reveal-on-scroll"></div>
+            <p class="text-center text-slate-500 text-sm mt-8">以上价格与方案亦提供机器可读版 <a href="/pricing.json" class="text-cyan-400 hover:text-cyan-300 underline">pricing.json</a>，供智能体直接引用；面议项按项目评估。</p>
         </div>
     </section>
 
