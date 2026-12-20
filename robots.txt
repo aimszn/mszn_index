@@ -7,6 +7,7 @@
 # 交付案例机器可读索引: https://msznsi.com/cases.json
 # 全文版智能体入口: https://msznsi.com/llms-full.txt
 # AI 兵器谱机器可读索引: https://msznsi.com/arsenal.json
+# 行业方案机器可读索引: https://msznsi.com/solutions.json
 
 User-agent: *
 Allow: /
