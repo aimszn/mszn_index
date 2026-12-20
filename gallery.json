@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室视觉风格示例索引",
+  "url": "https://msznsi.com/gallery.json",
+  "language": "zh-CN",
+  "description": "墨影聆风视觉风格示例：标题、分类、示例图、生成提示词与参数。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "sourceOfTruth": "https://msznsi.com/#view=moying",
+  "generatedFrom": [
+    "data/gallery.json"
+  ],
+  "note": "本文件由构建脚本从官网视觉风格示例卡片同源数据生成，内容与官网页面一致；全部条目为风格示例（非交付作品），提示词与参数为页面展示文案，不构成交付承诺。官网为单页站点，单条示例无独立 URL，见 https://msznsi.com/#view=moying 。",
+  "count": 6,
+  "categories": [
+    {
+      "name": "概念设定",
+      "count": 1,
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "name": "角色立绘",
+      "count": 2,
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "name": "商业产品",
+      "count": 1,
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "name": "国风视觉",
+      "count": 1,
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "name": "场景概念",
+      "count": 1,
+      "location": "https://msznsi.com/#view=moying"
+    }
+  ],
+  "styles": [
+    {
+      "id": 1,
+      "title": "东方朋克城市",
+      "category": "概念设定",
+      "image": "https://msznsi.com/assets/images/covers/gallery-style-1.svg",
+      "engine": "风格示例（非交付作品）",
+      "prompt": "Cinematic wide shot, cyberpunk ancient Chinese city, neon lanterns... --ar 16:9",
+      "params": "AR 16:9 | Stylize 250",
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "id": 2,
+      "title": "国风人物立绘",
+      "category": "角色立绘",
+      "image": "https://msznsi.com/assets/images/covers/gallery-style-2.svg",
+      "engine": "风格示例（非交付作品）",
+      "prompt": "Portrait of a beautiful Chinese woman in Hanfu... --ar 3:4",
+      "params": "AR 3:4 | RAW Mode",
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "id": 3,
+      "title": "商业产品渲染",
+      "category": "商业产品",
+      "image": "https://msznsi.com/assets/images/covers/gallery-style-3.svg",
+      "engine": "风格示例（非交付作品）",
+      "prompt": "A futuristic tech product glowing on a dark minimalist podium... --ar 1:1",
+      "params": "Studio Lighting | Macro",
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "id": 4,
+      "title": "国风水墨视觉",
+      "category": "国风视觉",
+      "image": "https://msznsi.com/assets/images/covers/gallery-style-4.svg",
+      "engine": "风格示例（非交付作品）",
+      "prompt": "Abstract Chinese ink wash painting merging with digital glitch art... --ar 2:1",
+      "params": "AR 2:1 | Chaos 50",
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "id": 5,
+      "title": "虚拟角色设定",
+      "category": "角色立绘",
+      "image": "https://msznsi.com/assets/images/covers/gallery-style-5.svg",
+      "engine": "风格示例（非交付作品）",
+      "prompt": "Anime style, a cool vtuber girl with silver hair and neon headphones... --ar 3:4",
+      "params": "Niji 6 | Expressive",
+      "location": "https://msznsi.com/#view=moying"
+    },
+    {
+      "id": 6,
+      "title": "禅意空间概念",
+      "category": "场景概念",
+      "image": "https://msznsi.com/assets/images/covers/gallery-style-6.svg",
+      "engine": "风格示例（非交付作品）",
+      "prompt": "Minimalist Zen garden inside a modern glass architecture... --ar 1:1",
+      "params": "AR 1:1 | Stylize 100",
+      "location": "https://msznsi.com/#view=moying"
+    }
+  ],
+  "links": {
+    "home": "https://msznsi.com/",
+    "moying": "https://msznsi.com/#view=moying",
+    "galleryJson": "https://msznsi.com/gallery.json",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}

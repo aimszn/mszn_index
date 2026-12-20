@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'galleryJson': 'https://msznsi.com/gallery.json',
         },
     }
 
@@ -527,6 +528,73 @@ def build_blueprints_json():
     print(f'  [OK] data/blueprints.json + data/c-blueprints.json -> '
           f'blueprints.json + dist/blueprints.json ({len(blueprints)} 条蓝图)')
 
+
+def build_gallery_json():
+    """由页面同源 data/gallery.json 生成 gallery.json。
+
+    墨影聆风视觉风格示例（6 条）由该数据渲染，智能体此前只能解析
+    单页 JS 才能拿到标题/分类/提示词/参数；本文件给稳定的机器可读
+    索引，字段与卡片及详情弹窗真人可见内容一致。engine 字段已标注
+    「风格示例（非交付作品）」，note 中再次明确，避免冒充真实作品。
+    图片给绝对 URL 便于智能体直接引用。根目录与 dist/ 各写一份：
+    前者供本地开发服务直接访问，后者供 Cloudflare Pages 部署。
+    """
+    items = json.loads(read_file(os.path.join(ROOT, 'data', 'gallery.json')))
+    if not items:
+        raise ValueError('data/gallery.json 为空，无法生成 gallery.json')
+    categories = []
+    seen = {}
+    for item in items:
+        seen[item['category']] = seen.get(item['category'], 0) + 1
+    for name, count in seen.items():
+        categories.append({'name': name, 'count': count,
+                           'location': f'{SITE_URL}/#view=moying'})
+    styles = [{
+        'id': item['id'],
+        'title': item['title'],
+        'category': item['category'],
+        'image': f"{SITE_URL}/{item['image']}",
+        'engine': item['engine'],
+        'prompt': item['prompt'],
+        'params': item.get('params', ''),
+        'location': f'{SITE_URL}/#view=moying',
+    } for item in items]
+
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室视觉风格示例索引',
+        'url': f'{SITE_URL}/gallery.json',
+        'language': 'zh-CN',
+        'description': '墨影聆风视觉风格示例：标题、分类、示例图、'
+                       '生成提示词与参数。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/#view=moying',
+        'generatedFrom': ['data/gallery.json'],
+        'note': '本文件由构建脚本从官网视觉风格示例卡片同源数据生成，'
+                '内容与官网页面一致；全部条目为风格示例（非交付作品），'
+                '提示词与参数为页面展示文案，不构成交付承诺。官网为'
+                '单页站点，单条示例无独立 URL，见 '
+                f'{SITE_URL}/#view=moying 。',
+        'count': len(styles),
+        'categories': categories,
+        'styles': styles,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'moying': f'{SITE_URL}/#view=moying',
+            'galleryJson': f'{SITE_URL}/gallery.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'gallery.json'),
+                os.path.join(DIST, 'gallery.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/gallery.json -> gallery.json + dist/gallery.json '
+          f'({len(styles)} 条视觉风格示例)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -936,6 +1004,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成视觉风格示例机器可读索引（智能体免解析 JS 获取 6 条风格示例）
+    build_gallery_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
