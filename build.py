@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'faqJson': 'https://msznsi.com/faq.json',
         },
     }
 
@@ -527,6 +528,51 @@ def build_blueprints_json():
     print(f'  [OK] data/blueprints.json + data/c-blueprints.json -> '
           f'blueprints.json + dist/blueprints.json ({len(blueprints)} 条蓝图)')
 
+def build_faq_json():
+    """由页面同源 data/faqs.json 生成 faq.json（根目录与 dist 各一份）。
+
+    FAQ 此前只嵌在 site.json、首页 JSON-LD FAQPage 与 llms-full.txt 中，
+    智能体想单独引用问答须解析整份站点讯息或单页 HTML；本文件给稳定
+    的机器可读索引，question/answer 与页面 FAQ 板块逐字一致。
+    """
+    faqs = json.loads(read_file(os.path.join(ROOT, 'data/faqs.json')))
+    if not faqs:
+        raise ValueError('data/faqs.json 为空，无法生成 faq.json')
+    items = []
+    for f in faqs:
+        if not f.get('q') or not f.get('a'):
+            raise ValueError('data/faqs.json 存在缺 q/a 的条目，无法生成 faq.json')
+        items.append({'question': f['q'], 'answer': f['a']})
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室常见问题索引',
+        'url': f'{SITE_URL}/faq.json',
+        'language': 'zh-CN',
+        'description': '常见问题解答：私有化部署与普通机器人区别、交付周期、'
+                       '无代码接手、超级个体获客支持等问答全文。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/',
+        'generatedFrom': ['data/faqs.json'],
+        'note': '本文件由构建脚本从官网 FAQ 板块同源数据生成，问答与官网'
+                '页面逐字一致；交付周期等为页面展示的一般说明，实际以'
+                '需求评估与正式合作为准。官网为单页站点，单条问答无独立'
+                ' URL，请在首页常见问题解答板块查看。',
+        'count': len(items),
+        'faqs': items,
+        'links': {
+            'home': f'{SITE_URL}/',
+            'faqJson': f'{SITE_URL}/faq.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'faq.json'),
+                os.path.join(DIST, 'faq.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/faqs.json -> faq.json + dist/faq.json ({len(items)} 条问答)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -736,6 +782,7 @@ def generate_llms_full():
     out.append('- AI 兵器谱机器可读索引：https://msznsi.com/arsenal.json（全部工具的分类/标题/说明/示例输入，构建时从页面同源数据生成）')
     out.append('- 行业方案机器可读索引：https://msznsi.com/solutions.json（7 个行业的痛点/解法/ROI 测算示例，构建时从页面同源数据生成）')
     out.append('- 工作流蓝图机器可读索引：https://msznsi.com/blueprints.json（ToB/ToC 全部蓝图的标题/说明/流程节点/预期成效，构建时从页面同源数据生成；预期成效为页面展示文案，不构成承诺）')
+    out.append('- 常见问题机器可读索引：https://msznsi.com/faq.json（全部问答的 question/answer，构建时从页面同源 data/faqs.json 生成）')
     out.append('- 结构化数据：官网首页内嵌 JSON-LD')
     out.append('- 价格、案例成效等数字以官网页面当前展示为准；正式合作请通过上述联系方式确认。')
     out.append('')
@@ -936,6 +983,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成常见问题机器可读索引（智能体免解析单页 HTML 获取全部问答）
+    build_faq_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）
