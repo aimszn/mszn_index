@@ -101,6 +101,7 @@ def build_site_json():
             'arsenalJson': 'https://msznsi.com/arsenal.json',
             'solutionsJson': 'https://msznsi.com/solutions.json',
             'blueprintsJson': 'https://msznsi.com/blueprints.json',
+            'trustJson': 'https://msznsi.com/trust.json',
         },
     }
 
@@ -527,6 +528,57 @@ def build_blueprints_json():
     print(f'  [OK] data/blueprints.json + data/c-blueprints.json -> '
           f'blueprints.json + dist/blueprints.json ({len(blueprints)} 条蓝图)')
 
+def build_trust_json():
+    """由页面同源 data/guarantees.json 与 data/testimonials.json 生成 trust.json。
+
+    交付保障（首页信任区 4 条）与真实成果（首页轮播 3 条：自研产品、
+    在产管线与本站）此前只能解析单页 JS 才能拿到；本文件给智能体
+    评估合作时稳定的机器可读索引，字段与页面真人可见内容一致。
+    成果条目为自研/在产项目而非客户评价，note 中明确标注，避免
+    冒充第三方背书。根目录与 dist/ 各写一份。
+    """
+    guarantees = json.loads(read_file(os.path.join(ROOT, 'data/guarantees.json')))
+    outcomes = json.loads(read_file(os.path.join(ROOT, 'data/testimonials.json')))
+    if not guarantees or not outcomes:
+        raise ValueError('data/guarantees.json 或 data/testimonials.json 为空，无法生成 trust.json')
+
+    payload = {
+        'schemaVersion': 1,
+        'name': '麻升智能工作室交付保障与真实成果索引',
+        'url': f'{SITE_URL}/trust.json',
+        'language': 'zh-CN',
+        'description': '交付保障（源码交付、隐私隔离、验收标准、首月陪跑）'
+                       '与真实成果（自研产品、在产管线与本站智能体可读体系）。',
+        'audience': ['human', 'ai-agent'],
+        'sourceOfTruth': f'{SITE_URL}/',
+        'generatedFrom': ['data/guarantees.json', 'data/testimonials.json'],
+        'note': '本文件由构建脚本从官网页面同源数据生成，内容与官网页面'
+                '一致；outcomes 为工作室自研产品、在产管线与本站本身，'
+                '不是客户评价或第三方背书；guarantees 为页面展示的交付'
+                '保障文案，具体以正式合作约定为准。',
+        'guaranteeCount': len(guarantees),
+        'guarantees': [{'title': g['title'], 'description': g['desc'],
+                        'location': f'{SITE_URL}/'} for g in guarantees],
+        'outcomeCount': len(outcomes),
+        'outcomes': [{'name': t['author'], 'kind': t['title'],
+                      'description': t['content'],
+                      'location': f'{SITE_URL}/'} for t in outcomes],
+        'links': {
+            'home': f'{SITE_URL}/',
+            'trustJson': f'{SITE_URL}/trust.json',
+            'llmsTxt': f'{SITE_URL}/llms.txt',
+            'siteJson': f'{SITE_URL}/site.json',
+        },
+    }
+
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
+    for out in (os.path.join(ROOT, 'trust.json'),
+                os.path.join(DIST, 'trust.json')):
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f'  [OK] data/guarantees.json + data/testimonials.json -> '
+          f'trust.json + dist/trust.json ({len(guarantees)} 条保障, {len(outcomes)} 条成果)')
+
 class _TextExtractor(HTMLParser):
     """把博客正文、政策等 HTML 片段提取为纯文本，供 llms-full.txt 使用。"""
     _BLOCK_TAGS = {'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'div'}
@@ -936,6 +988,8 @@ def build():
     build_solutions_json()
     # 生成工作流蓝图机器可读索引（智能体免解析 JS 获取 ToB/ToC 蓝图）
     build_blueprints_json()
+    # 生成交付保障与真实成果机器可读索引（智能体免解析 JS 获取）
+    build_trust_json()
     # 生成全文版智能体入口（与页面共用 data/*.json 数据源）
     generate_llms_full()
     # 复制 .well-known/security.txt（RFC 9116 安全联系入口）

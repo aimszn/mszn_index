@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "name": "麻升智能工作室交付保障与真实成果索引",
+  "url": "https://msznsi.com/trust.json",
+  "language": "zh-CN",
+  "description": "交付保障（源码交付、隐私隔离、验收标准、首月陪跑）与真实成果（自研产品、在产管线与本站智能体可读体系）。",
+  "audience": [
+    "human",
+    "ai-agent"
+  ],
+  "sourceOfTruth": "https://msznsi.com/",
+  "generatedFrom": [
+    "data/guarantees.json",
+    "data/testimonials.json"
+  ],
+  "note": "本文件由构建脚本从官网页面同源数据生成，内容与官网页面一致；outcomes 为工作室自研产品、在产管线与本站本身，不是客户评价或第三方背书；guarantees 为页面展示的交付保障文案，具体以正式合作约定为准。",
+  "guaranteeCount": 4,
+  "guarantees": [
+    {
+      "title": "100% 源码交付",
+      "description": "交接工作流配置、上下文与评测资产，绝不实施技术绑架，资产完全属于您。",
+      "location": "https://msznsi.com/"
+    },
+    {
+      "title": "企业隐私隔离",
+      "description": "基于 API 严格权限管控，私有核心数据绝不会被用于投喂任何公共大模型。",
+      "location": "https://msznsi.com/"
+    },
+    {
+      "title": "跑通才验收",
+      "description": "以最终稳定输出的真实线索或业务转化率作为唯一验收标准。",
+      "location": "https://msznsi.com/"
+    },
+    {
+      "title": "首月保姆陪跑",
+      "description": "赠送 30 天的运行监控、评测回归与上下文优化陪跑。",
+      "location": "https://msznsi.com/"
+    }
+  ],
+  "outcomeCount": 3,
+  "outcomes": [
+    {
+      "name": "mszn-mini",
+      "kind": "自研产品 · 微信小程序",
+      "description": "麻升智能微信小程序（mszn-mini）：课程、AI 服务、算力与数字资产一体化，Skyline 架构与云开发后端，持续迭代中。",
+      "location": "https://msznsi.com/"
+    },
+    {
+      "name": "墨聆风",
+      "kind": "数字人内容管线 · 在产",
+      "description": "墨聆风数字人诗词鉴赏：母版干声锁定时钟、口型同步与强制对齐字幕，声画一致的周更生产管线。",
+      "location": "https://msznsi.com/"
+    },
+    {
+      "name": "msznsi.com",
+      "kind": "智能体可读站点 · 本站",
+      "description": "本站即成果：llms.txt、site.json、cases.json、arsenal.json 与 JSON-LD 构成智能体可读体系，真人与智能体双受众。",
+      "location": "https://msznsi.com/"
+    }
+  ],
+  "links": {
+    "home": "https://msznsi.com/",
+    "trustJson": "https://msznsi.com/trust.json",
+    "llmsTxt": "https://msznsi.com/llms.txt",
+    "siteJson": "https://msznsi.com/site.json"
+  }
+}
